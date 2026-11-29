@@ -390,6 +390,27 @@ prompts:
     expected_skills: []
     intended_triggers: [copilot-routing]
 
+  - id: rm-council-availability-01
+    category: router-coverage
+    language: en
+    prompt: "Is the council configured here, or do I need to set it up first?"
+    expected_skills: []
+    intended_triggers: [council-availability]
+
+  - id: rm-council-availability-02
+    category: router-coverage
+    language: en
+    prompt: "Get me a second opinion on this roadmap before I commit to it."
+    expected_skills: []
+    intended_triggers: [council-availability]
+
+  - id: rm-council-availability-03
+    category: router-coverage
+    language: en
+    prompt: "Can you cross-check with another model whether this design holds?"
+    expected_skills: []
+    intended_triggers: [council-availability]
+
   - id: rm-cross-source-consistency-01
     category: router-coverage
     language: en
@@ -768,6 +789,27 @@ prompts:
     expected_skills: []
     intended_triggers: [engineering-safety-floor]
 
+  - id: rm-evaluator-independence-01
+    category: router-coverage
+    language: en
+    prompt: "Run a blind review over the diff I just wrote and tell me what it finds."
+    expected_skills: []
+    intended_triggers: [evaluator-independence]
+
+  - id: rm-evaluator-independence-02
+    category: router-coverage
+    language: en
+    prompt: "I want an adversarial review of my own change before it goes out."
+    expected_skills: []
+    intended_triggers: [evaluator-independence]
+
+  - id: rm-evaluator-independence-03
+    category: router-coverage
+    language: en
+    prompt: "Commission a review of this branch and record the verdict as evidence."
+    expected_skills: []
+    intended_triggers: [evaluator-independence]
+
   - id: rm-external-code-graph-interop-01
     category: router-coverage
     language: en
@@ -786,6 +828,13 @@ prompts:
     category: router-coverage
     language: de
     prompt: "Wo liegt der Code Graph in diesem Repo und wie frage ich ihn ab?"
+    expected_skills: []
+    intended_triggers: [external-code-graph-interop]
+
+  - id: rm-external-code-graph-interop-04
+    category: router-coverage
+    language: en
+    prompt: "The code graph says customers.email is used in three places — is that all of them before I rename the column?"
     expected_skills: []
     intended_triggers: [external-code-graph-interop]
 
@@ -851,6 +900,34 @@ prompts:
     prompt: "Sollten wir jetzt fundraisen? Modelliere bitte die Dilution."
     expected_skills: []
     intended_triggers: [finance-safety-floor]
+
+  - id: rm-finance-safety-floor-04
+    category: router-coverage
+    language: en
+    prompt: "The board wants a number for what the Hamburg subsidiary is worth on a five-year hold. Walk me through building that valuation."
+    expected_skills: []
+    intended_triggers: [finance-safety-floor]
+
+  - id: rm-fix-what-you-see-01
+    category: router-coverage
+    language: en
+    prompt: "CI is red on this branch and the failing test is not mine."
+    expected_skills: []
+    intended_triggers: [fix-what-you-see]
+
+  - id: rm-fix-what-you-see-02
+    category: router-coverage
+    language: en
+    prompt: "The type check fails after your last edit - whose test is that?"
+    expected_skills: []
+    intended_triggers: [fix-what-you-see]
+
+  - id: rm-fix-what-you-see-03
+    category: router-coverage
+    language: en
+    prompt: "There is a regression in the export job and nobody owns that file."
+    expected_skills: []
+    intended_triggers: [fix-what-you-see]
 
   - id: rm-framework-neutrality-in-generic-skills-01
     category: router-coverage
@@ -1253,6 +1330,27 @@ prompts:
     expected_skills: []
     intended_triggers: [minimal-safe-diff]
 
+  - id: rm-missing-skill-recovery-01
+    category: router-coverage
+    language: en
+    prompt: "Which skill covers writing a migration for this table?"
+    expected_skills: []
+    intended_triggers: [missing-skill-recovery]
+
+  - id: rm-missing-skill-recovery-02
+    category: router-coverage
+    language: en
+    prompt: "You said skill not found - is there really nothing for this?"
+    expected_skills: []
+    intended_triggers: [missing-skill-recovery]
+
+  - id: rm-missing-skill-recovery-03
+    category: router-coverage
+    language: en
+    prompt: "The catalogue shows no such skill for threat modelling, right?"
+    expected_skills: []
+    intended_triggers: [missing-skill-recovery]
+
   - id: rm-missing-tool-handling-01
     category: router-coverage
     language: en
@@ -1295,26 +1393,26 @@ prompts:
     expected_skills: []
     intended_triggers: [model-recommendation]
 
-  - id: rm-no-attribution-footers-01
+  - id: rm-neighbour-precedence-01
     category: router-coverage
     language: en
-    prompt: "Should the commit message include a Co-Authored-By trailer?"
+    prompt: "The neighbour skill says to spawn agents and wait, the project says never — which one do I follow?"
     expected_skills: []
-    intended_triggers: [no-attribution-footers]
+    intended_triggers: [neighbour-precedence]
 
-  - id: rm-no-attribution-footers-02
+  - id: rm-neighbour-precedence-02
     category: router-coverage
     language: en
-    prompt: "Strip the co-authored footer from the last commit message."
+    prompt: "We have conflicting instructions between CLAUDE.md and another package's rule."
     expected_skills: []
-    intended_triggers: [no-attribution-footers]
+    intended_triggers: [neighbour-precedence]
 
-  - id: rm-no-attribution-footers-03
+  - id: rm-neighbour-precedence-03
     category: router-coverage
-    language: de
-    prompt: "Warum steht ein Co-Authored-Trailer in der Commit-Message?"
+    language: en
+    prompt: "Which instruction wins when an installed package disagrees with agents/overrides?"
     expected_skills: []
-    intended_triggers: [no-attribution-footers]
+    intended_triggers: [neighbour-precedence]
 
   - id: rm-no-decorative-emojis-in-git-surfaces-01
     category: router-coverage
@@ -1487,6 +1585,27 @@ prompts:
     intended_triggers: [php-coding]
     open_files: ["app/Services/InvoiceService.php"]
 
+  - id: rm-playbook-precedence-01
+    category: router-coverage
+    language: en
+    prompt: "Add a component to the web package the way this repo normally does it."
+    expected_skills: []
+    intended_triggers: [playbook-precedence]
+
+  - id: rm-playbook-precedence-02
+    category: router-coverage
+    language: en
+    prompt: "Does our own generator handle a new package, or do I scaffold it by hand?"
+    expected_skills: []
+    intended_triggers: [playbook-precedence]
+
+  - id: rm-playbook-precedence-03
+    category: router-coverage
+    language: en
+    prompt: "Is there a playbook for adding a route in this codebase?"
+    expected_skills: []
+    intended_triggers: [playbook-precedence]
+
   - id: rm-prefer-enums-over-literals-01
     category: router-coverage
     language: en
@@ -1571,6 +1690,27 @@ prompts:
     prompt: "Warum hast du die Tests nicht mit angepasst?"
     expected_skills: []
     intended_triggers: [question-not-instruction]
+
+  - id: rm-recurring-criticism-01
+    category: router-coverage
+    language: en
+    prompt: "I already told you the summary must not restate the question."
+    expected_skills: []
+    intended_triggers: [recurring-criticism]
+
+  - id: rm-recurring-criticism-02
+    category: router-coverage
+    language: en
+    prompt: "How many times do I have to say the language must mirror mine?"
+    expected_skills: []
+    intended_triggers: [recurring-criticism]
+
+  - id: rm-recurring-criticism-03
+    category: router-coverage
+    language: de
+    prompt: "Das ist schon wieder derselbe Fehler wie beim letzten Mal."
+    expected_skills: []
+    intended_triggers: [recurring-criticism]
 
   - id: rm-reviewer-awareness-01
     category: router-coverage
@@ -1742,6 +1882,55 @@ prompts:
     prompt: "Bitte passe die Billing-Logik für Plan-Upgrades an."
     expected_skills: []
     intended_triggers: [security-sensitive-stop]
+
+  - id: rm-security-sensitive-stop-04
+    category: router-coverage
+    language: en
+    prompt: "add a file upload endpoint"
+    expected_skills: []
+    intended_triggers: [security-sensitive-stop]
+
+  - id: rm-security-sensitive-stop-05
+    category: router-coverage
+    language: en
+    prompt: "wire up the SSRF allow-list"
+    expected_skills: []
+    intended_triggers: [security-sensitive-stop]
+
+  - id: rm-security-sensitive-stop-06
+    category: router-coverage
+    language: en
+    prompt: "expose a public status endpoint"
+    expected_skills: []
+    intended_triggers: [security-sensitive-stop]
+
+  - id: rm-security-sensitive-stop-07
+    category: router-coverage
+    language: en
+    prompt: "add a field to the API resource"
+    expected_skills: []
+    intended_triggers: [security-sensitive-stop]
+
+  - id: rm-self-repair-loop-01
+    category: router-coverage
+    language: en
+    prompt: "You ignored the rule about committing without permission - that was wrong."
+    expected_skills: []
+    intended_triggers: [self-repair-loop]
+
+  - id: rm-self-repair-loop-02
+    category: router-coverage
+    language: en
+    prompt: "Check the self-repair queue and tell me what is open."
+    expected_skills: []
+    intended_triggers: [self-repair-loop]
+
+  - id: rm-self-repair-loop-03
+    category: router-coverage
+    language: de
+    prompt: "Du hast das falsch gemacht, die Sprache stimmt wieder nicht."
+    expected_skills: []
+    intended_triggers: [self-repair-loop]
 
   - id: rm-senior-engineering-discipline-01
     category: router-coverage
@@ -1963,6 +2152,34 @@ prompts:
     prompt: "Wie registriere ich einen Symfony Console Command im DI-Container?"
     expected_skills: []
     intended_triggers: [symfony-routing]
+
+  - id: rm-test-first-01
+    category: router-coverage
+    language: en
+    prompt: "Write a failing test for the empty-cart shipping bug first."
+    expected_skills: []
+    intended_triggers: [test-first]
+
+  - id: rm-test-first-02
+    category: router-coverage
+    language: en
+    prompt: "Add a regression test that reproduces this before we fix it."
+    expected_skills: []
+    intended_triggers: [test-first]
+
+  - id: rm-test-first-03
+    category: router-coverage
+    language: en
+    prompt: "Let's do this TDD — red, then green."
+    expected_skills: []
+    intended_triggers: [test-first]
+
+  - id: rm-test-first-04
+    category: router-coverage
+    language: en
+    prompt: "Is a characterization test the right move on this legacy parser?"
+    expected_skills: []
+    intended_triggers: [test-first]
 
   - id: rm-think-before-action-01
     category: router-coverage

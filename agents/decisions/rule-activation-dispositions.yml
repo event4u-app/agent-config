@@ -339,12 +339,6 @@ dispositions:
     class_source: inventory
     tier: "2a"
     body_lines: 25
-  - rule: no-attribution-footers
-    disposition: keep
-    body_class: stay
-    class_source: inventory
-    tier: "3"
-    body_lines: 55
   - rule: no-decorative-emojis-in-git-surfaces
     disposition: keep
     body_class: stay

@@ -223,14 +223,13 @@ the agent is allowed to commit. Three override policies:
 
 | Policy | Applies to | Examples |
 |---|---|---|
-| `never` | authorization · security · integrity · destructive history · agent provenance | [`commit-policy`](../../rules/commit-policy.md) · [`secret-vcs-guard`](../../rules/secret-vcs-guard.md) · [`git-history-discipline`](../../rules/git-history-discipline.md) · [`non-destructive-by-default`](../../rules/non-destructive-by-default.md) · [`no-attribution-footers`](../../rules/no-attribution-footers.md) |
+| `never` | authorization · security · integrity · destructive history | [`commit-policy`](../../rules/commit-policy.md) · [`secret-vcs-guard`](../../rules/secret-vcs-guard.md) · [`git-history-discipline`](../../rules/git-history-discipline.md) · [`non-destructive-by-default`](../../rules/non-destructive-by-default.md) |
 | `explicit-only` | governance preferences a maintainer may lift deliberately, that history may not | [`no-decorative-emojis-in-git-surfaces`](../../rules/no-decorative-emojis-in-git-surfaces.md) |
 | `approved-observation` | representation — subject grammar, ticket prefixes, type vocabulary, capitalisation, mood, subject length, body wrapping | this procedure |
 
 So a repository whose history is 70 % emoji subjects does **not** license emoji
 subjects: that rule is `explicit-only`, and the lift is the maintainer's word,
-not the log's. A repository whose history is 60 % attribution trailers licenses
-nothing at all. The council split here (one member argued subject-line emoji is
+not the log's. The council split here (one member argued subject-line emoji is
 a defect and absolute, the other that it is governance taste) resolves to
 `explicit-only` because both positions agree on the operative half — **history
 may not lift it**.
@@ -345,10 +344,7 @@ to every commit message you author.
 1. Does the subject line carry filler ("various improvements",
    "general updates")?
 2. Does the body re-narrate the diff instead of stating intent?
-3. Are co-author / attribution footers present without explicit user
-   request (per
-   [`no-attribution-footers`](../../rules/no-attribution-footers.md))?
-4. Is the type / scope chosen from the diff, not from the asker's
+3. Is the type / scope chosen from the diff, not from the asker's
    framing?
 
 ## Do NOT

@@ -431,11 +431,6 @@
                 "neighbour-precedence.neighbour-done-is-not-completion"
             ]
         },
-        "no-attribution-footers": {
-            "obligations": [
-                "no-attribution-footers.no-attribution-footer"
-            ]
-        },
         "no-decorative-emojis-in-git-surfaces": {
             "obligations": [
                 "no-decorative-emojis-in-git-surfaces.no-emoji-in-titles-and-comments",

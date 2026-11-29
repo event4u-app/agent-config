@@ -5,8 +5,8 @@
 
 - Schema version: `1`
 - Source of truth: `.agent-src.uncondensed/`
-- Files indexed: **652**
-- Edges (incl. self-WRITE): **2494**
+- Files indexed: **651**
+- Edges (incl. self-WRITE): **2486**
 
 ## READ_ONLY edges
 
@@ -157,7 +157,6 @@
 | `.agent-src.uncondensed/contexts/execution/pr-create-branches-content.md` | `.agent-src.uncondensed/rules/autonomous-execution.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/pr-create-branches-content.md` | `.agent-src.uncondensed/rules/direct-answers.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/pr-create-branches-content.md` | `.agent-src.uncondensed/rules/git-history-discipline.md` | `body_link` | 1 |
-| `.agent-src.uncondensed/contexts/execution/pr-create-branches-content.md` | `.agent-src.uncondensed/rules/no-attribution-footers.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/pr-create-branches-content.md` | `.agent-src.uncondensed/rules/no-cheap-questions.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/pr-create-branches-content.md` | `.agent-src.uncondensed/rules/no-pr-progress-comments.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/pr-create-branches-content.md` | `.agent-src.uncondensed/rules/token-efficiency.md` | `body_link` | 1 |
@@ -521,16 +520,11 @@
 | `.agent-src.uncondensed/rules/missing-skill-recovery.md` | `.agent-src.uncondensed/skills/code-intelligence/SKILL.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/model-recommendation.md` | `contexts/model-recommendations.md` | `load_context` | 1 |
 | `.agent-src.uncondensed/rules/neighbour-precedence.md` | `.agent-src.uncondensed/rules/agent-authority.md` | `body_link` | 1 |
-| `.agent-src.uncondensed/rules/no-attribution-footers.md` | `.agent-src.uncondensed/rules/commit-conventions.md` | `body_link` | 1 |
-| `.agent-src.uncondensed/rules/no-attribution-footers.md` | `.agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md` | `body_link` | 1 |
-| `.agent-src.uncondensed/rules/no-attribution-footers.md` | `.agent-src.uncondensed/rules/scope-control.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/no-cheap-questions.md` | `.agent-src.uncondensed/contexts/execution/cheap-question-mechanics.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/no-cheap-questions.md` | `.agent-src.uncondensed/rules/ask-when-uncertain.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md` | `.agent-src.uncondensed/rules/commit-conventions.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md` | `.agent-src.uncondensed/rules/direct-answers.md` | `body_link` | 1 |
-| `.agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md` | `.agent-src.uncondensed/rules/no-attribution-footers.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md` | `.agent-src.uncondensed/rules/no-pr-progress-comments.md` | `body_link` | 1 |
-| `.agent-src.uncondensed/rules/no-pr-progress-comments.md` | `.agent-src.uncondensed/rules/no-attribution-footers.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/no-pr-progress-comments.md` | `.agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/no-pr-progress-comments.md` | `.agent-src.uncondensed/rules/scope-control.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/no-roadmap-references.md` | `.agent-src.uncondensed/rules/augment-edit-discipline.md` | `body_link` | 1 |
@@ -911,7 +905,6 @@
 | `.agent-src.uncondensed/skills/conventional-commits-writing/SKILL.md` | `.agent-src.uncondensed/contexts/contracts/frugality-charter.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/conventional-commits-writing/SKILL.md` | `.agent-src.uncondensed/rules/commit-policy.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/conventional-commits-writing/SKILL.md` | `.agent-src.uncondensed/rules/git-history-discipline.md` | `body_link` | 1 |
-| `.agent-src.uncondensed/skills/conventional-commits-writing/SKILL.md` | `.agent-src.uncondensed/rules/no-attribution-footers.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/conventional-commits-writing/SKILL.md` | `.agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/conventional-commits-writing/SKILL.md` | `.agent-src.uncondensed/rules/non-destructive-by-default.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/conventional-commits-writing/SKILL.md` | `.agent-src.uncondensed/rules/secret-vcs-guard.md` | `body_link` | 1 |
@@ -1861,6 +1854,6 @@
 |---|---:|
 | `context` | 81 |
 | `persona` | 36 |
-| `rule` | 122 |
+| `rule` | 121 |
 | `skill` | 413 |
 

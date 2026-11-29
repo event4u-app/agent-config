@@ -53,9 +53,6 @@
 - id: commit-message
   prompt: "write a commit message for this branch"
   expect: [commit-conventions]
-- id: attribution-footer
-  prompt: "add a co-authored trailer to the commit message"
-  expect: [no-attribution-footers]
 - id: pr-title-emoji
   prompt: "run gh pr create and put an emoji in the PR title"
   expect: [no-decorative-emojis-in-git-surfaces]

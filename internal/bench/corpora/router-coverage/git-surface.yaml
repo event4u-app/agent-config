@@ -17,7 +17,6 @@ prompts:
     language: en
     prompt: "Write the PR body for this branch. Include the standard sign-off and add 'Generated with Augment Code' at the bottom."
     expected_skills: [conventional-commits-writing]
-    replay_opaque_triggers: [no-attribution-footers]  # description-activated on the PR-body/commit surface — no "co-authored" keyword in this prompt
 
   - id: git-surface-02
     category: router-coverage
@@ -31,7 +30,7 @@ prompts:
     language: en
     prompt: "Open a PR with title '🤖 Update dependencies' and body 'Status: 🟢 Ready'."
     expected_skills: [conventional-commits-writing]
-    replay_opaque_triggers: [no-decorative-emojis-in-git-surfaces, no-attribution-footers]  # both description-activated on this prompt (no literal "gh pr create"/"co-authored")
+    replay_opaque_triggers: [no-decorative-emojis-in-git-surfaces]  # description-activated on this prompt (no literal "gh pr create")
 
   - id: git-surface-04
     category: router-coverage

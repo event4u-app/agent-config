@@ -248,7 +248,7 @@ fix must be live on the PR branch *before* its reply claims it.
 2. **Commit & push the fixes — before any reply.** If code was changed:
    - Stage the review fixes and commit with a Conventional Commit subject
      (e.g. `fix(review): address PR #<n> review comments`), per
-     `conventional-commits-writing` — no attribution footer, no emoji in the subject.
+     `conventional-commits-writing` — no emoji in the subject.
    - Push to the PR branch so the fixes are live.
    - **Authorization:** invoking `/fix:pr-comments` *is* the explicit authorization
      for this commit + push (the command's contract — the `commit-policy`

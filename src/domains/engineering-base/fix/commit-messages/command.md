@@ -121,8 +121,7 @@ repo rejects.
 
 Whatever is chosen, these hold and are not offered as choices — they are floors
 a style selection may not lower (see the skill's *What a measurement may never
-lower*): no attribution or co-author trailers the user did not ask for
-([`no-attribution-footers`](../../../rules/no-attribution-footers.md)), no emoji in
+lower*): no emoji in
 subjects ([`no-decorative-emojis-in-git-surfaces`](../../../rules/no-decorative-emojis-in-git-surfaces.md)),
 and no secret pulled into a message
 ([`secret-vcs-guard`](../../../rules/secret-vcs-guard.md)).

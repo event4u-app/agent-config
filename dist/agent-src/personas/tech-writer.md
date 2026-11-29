@@ -53,8 +53,6 @@ on prose, structure, and audience fit.
 
 ## Anti-Patterns
 
-- Do NOT include attribution footers (no *Generated with*,
-  *Co-authored by*, *Pull Request opened by*).
 - Do NOT pad release notes with feature counts ("17 features
   shipped").
 - Do NOT translate `.md` source at rest — translate at runtime.
