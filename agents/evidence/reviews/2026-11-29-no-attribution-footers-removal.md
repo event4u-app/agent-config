@@ -11,7 +11,7 @@
 
 > Review a test change in the git worktree <worktree> (branch chore/drop-no-attribution-footers, compare against origin/main). Read-only: do not edit, commit or push anything.
 >
-> Context: the repository owner asked to delete the rule `src/rules/no-attribution-footers.md` entirely (they now accept agent attribution lines in PR bodies/commits). The branch deletes that rule and, among other things, these test assertions:
+> Context: the repository owner asked to delete the rule `no-attribution-footers` entirely (they now accept agent attribution lines in PR bodies/commits). The branch deletes that rule and, among other things, these test assertions:
 > - `tests/eval/routing-matrix/no-attribution-footers.yaml` (file deleted, 5 assertions)
 > - one case `attribution-footer` in `tests/eval/trigger-coverage.yaml`
 >
