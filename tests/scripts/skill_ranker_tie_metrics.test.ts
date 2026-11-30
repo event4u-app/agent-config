@@ -107,7 +107,11 @@ describe('tie metrics on the committed corpus (keyword-v1)', () => {
         // 390 -> 391 on 2026-10-26: external-code-graph-interop gained a positive
         // (a code-graph usage count that may be short). It lands in the tuning
         // slice and is not a tie, so the tuning pin below moves 315 -> 316 at 69.
-        expect(whole.length, 'routing-matrix labelled rows moved since 2026-10-26').toBe(391);
+        // 391 -> 387 on 2026-11-30: the no-attribution-footers matrix was removed
+        // with the rule's retirement (owner decision). All four labelled rows were
+        // tuning-slice non-ties, so the tuning pin below moves 316 -> 312 at 69
+        // and the sealed slice is untouched.
+        expect(whole.length, 'routing-matrix labelled rows moved since 2026-11-30').toBe(387);
         // 300 -> 301 on 2026-10-18: `type-design` landed. The tie pins below
         // reproduce unchanged at 301 (69/315 tuning, 14/75 sealed).
         // 301 -> 302 on 2026-11-02: `code-film` landed.
@@ -132,10 +136,10 @@ describe('tie metrics on the committed corpus (keyword-v1)', () => {
     // `mcp-tool-use` and `code-review-lens`, and the tightened `mcp-tool-use`
     // description, moved catalogue tokens, and one sealed row left a tie block.
     // A scoring-input change, re-measured against the tree rather than loosened.
-    it('reproduces 69 of 316 on tuning and 13 of 75 on sealed', () => {
+    it('reproduces 69 of 312 on tuning and 13 of 75 on sealed', () => {
         const tuning = readRows(partitionBySlice(whole, 'tuning'), SKILLS_DIR, 'keyword-v1');
         const sealed = readRows(partitionBySlice(whole, 'sealed'), SKILLS_DIR, 'keyword-v1');
-        expect([tuning.length, tuning.filter((r) => r.lostOnTie).length]).toEqual([316, 69]);
+        expect([tuning.length, tuning.filter((r) => r.lostOnTie).length]).toEqual([312, 69]);
         expect([sealed.length, sealed.filter((r) => r.lostOnTie).length]).toEqual([75, 13]);
     }, 120_000);
 });
