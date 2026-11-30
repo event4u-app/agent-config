@@ -4,6 +4,7 @@ status: ready
 review_by: 2026-12-14
 execution:
   mode: phase-checkpoints
+estate_offset_exempt: "Opens the package half of an owner directive whose consumer half lands in the same change; that change completes no roadmap it could archive, and splitting the plan off would leave the ordered cleanup of this repository with no owner."
 estate_growth_exempt: "Owner directive 2026-11-30 (agent artifacts never reach a repository) landed its consumer half and a new blocking concern, block-agent-artifact-commits, in the same change that creates this roadmap; concern_count grows by that one guard, and this roadmap carries the package half the owner ordered, which cannot land in the same change because the ratification gate runs from the base revision."
 ---
 # Road to an agents folder that stays local
