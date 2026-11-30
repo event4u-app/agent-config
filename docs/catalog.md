@@ -1,13 +1,13 @@
 # agent-config — Public Catalog
 
-Consumer-facing catalog of all **763 public artefacts** shipped by
+Consumer-facing catalog of all **764 public artefacts** shipped by
 this package. Internal package-maintenance rules and deprecation shims
 are excluded.
 
 > **Regenerate:** `./scripts-run src/scripts/generate_index`
 > Auto-generated — do not edit manually.
 
-## Skills (303)
+## Skills (304)
 
 > **Behavioural-eval coverage is measured, not implied.** A skill is
 > behaviourally evaluated only if it ships `evals/evals.json`; most do
@@ -96,6 +96,7 @@ are excluded.
 | skill | [`defense-in-depth`](../dist/agent-src/skills/defense-in-depth/SKILL.md) | official | Use when validation needs entry, business-logic, environment, and instrumentation guards so a bad value cannot reach the failure point — turns a local bug fix into a structural one. |
 | skill | [`dependency-upgrade`](../dist/agent-src/skills/dependency-upgrade/SKILL.md) | official | Use when upgrading dependencies — 'update framework X', 'bump runtime version', or 'upgrade packages'. Covers changelog review, breaking-change detection, and verification. Stack-agnostic. |
 | skill | [`description-assist`](../dist/agent-src/skills/description-assist/SKILL.md) | official | Use when polishing a skill/rule/command/guideline frontmatter description — pushier phrasing, trigger coverage, undertrigger audit — even if the user just says 'make this pushier'. |
+| skill | [`design-canvas-roundtrip`](../dist/agent-src/skills/design-canvas-roundtrip/SKILL.md) | official | Use when pulling from or pushing to a Claude Design canvas (Design artifact) — picks the right tool, never drops another writer's work. |
 | skill | [`design-intelligence`](../dist/agent-src/skills/design-intelligence/SKILL.md) | official | Grounded design brief from the corpus — style, WCAG color tokens, typography, layout, anti-patterns. Use on ui-design-brief or any which-style/palette/font/chart call; feeds fe-design. |
 | skill | [`design-review`](../dist/agent-src/skills/design-review/SKILL.md) | official | When the user says \"review the design\", \"check the UI\", or wants a comprehensive UI/UX review. 7 phases: interaction, responsiveness, accessibility. Inventory via existing-ui-audit. |
 | skill | [`design-system-capture`](../dist/agent-src/skills/design-system-capture/SKILL.md) | official | Write and maintain DESIGN.md + PRODUCT.md — captures visual decisions and interaction patterns so design tasks stay consistent across sessions without re-scanning past work. |

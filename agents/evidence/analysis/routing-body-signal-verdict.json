@@ -3,7 +3,7 @@
   "step": "5.1",
   "roadmap": "road-to-governed-harness-evolution",
   "preregistration": "agents/evidence/analysis/routing-signal-preregistration-2026-08-31.md",
-  "measured_at": "2026-11-03",
+  "measured_at": "2026-11-30",
   "proxy_to_real_fidelity": {
     "value": null,
     "status": "unmeasured-by-construction",
@@ -11,14 +11,14 @@
   },
   "body_signal": {
     "verdict": "harmful",
-    "reason": "false activation +4.89 pp breaches the +2.0 pp guard",
+    "reason": "false activation +5.12 pp breaches the +2.0 pp guard",
     "k": 5,
-    "delta_recall_pp": 1.521,
-    "delta_false_activation_pp": 4.894,
-    "p_value": 0.4901,
+    "delta_recall_pp": 1.763,
+    "delta_false_activation_pp": 5.125,
+    "p_value": 0.4202,
     "discordant_positive_pairs": {
-      "gained": 133,
-      "lost": 121
+      "gained": 137,
+      "lost": 123
     },
     "bars": {
       "recall_gain_pp": 5,
@@ -28,36 +28,36 @@
     },
     "arms": {
       "description": {
-        "positives": 789,
-        "positiveHits": 488,
-        "negatives": 756,
-        "negativeHits": 108
+        "positives": 794,
+        "positiveHits": 489,
+        "negatives": 761,
+        "negativeHits": 109
       },
       "description+body": {
-        "positives": 789,
-        "positiveHits": 500,
-        "negatives": 756,
-        "negativeHits": 145
+        "positives": 794,
+        "positiveHits": 503,
+        "negatives": 761,
+        "negativeHits": 148
       }
     },
     "recall_pp": {
-      "description": 61.85,
-      "description+body": 63.371
+      "description": 61.587,
+      "description+body": 63.35
     },
     "false_activation_pp": {
-      "description": 14.286,
-      "description+body": 19.18
+      "description": 14.323,
+      "description+body": 19.448
     }
   },
   "corpus": {
     "partition": "train",
     "holdout_sealed": true,
-    "train_corpora": 157,
+    "train_corpora": 158,
     "legacy_shaped_corpora": [
       "brand-asset-generation",
       "estimate-ticket"
     ],
-    "cases": 1545,
-    "catalogue_size": 303
+    "cases": 1555,
+    "catalogue_size": 304
   }
 }

@@ -24,8 +24,11 @@
  */
 
 import * as fs from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { runGateCli, runSelfTest } from './_lib/gate_self_test.js';
 
 // src/scripts/check_no_roadmap_refs.ts → three dirs up is the repo root.
 // Mirrors the Python `Path(__file__).resolve().parent.parent.parent`.
@@ -228,14 +231,18 @@ function _json_dumps_ascii(obj: unknown): string {
 interface ParsedArgs {
     format: 'text' | 'json';
     root: string;
+    selfTest: boolean;
 }
 
 function parse_args(argv: readonly string[]): ParsedArgs {
     let format: 'text' | 'json' = 'text';
     let root = ROOT;
+    let selfTest = false;
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i]!;
-        if (arg === '--format') {
+        if (arg === '--self-test') {
+            selfTest = true;
+        } else if (arg === '--format') {
             const v = argv[++i];
             if (v === undefined) {
                 _argparse_error('argument --format: expected one argument');
@@ -264,14 +271,14 @@ function parse_args(argv: readonly string[]): ParsedArgs {
             root = arg.slice('--root='.length);
         } else if (arg === '-h' || arg === '--help') {
             process.stdout.write(
-                'usage: check_no_roadmap_refs [-h] [--format {text,json}] [--root ROOT]\n',
+                'usage: check_no_roadmap_refs [-h] [--format {text,json}] [--root ROOT] [--self-test]\n',
             );
             process.exit(0);
         } else {
             _argparse_error(`unrecognized arguments: ${arg}`);
         }
     }
-    return { format, root };
+    return { format, root, selfTest };
 }
 
 function _argparse_error(message: string): never {
@@ -279,8 +286,53 @@ function _argparse_error(message: string): never {
     process.exit(2);
 }
 
+const SCRIPT_REL = 'src/scripts/check_no_roadmap_refs.ts';
+
+/**
+ * Prove the CLI still discriminates: a citation in each stable layer it exists
+ * to guard is rejected, while the three things the contract allows — a
+ * directory mention, a citation inside a fenced block, the self-documenting
+ * rule — pass. Fixtures live in a temporary root, never in the scanned tree.
+ */
+function selfTest(): number {
+    const fixture = (files: Record<string, string>): string => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'no-roadmap-refs-'));
+        for (const [rel, body] of Object.entries(files)) {
+            fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+            fs.writeFileSync(path.join(dir, rel), body);
+        }
+        return dir;
+    };
+    const run = (files: Record<string, string>): number => {
+        const dir = fixture(files);
+        try {
+            return runGateCli(ROOT, SCRIPT_REL, ['--root', dir], dir);
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    };
+    const cite = 'See agents/roadmaps/road-to-somewhere.md for the plan.\n';
+    return runSelfTest({
+        gate: 'check_no_roadmap_refs',
+        exit: { finding: 1, cannot_run: 2 },
+        minCases: 6,
+        minRejectCases: 3,
+        cases: [
+            { name: 'a skill citing an active roadmap file', expect: 'reject', names: /road-to-somewhere\.md/, run: () => run({ 'src/skills/x/SKILL.md': cite }) },
+            { name: 'a guideline citing an archived roadmap file', expect: 'reject', names: /archive\/road-to-old\.md/, run: () => run({ 'docs/guidelines/g.md': 'Background: agents/roadmaps/archive/road-to-old.md\n' }) },
+            { name: 'README citing a roadmap file', expect: 'reject', names: /road-to-somewhere\.md/, run: () => run({ 'README.md': cite }) },
+            { name: 'a directory mention only', expect: 'accept', run: () => run({ 'src/skills/x/SKILL.md': 'Roadmaps live in agents/roadmaps/ and agents/roadmaps/archive/.\n' }) },
+            { name: 'a citation inside a fenced block', expect: 'accept', run: () => run({ 'src/rules/r.md': '```\n' + cite + '```\n' }) },
+            { name: 'the self-documenting rule naming the pattern', expect: 'accept', run: () => run({ 'src/rules/no-roadmap-references.md': cite }) },
+        ],
+    });
+}
+
 function main(): number {
     const args = parse_args(process.argv.slice(2));
+    if (args.selfTest) {
+        return selfTest();
+    }
     let violations: Violation[];
     try {
         violations = scan(args.root);

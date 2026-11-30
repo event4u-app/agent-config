@@ -1,0 +1,62 @@
+{
+    "skill": "design-canvas-roundtrip",
+    "last_eval": "2026-11-30",
+    "description": "5 exemplars + 3 near-misses + 2 counterexamples. Authored with the skill under road-to-a-design-canvas-that-round-trips. Exemplars are the pull, push and reconcile asks against a live Claude Design canvas, phrased the way the session transcripts behind the roadmap phrased them, two in German. Near-misses share design vocabulary and belong elsewhere: syncing a design-system project (the /design-system:sync command), building locally from a finished handover (design-fidelity / fe-design) and reviewing a built UI (design-review). Counterexamples guard 'canvas' meaning an HTML canvas element and 'sync' meaning git sync.",
+    "queries": [
+        {
+            "q": "pull the latest changes from our Claude Design canvas into the repo",
+            "trigger": true,
+            "class": "exemplar"
+        },
+        {
+            "q": "push my local UI changes up to the Claude Design artifact so the boards match",
+            "trigger": true,
+            "class": "exemplar"
+        },
+        {
+            "q": "hol dir von Claude Design alle Anpassungen, online hat sich einiges getan",
+            "trigger": true,
+            "class": "exemplar",
+            "language": "de"
+        },
+        {
+            "q": "gleiche Claude Design mit lokal ab, beide Seiten sollen denselben Stand haben",
+            "trigger": true,
+            "class": "exemplar",
+            "language": "de"
+        },
+        {
+            "q": "update the design canvas with this build without losing what the online design session added",
+            "trigger": true,
+            "class": "exemplar"
+        },
+        {
+            "q": "sync our React component library into the Claude Design design system",
+            "trigger": false,
+            "class": "near-miss",
+            "note": "a design-SYSTEM project, not a canvas → /design-system:sync and the host /design-sync"
+        },
+        {
+            "q": "here is the exported design.html from the designer, build this screen 1:1",
+            "trigger": false,
+            "class": "near-miss",
+            "note": "a finished handover with no canvas to update → design-fidelity governs the build, fe-design builds it"
+        },
+        {
+            "q": "review the new settings screen for responsiveness and accessibility",
+            "trigger": false,
+            "class": "near-miss",
+            "note": "judging a built UI → design-review"
+        },
+        {
+            "q": "draw the chart on an HTML canvas element instead of SVG",
+            "trigger": false,
+            "class": "counterexample"
+        },
+        {
+            "q": "sync my feature branch with main and resolve the conflicts",
+            "trigger": false,
+            "class": "counterexample"
+        }
+    ]
+}
