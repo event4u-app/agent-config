@@ -5,8 +5,8 @@
 
 - Schema version: `1`
 - Source of truth: `.agent-src.uncondensed/`
-- Files indexed: **651**
-- Edges (incl. self-WRITE): **2486**
+- Files indexed: **652**
+- Edges (incl. self-WRITE): **2488**
 
 ## READ_ONLY edges
 
@@ -520,6 +520,7 @@
 | `.agent-src.uncondensed/rules/missing-skill-recovery.md` | `.agent-src.uncondensed/skills/code-intelligence/SKILL.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/model-recommendation.md` | `contexts/model-recommendations.md` | `load_context` | 1 |
 | `.agent-src.uncondensed/rules/neighbour-precedence.md` | `.agent-src.uncondensed/rules/agent-authority.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/rules/no-attribution-footers.md` | `.agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/no-cheap-questions.md` | `.agent-src.uncondensed/contexts/execution/cheap-question-mechanics.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/no-cheap-questions.md` | `.agent-src.uncondensed/rules/ask-when-uncertain.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md` | `.agent-src.uncondensed/rules/commit-conventions.md` | `body_link` | 1 |
@@ -1854,6 +1855,6 @@
 |---|---:|
 | `context` | 81 |
 | `persona` | 36 |
-| `rule` | 121 |
+| `rule` | 122 |
 | `skill` | 413 |
 

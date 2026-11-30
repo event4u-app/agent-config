@@ -1128,6 +1128,12 @@
       "load_context": [],
       "load_context_eager": []
     },
+    ".agent-src.uncondensed/rules/no-attribution-footers.md": {
+      "kind": "rule",
+      "rule_type": "manual",
+      "load_context": [],
+      "load_context_eager": []
+    },
     ".agent-src.uncondensed/rules/no-cheap-questions.md": {
       "kind": "rule",
       "rule_type": "always",
@@ -8799,6 +8805,20 @@
       "type": "WRITE",
       "via": "self",
       "depth": 0
+    },
+    {
+      "source": ".agent-src.uncondensed/rules/no-attribution-footers.md",
+      "target": ".agent-src.uncondensed/rules/no-attribution-footers.md",
+      "type": "WRITE",
+      "via": "self",
+      "depth": 0
+    },
+    {
+      "source": ".agent-src.uncondensed/rules/no-attribution-footers.md",
+      "target": ".agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md",
+      "type": "READ_ONLY",
+      "via": "body_link",
+      "depth": 1
     },
     {
       "source": ".agent-src.uncondensed/rules/no-cheap-questions.md",

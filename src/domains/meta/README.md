@@ -7,7 +7,7 @@ Artefacts that maintain this package (agent-config itself).
 - **id**: `meta`
 - **owner**: agent-config-maintainer
 - **requires**: engineering-base
-- **artefacts**: 315
+- **artefacts**: 316
 
 ## Commands (169)
 
@@ -181,7 +181,7 @@ Artefacts that maintain this package (agent-config itself).
 - **`worktree-status`** — List active worktrees — ownership (scope lock), dirty state, ahead/behind, merge-readiness incl. verification evidence
 - **`worktree-verify`** — Run the scoped verification for a worktree's declared change — narrow probes matched to the diff, never the full CI pipeline
 
-## Rules (70)
+## Rules (71)
 
 - **`agent-authority`** — Priority Index for the four authority rules — Hard Floor → Permission Gate → Commit Default → Trivial-vs-Blocking; read first, route to canonical rule
 - **`analysis-skill-routing`** — When choosing an analysis skill, route to the narrowest matching skill instead of defaulting to broad analysis
@@ -219,6 +219,7 @@ Artefacts that maintain this package (agent-config itself).
 - **`missing-tool-handling`** — CLI tool needed for the task is not installed — ask before working around it; do NOT install silently
 - **`model-recommendation`** — Task start, type switch, or skill/command with a model_tier — switch or suggest the right capability tier
 - **`neighbour-precedence`** — A neighbour skill, always-on or MCP tool text disagrees with this suite — follow the source order below the authority bands; name what you followed
+- **`no-attribution-footers`** — Retired (2026-11-30) — attribution footers and co-author trailers are allowed; this file awaits its removal record
 - **`no-cheap-questions`** — No cheap questions — never ask what context answers, never offer Iron-Law-violating options, never stage no-trade-off choices; mode-independent (off / auto / on)
 - **`no-decorative-emojis-in-git-surfaces`** — PR/issue/commit titles and comments — no decorative emojis; bodies only with an in-artifact legend
 - **`no-pr-progress-comments`** — PR comments — no unsolicited progress/status/CI narration unless personal.pr_progress_comments is true
