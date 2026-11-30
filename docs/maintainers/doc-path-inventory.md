@@ -10,7 +10,7 @@ entry for that page in the same change, then regenerates this file;
 Scanned: `src/scripts/`, `tests/`, `.github/`, `src/config/gate-coverage.yml`.
 
 - 269 existing doc path(s) named
-- 23 absent path(s) named outside tests (listed below; absent paths named only by tests are fixtures and are omitted)
+- 24 absent path(s) named outside tests (listed below; absent paths named only by tests are fixtures and are omitted)
 - 4 absent ADR-shaped path(s) named outside tests — counted, not listed: `adr_cite_check` owns ADR references
 
 ## Hard-coded lists
@@ -75,6 +75,7 @@ Owner: `src/scripts/check_role_doc_links.ts`.
 - `docs/guidelines/big.md` — `src/scripts/check_depth_budget.ts`
 - `docs/guidelines/definitely-not-here.md` — `src/scripts/check_references.ts`
 - `docs/guidelines/edge.md` — `src/scripts/check_depth_budget.ts`
+- `docs/guidelines/g.md` — `src/scripts/check_no_roadmap_refs.ts`, `tests/scripts/check_references.test.ts`
 - `docs/guidelines/ok.md` — `src/scripts/check_depth_budget.ts`
 - `docs/guidelines/token-budget-governance.md` — `src/scripts/schemas/skill.schema.json`
 - `docs/guidelines/zz-canary-depth-budget.md` — `src/config/gate-coverage.yml`

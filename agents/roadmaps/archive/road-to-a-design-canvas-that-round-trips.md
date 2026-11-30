@@ -63,6 +63,7 @@ surface, do not work around.
 ## Phase 1 — The procedure, written once
 
 - [x] **1.1** Create `src/skills/design-canvas-roundtrip/SKILL.md`: the tool <!-- receipt: class=R2 · shadow · would-skip=revalidation · bound=production code touched: src/scripts/design_canvas.ts -->
+      production entry: `src/scripts/design_canvas.ts` (the CLI the design-canvas-roundtrip skill invokes via npx tsx)
       routing table (design system → host `/design-sync` via the existing
       command; Design-type canvas → `Artifact` read, then publish by `url`;
       neither reachable → say so and ask for the URL — never conclude
@@ -70,46 +71,56 @@ surface, do not work around.
       preflight, PULL, PUSH, the conflict playbook, the verification gate,
       and the hand-off-is-not-delivery clause. Closes D2, D6, D7, D8, D9, D10.
 - [x] **1.2** Define the canvas pointer file `.claude/design-canvas.json` <!-- receipt: class=R2 · shadow · would-skip=revalidation · bound=production code touched: src/scripts/design_canvas.ts -->
+      production entry: `src/scripts/design_canvas.ts` (the CLI the design-canvas-roundtrip skill invokes via npx tsx)
       (canvas URL, account hint, canonical branch, design-branch pattern,
       entry file, build command) — created on first contact, one question
       when missing. Closes D3 (pointer half), D8.
 - [x] **1.3** Register the skill where skills are counted / routed <!-- receipt: class=R2 · shadow · would-skip=revalidation · bound=production code touched: src/scripts/design_canvas.ts -->
+      production entry: `src/scripts/design_canvas.ts` (the CLI the design-canvas-roundtrip skill invokes via npx tsx)
       (catalogue counts, pack membership) and run the skill linter on it.
 
 ## Phase 2 — The mechanical half, as a script
 
 - [x] **2.1** `src/scripts/design_canvas.ts status`: read the pointer, list <!-- receipt: class=R2 · shadow · would-skip=revalidation · bound=production code touched: src/scripts/design_canvas.ts -->
+      production entry: `src/scripts/design_canvas.ts` (the CLI the design-canvas-roundtrip skill invokes via npx tsx)
       every design branch (local + remote refs matching the pattern) with its
       ahead / behind count against the canonical branch, report whether the
       canonical tree is pushed, and whether the recorded canvas provenance sha
       is contained in HEAD. Exit 1 when a publish now would drop work. Closes
       D2, D3, D4.
 - [x] **2.2** `design_canvas.ts provenance`: print the provenance block a <!-- receipt: class=R2 · shadow · would-skip=revalidation · bound=production code touched: src/scripts/design_canvas.ts -->
+      production entry: `src/scripts/design_canvas.ts` (the CLI the design-canvas-roundtrip skill invokes via npx tsx)
       publish writes into the canvas entry file (canonical sha, merged design
       branch shas, dirty flag, writer, time) — refuses a dirty or unpushed
       tree. Closes D3, D4.
 - [x] **2.3** `design_canvas.ts lease acquire|release|show`: a local <!-- receipt: class=R2 · shadow · would-skip=revalidation · bound=production code touched: src/scripts/design_canvas.ts -->
+      production entry: `src/scripts/design_canvas.ts` (the CLI the design-canvas-roundtrip skill invokes via npx tsx)
       single-writer lease (session id, tree sha, TTL) in a gitignored file;
       a second writer is refused while the lease is live. Closes D1 for
       sessions on one machine; the skill states the cross-machine limit.
 - [x] **2.4** Tests for all three verbs against throwaway git repos — red <!-- receipt: class=R2 · shadow · would-skip=revalidation · bound=production code touched: src/scripts/design_canvas.ts -->
+      production entry: `src/scripts/design_canvas.ts` (the CLI the design-canvas-roundtrip skill invokes via npx tsx)
       first, then green.
 
 ## Phase 3 — Wire it in
 
 - [x] **3.1** `/design-system:sync` command: one paragraph naming its scope <!-- receipt: class=R2 · shadow · would-skip=revalidation · bound=production code touched: src/scripts/design_canvas.ts -->
+      production entry: `src/scripts/design_canvas.ts` (the CLI the design-canvas-roundtrip skill invokes via npx tsx)
       (design systems only), the 2026-12-14 shutdown, and the pointer to the
       new skill for Design-type canvases. The never-write-the-canvas lock for
       design systems stays unchanged.
 - [x] **3.2** `docs/guidelines/design-fidelity-mechanics.md`: a "Canvas <!-- receipt: class=R2 · shadow · would-skip=revalidation · bound=production code touched: src/scripts/design_canvas.ts -->
+      production entry: `src/scripts/design_canvas.ts` (the CLI the design-canvas-roundtrip skill invokes via npx tsx)
       round-trip" section linking the skill (no restated procedure).
 - [x] **3.3** Downstream: the `design_sync_surface` carrier census, any <!-- receipt: class=R2 · shadow · would-skip=revalidation · bound=production code touched: src/scripts/design_canvas.ts -->
+      production entry: `src/scripts/design_canvas.ts` (the CLI the design-canvas-roundtrip skill invokes via npx tsx)
       catalogue / count / cross-reference the new files touch, `task sync` +
       `task generate-tools`.
 
 ## Phase 4 — Verify
 
 - [x] **4.1** Targeted gates green: vitest on the new + touched tests, <!-- receipt: class=R2 · shadow · would-skip=revalidation · bound=production code touched: src/scripts/design_canvas.ts -->
+      production entry: `src/scripts/design_canvas.ts` (the CLI the design-canvas-roundtrip skill invokes via npx tsx)
       skill linter, reference checker, condensation byte-check, estate /
       roadmap lints.
 
