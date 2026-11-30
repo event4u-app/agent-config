@@ -113,6 +113,25 @@ describe('refusals', () => {
         expect(verdict(`git -C ${repo} commit -m x`, os.tmpdir())).toEqual(['agents/map/MAP.md']);
     });
 
+    it('reads --pathspec-from-file (both spellings, NUL form) and over-approximates stdin', () => {
+        write('agents/evidence/council/run.md');
+        write('list.txt', 'agents/evidence/council/run.md\n');
+        write('list.nul', 'agents/evidence/council/run.md\0');
+        expect(verdict('git add -f --pathspec-from-file=list.txt')).toEqual(['agents/evidence/council/run.md']);
+        expect(verdict('git add -f --pathspec-from-file list.txt')).toEqual(['agents/evidence/council/run.md']);
+        expect(verdict('git add -f --pathspec-from-file=list.nul --pathspec-file-nul')).toEqual(['agents/evidence/council/run.md']);
+        expect(verdict('printf x | git add -f --pathspec-from-file=-')).toEqual(['agents/evidence/council/run.md']);
+        write('agents/evidence/old.md', 'changed\n');
+        write('old.txt', 'agents/evidence/old.md\n');
+        expect(verdict('git commit -m x --pathspec-from-file=old.txt')).toEqual(['agents/evidence/old.md']);
+    });
+
+    it('treats --no-ignore-removal as the synonym of --all that git documents', () => {
+        write('agents/evidence/old.md', 'changed\n');
+        expect(parseGitCall('git add --no-ignore-removal')).toMatchObject({ all: true });
+        expect(verdict('git add --no-ignore-removal')).toEqual(['agents/evidence/old.md']);
+    });
+
     it('catches the commit in a chained command and exits 1 with the deny message', () => {
         write('agents/roadmaps/archive/old.md');
         sh(['add', '-f', 'agents/roadmaps/archive/old.md']);
@@ -157,6 +176,13 @@ describe('allows', () => {
         expect(main()).toBe(0);
         setHookStdinOverride('{not json');
         expect(main()).toBe(0);
+    });
+
+    it('allows a pathspec file that names only shared code', () => {
+        write('agents/evidence/council/run.md');
+        write('src/app.ts', 'changed\n');
+        write('list.txt', 'src/app.ts\n');
+        expect(verdict('git add -f --pathspec-from-file=list.txt')).toBeNull();
     });
 
     it('allows a plain add of shared code', () => {

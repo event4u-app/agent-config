@@ -37,6 +37,10 @@
  * a guard that wedges every commit on a shape defect gets switched off. The
  * allowlist and `check_tracked_but_ignored` stay in force behind it.
  *
+ * `--pathspec-from-file` is read (bounded, relative to the command's
+ * directory, NUL- or line-separated); when the list cannot be read before git
+ * runs — stdin, a missing or oversized file — the whole repository is checked.
+ *
  * What this guard does not see: a command word that only exists at runtime
  * (`G=git; $G commit`), a script file that runs git, and git invoked by a
  * tool other than the shell. Those are the same limits `block_no_verify.ts`
@@ -89,6 +93,10 @@ export interface GitCall {
     force: boolean;
     all: boolean;
     pathspecs: string[];
+    /** `--pathspec-from-file` value (`-` = stdin), or null. */
+    pathspecFile: string | null;
+    /** `--pathspec-file-nul`: the file is NUL-separated instead of line-separated. */
+    pathspecNul: boolean;
 }
 
 // Global git options that take a separate value word.
@@ -120,6 +128,8 @@ export function parseGitCall(segment: string): GitCall | null {
     let force = false;
     let all = false;
     const pathspecs: string[] = [];
+    let pathspecFile: string | null = null;
+    let pathspecNul = false;
     let literal = false;
     for (let j = i + 1; j < w.length; j++) {
         const t = w[j] as string;
@@ -134,6 +144,12 @@ export function parseGitCall(segment: string): GitCall | null {
         if (t.startsWith('--')) {
             const name = t.split('=')[0] as string;
             if (name === '--force' && sub === 'add') force = true;
+            if (name === '--pathspec-file-nul') pathspecNul = true;
+            if (name === '--pathspec-from-file') {
+                const eq = t.indexOf('=');
+                pathspecFile = eq >= 0 ? t.slice(eq + 1) : (w[j + 1] ?? null);
+            }
+            // `--no-ignore-removal` is git's documented synonym of `--all` for `git add`.
             if (name === '--all' || (sub === 'add' && (name === '--update' || name === '--no-ignore-removal'))) all = true;
             const valued = sub === 'commit' ? COMMIT_VALUE_LONG : ADD_VALUE_LONG;
             if (valued.has(name) && !t.includes('=')) j++;
@@ -159,7 +175,28 @@ export function parseGitCall(segment: string): GitCall | null {
         }
         pathspecs.push(t);
     }
-    return { dirs, sub, force, all, pathspecs };
+    return { dirs, sub, force, all, pathspecs, pathspecFile, pathspecNul };
+}
+
+const PATHSPEC_FILE_MAX_BYTES = 1024 * 1024;
+
+/**
+ * The pathspecs a `--pathspec-from-file` names, read from the file relative to
+ * `dir`, or `[':/']` (the whole repository) when they cannot be read before git
+ * runs: stdin (`-`), a missing or oversized file. Over-approximating there means
+ * a commit that would carry an artefact is still seen; it can refuse a command
+ * whose stdin list held none, which is the side to err on for this guard.
+ */
+export function pathspecsFromFile(file: string, dir: string, nul: boolean): string[] {
+    if (file === '-') return [':/'];
+    try {
+        const abs = path.resolve(dir, file);
+        if (fs.statSync(abs).size > PATHSPEC_FILE_MAX_BYTES) return [':/'];
+        const text = fs.readFileSync(abs, 'utf-8');
+        return text.split(nul ? '\0' : /\r?\n/).map((l) => l.trim()).filter(Boolean);
+    } catch {
+        return [':/'];
+    }
 }
 
 function git(cwd: string, args: string[], input?: string): string {
@@ -201,14 +238,17 @@ export function artefactsFor(call: GitCall, cwd: string): string[] {
     // Pathspecs are relative to `dir`, so the listings run from there; every
     // listing prints repo-root-relative paths (`diff` by default, pinned with
     // diff.relative=false; `ls-files` via --full-name).
-    const spec = call.pathspecs.length > 0 ? ['--', ...call.pathspecs] : [];
+    const named = [...call.pathspecs];
+    if (call.pathspecFile !== null) named.push(...pathspecsFromFile(call.pathspecFile, dir, call.pathspecNul));
+    if (call.pathspecFile !== null && named.length === 0) return [];
+    const spec = named.length > 0 ? ['--', ...named] : [];
     const candidates: string[] = [];
     const listTrackedModified = (extra: string[]): void => {
         candidates.push(...nulList(git(dir, ['-c', 'diff.relative=false', 'diff', '--name-only', '-z', '--diff-filter=M', ...extra])));
     };
 
     if (call.sub === 'add') {
-        const effective = call.pathspecs.length > 0 ? spec : call.all ? ['--', ':/'] : null;
+        const effective = named.length > 0 ? spec : call.all ? ['--', ':/'] : null;
         if (effective === null) return [];
         if (call.force) {
             const out = git(dir, ['ls-files', '-z', '--full-name', '--others', '--ignored', '--exclude-standard', ...effective]);
@@ -218,7 +258,7 @@ export function artefactsFor(call: GitCall, cwd: string): string[] {
     } else {
         candidates.push(...nulList(git(root, ['-c', 'diff.relative=false', 'diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR'])));
         if (call.all) listTrackedModified([]);
-        if (call.pathspecs.length > 0) listTrackedModified(spec);
+        if (named.length > 0) listTrackedModified(spec);
     }
     return ignoredByRepo(root, candidates).sort();
 }
