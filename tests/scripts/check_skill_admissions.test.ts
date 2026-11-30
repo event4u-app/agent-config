@@ -252,7 +252,8 @@ describe('the live tree', () => {
         expect(validate(readLedger(REPO), liveSkills(REPO), [])).toEqual([]);
     });
 
-    it('reads 303 live skills, matching the estate metric', () => {
+    it('reads 304 live skills, matching the estate metric', () => {
+        // 303 -> 304 on 2026-11-30: `design-canvas-roundtrip` was admitted.
         // 300 -> 301 on 2026-10-18: `type-design` was admitted.
         // 301 -> 302 on 2026-11-02: `code-film` was admitted.
         // 302 -> 303 on 2026-11-02: `founder-idea-interview` was admitted.
@@ -260,7 +261,7 @@ describe('the live tree', () => {
         // against the tree, and it must stay equal to `skill_estate`'s
         // `skill_count` — two readers of one corpus disagreeing is the defect
         // this assertion exists to catch.
-        expect(liveSkills(REPO).size).toBe(303);
+        expect(liveSkills(REPO).size).toBe(304);
     });
 
     it('DECISIONS is exactly admitted | rejected', () => {

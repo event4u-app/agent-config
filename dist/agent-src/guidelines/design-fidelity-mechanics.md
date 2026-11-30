@@ -276,6 +276,12 @@ per `user-interaction`. The user picks. Honesty about **behaviour** (a control
 not yet wired) never licenses changing the **design**: a faithful visual plus a
 labelled "not wired yet" note beats an invented redesign.
 
+## Canvas round-trip
+
+A live Claude Design canvas with several writers is not a fixed handover:
+pulling, publishing and choosing which version is the spec belong to the
+`design-canvas-roundtrip` skill.
+
 ## Fixtures
 
 Behavioral baseline: the `daf-*` fixtures named above (edit preservation,

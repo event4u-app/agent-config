@@ -5,8 +5,8 @@
 
 - Schema version: `1`
 - Source of truth: `.agent-src.uncondensed/`
-- Files indexed: **652**
-- Edges (incl. self-WRITE): **2494**
+- Files indexed: **653**
+- Edges (incl. self-WRITE): **2496**
 
 ## READ_ONLY edges
 
@@ -974,6 +974,7 @@
 | `.agent-src.uncondensed/skills/dependency-upgrade/SKILL.md` | `.agent-src.uncondensed/rules/lethal-trifecta-guard.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/description-assist/SKILL.md` | `.agent-src.uncondensed/rules/skill-quality.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/description-assist/SKILL.md` | `.agent-src.uncondensed/rules/user-interaction.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/skills/design-canvas-roundtrip/SKILL.md` | `.agent-src.uncondensed/rules/design-fidelity.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/design-intelligence/SKILL.md` | `.agent-src.uncondensed/skills/corpus-grounding/SKILL.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/design-intelligence/SKILL.md` | `.agent-src.uncondensed/skills/design-intelligence/ATTRIBUTION.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/design-intelligence/SKILL.md` | `.agent-src.uncondensed/skills/design-intelligence/references/context-and-registers.md` | `body_link` | 1 |
@@ -1862,5 +1863,5 @@
 | `context` | 81 |
 | `persona` | 36 |
 | `rule` | 122 |
-| `skill` | 413 |
+| `skill` | 414 |
 
