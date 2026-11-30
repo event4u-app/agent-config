@@ -60,7 +60,7 @@ Ask in this order, and stop at the first that answers:
 ```
 READ THE LICENSE FILE OF THE TARGET VERSION AND DIFF IT AGAINST THE CURRENT ONE.
 THE MANIFEST license FIELD IS NOT EVIDENCE — IT CAN STAY "MIT" WHILE THE FILE
-BECOMES A PAID DUAL LICENCE. CHANGED TERMS → dependency-license-gate, BEFORE THE BUMP.
+BECOMES A PAID DUAL LICENCE. CHANGED TERMS → THE LICENSE GATE BELOW, BEFORE THE BUMP.
 ```
 
 Fetch the exact target version without installing it, then read and diff the
@@ -82,9 +82,55 @@ diff 4.7.0/package/LICENSE 5.0.0/package/LICENSE   # MIT → dual licence; packa
 ```
 
 Identical text, or only the year / copyright holder changed → state it in one
-line and continue. Anything else → [`dependency-license-gate`](../../rules/dependency-license-gate.md):
-stop, show old → new terms, offer *pin last allowed version + fence the bot* /
-*alternative library* / *accept with the cost warning* / *leave it*, and ask.
+line and continue. Anything else → the license gate below.
+
+#### License gate
+
+Carries the version-bump clause of
+[`senior-engineering-discipline`](../../rules/senior-engineering-discipline.md).
+Applies to bot PRs (Renovate, Dependabot) exactly as to a hand-made bump. Observed once and verified: a charting library kept `MIT` in its manifest from
+5.0.0 on while its `LICENSE` file became a dual licence that is paid above a
+revenue threshold. An agent bumped it, every metadata check reported MIT, and
+the product ran under paid terms for months until a human downgraded it.
+
+**Counts as a change:** the SPDX id changes · the `LICENSE` / `COPYING` text
+changes beyond year or holder, even with an unchanged manifest field · a new
+`COMMERCIAL` / `EULA` / pricing or "license options" file appears · wording such
+as *dual license*, *commercial*, *revenue*, *paid*, *non-production*, *BSL*,
+*SSPL*, *Elastic License*, *Commons Clause*, *PolyForm* · a package the bump
+newly pulls in carries such terms · the license cannot be determined (unknown
+is changed, never permissive).
+
+**Allow list:** the project's declared policy first (dependency-review
+`allow-licenses`, license-checker / `cargo deny` / `go-licenses` config, a
+policy doc). None → MIT, BSD-2/3-Clause, Apache-2.0, ISC, 0BSD, Zlib, Unlicense,
+PSF-2.0 pass; everything else, copyleft included, needs the ask.
+
+**On a hit**, stop before the manifest or lockfile change is written or
+committed and put ONE numbered-options block to the user:
+
+1. **Pin the last allowed version** — name it, and fence the bot: Renovate
+   `packageRules` with `allowedVersions: "<5.0.0"`, Dependabot `ignore` with
+   `versions: [">=5.0.0"]`. A fence keeps patch and security releases on the
+   allowed line flowing; disabling updates for the package does not.
+2. **Switch to an alternative** with allowed terms — named, its license read
+   from its own `LICENSE` file, with the migration cost.
+3. **Accept the new terms** — only with the warning spelled out: what they
+   require (threshold, fee, attribution, source disclosure), that the decision
+   and any purchase belong to the owner, and that every later bump re-runs this
+   gate. The agent never buys, signs or accepts a licence.
+4. **Leave the current version** — no bump.
+
+One recommendation line under the block; the bump waits for the answer. Found on
+a version **already in production** → surface it at once, not as an end note.
+
+**Not a change:** same version (lockfile regen, integrity hash only); identical
+text. Copied code rather than an installed package → `code-provenance`.
+
+**Backstop, honestly:** CI license checks (GitHub dependency review,
+`license-checker`, `composer licenses`, `pip-licenses`, `cargo deny`) are worth
+recommending for transitive coverage, but they read manifest metadata — the case
+above passes all of them. This is a compliance flag, not a legal opinion.
 
 ### 2. Plan
 

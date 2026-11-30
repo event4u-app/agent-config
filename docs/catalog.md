@@ -1,6 +1,6 @@
 # agent-config — Public Catalog
 
-Consumer-facing catalog of all **765 public artefacts** shipped by
+Consumer-facing catalog of all **764 public artefacts** shipped by
 this package. Internal package-maintenance rules and deprecation shims
 are excluded.
 
@@ -332,7 +332,7 @@ are excluded.
 | skill | [`workspace-link`](../dist/agent-src/skills/workspace-link/SKILL.md) | official | Use when a cross-workspace import will not resolve — cannot find module @org/*, TS2307 — to link the packages properly with the workspace: protocol instead of patching tsconfig paths. |
 | skill | [`worktree-lifecycle`](../dist/agent-src/skills/worktree-lifecycle/SKILL.md) | official | Use when governing a worktree across its whole life — scope-lock declaration, merge-readiness status, scoped verification, and safe cleanup that refuses while unique unmerged commits exist. |
 
-## Rules (121)
+## Rules (120)
 
 | kind | name | type | description |
 |---|---|---|---|
@@ -362,7 +362,6 @@ are excluded.
 | rule | [`cross-source-consistency`](../dist/agent-src/rules/cross-source-consistency.md) | auto | Two sources disagree (ticket text vs mockup, spec silent on a needed behavior, spec vs code) → surface + ask before proceeding, never silently guess |
 | rule | [`decision-revisit-gate`](../dist/agent-src/rules/decision-revisit-gate.md) | auto | Beneficial change blocked by a lock (honest-null, don't-relitigate memory, budget canon, ADR) — surface a council re-evaluation offer, never drop |
 | rule | [`delegation-policy`](../dist/agent-src/rules/delegation-policy.md) | auto | Delegable multi-part work + auto-orchestration on — decompose, tier-size, dispatch to subagents instead of in-session |
-| rule | [`dependency-license-gate`](../dist/agent-src/rules/dependency-license-gate.md) | auto | Adding, upgrading or reviewing a dependency bump (incl. Renovate/Dependabot) — read the target version's LICENSE file; terms changed → STOP, warn, offer alternatives, ask |
 | rule | [`design-fidelity`](../dist/agent-src/rules/design-fidelity.md) | auto | A provided prototype/mockup/design system is the spec — build 1:1; never swap fonts, controls, or layout unconfirmed |
 | rule | [`design-review-after-ui-write`](../dist/agent-src/rules/design-review-after-ui-write.md) | auto | UI written or changed — review it against the design contract before calling it done; the write-side twin of ui-audit-gate |
 | rule | [`devcontainer-routing`](../dist/agent-src/rules/devcontainer-routing.md) | auto | Wiring DevContainers/Codespaces (devcontainer.json, features, ports) — route to the devcontainer skill |

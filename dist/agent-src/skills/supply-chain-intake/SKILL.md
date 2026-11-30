@@ -70,7 +70,7 @@ PIN IT, LOCK IT, CVE-SCAN IT. NEVER PIPE A REMOTE SCRIPT STRAIGHT TO A SHELL.
    ```bash
    npm install --save-exact <pkg> && git add package-lock.json
    ```
-6. **License** — read the `LICENSE` file of the exact version you pin (the manifest `license` field can say MIT while the file is a paid dual licence) and confirm it is on the project's allow list before it lands; anything else → [`dependency-license-gate`](../../rules/dependency-license-gate.md).
+6. **License** — read the `LICENSE` file of the exact version you pin (the manifest `license` field can say MIT while the file is a paid dual licence) and confirm it is on the project's allow list before it lands; anything else → stop and ask, per [`dependency-upgrade`](../dependency-upgrade/SKILL.md) § License gate.
 7. **No pipe-to-shell** — never `curl … | bash` an install; download → inspect → execute over pinned HTTPS, or surface it to the user for confirmation.
 8. **Containment** — a runtime dependency of a deployed product names the lever that isolates it if it turns vulnerable ([`control-section`](../security-audit/references/control-section.md)).
 

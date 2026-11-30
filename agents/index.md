@@ -1,6 +1,6 @@
 # Agent-Config Internal Index
 
-Maintainer-facing index of all **766 artefacts** in this package.
+Maintainer-facing index of all **765 artefacts** in this package.
 Auto-generated from `.agent-src.uncondensed/` and `docs/guidelines/`.
 
 > **Regenerate:** `./scripts-run src/scripts/generate_index`
@@ -316,7 +316,7 @@ Auto-generated from `.agent-src.uncondensed/` and `docs/guidelines/`.
 | skill | [`workspace-link`](../src/skills/workspace-link/SKILL.md) | official | Use when a cross-workspace import will not resolve — cannot find module @org/*, TS2307 — to link the packages properly with the workspace: protocol instead of patching tsconfig paths. |
 | skill | [`worktree-lifecycle`](../src/skills/worktree-lifecycle/SKILL.md) | official | Use when governing a worktree across its whole life — scope-lock declaration, merge-readiness status, scoped verification, and safe cleanup that refuses while unique unmerged commits exist. |
 
-## Rules (122)
+## Rules (121)
 
 | kind | name | type | description |
 |---|---|---|---|
@@ -346,7 +346,6 @@ Auto-generated from `.agent-src.uncondensed/` and `docs/guidelines/`.
 | rule | [`cross-source-consistency`](../src/rules/cross-source-consistency.md) | auto | Two sources disagree (ticket text vs mockup, spec silent on a needed behavior, spec vs code) → surface + ask before proceeding, never silently guess |
 | rule | [`decision-revisit-gate`](../src/rules/decision-revisit-gate.md) | auto | Beneficial change blocked by a lock (honest-null, don't-relitigate memory, budget canon, ADR) — surface a council re-evaluation offer, never drop |
 | rule | [`delegation-policy`](../src/rules/delegation-policy.md) | auto | Delegable multi-part work + auto-orchestration on — decompose, tier-size, dispatch to subagents instead of in-session |
-| rule | [`dependency-license-gate`](../src/rules/dependency-license-gate.md) | auto | Adding, upgrading or reviewing a dependency bump (incl. Renovate/Dependabot) — read the target version's LICENSE file; terms changed → STOP, warn, offer alternatives, ask |
 | rule | [`design-fidelity`](../src/rules/design-fidelity.md) | auto | A provided prototype/mockup/design system is the spec — build 1:1; never swap fonts, controls, or layout unconfirmed |
 | rule | [`design-review-after-ui-write`](../src/rules/design-review-after-ui-write.md) | auto | UI written or changed — review it against the design contract before calling it done; the write-side twin of ui-audit-gate |
 | rule | [`devcontainer-routing`](../src/rules/devcontainer-routing.md) | auto | Wiring DevContainers/Codespaces (devcontainer.json, features, ports) — route to the devcontainer skill |

@@ -57,7 +57,7 @@ Before the change is done, assert the cross-cutting control the prompt didn't me
 - **user-controlled render** → output-encode; never `dangerouslySetInnerHTML` / `v-html` / `innerHTML` / `eval` on non-constant input; no secret or token in client code. → `skill:frontend-render-security`.
 - **file / outbound fetch** → path-confinement + SSRF allow-list; validate server-side, never client-only.
 - **infra / IaC** → least-privilege (no `Action:*` / `Resource:*`), encryption at rest, no `0.0.0.0/0` to management / DB ports, no hardcoded creds; a real scanner (Checkov / Trivy) is the backstop — `plan` succeeding is not.
-- **new dependency** → verify it exists on the real registry before install (hallucinated / "slopsquatted" packages are ~1 in 5 AI suggestions); pin + lockfile; CVE scan. → `skill:supply-chain-intake`.
+- **new dependency / version bump** → verify it exists on the real registry (hallucinated / "slopsquatted" packages are ~1 in 5 AI suggestions); pin + lockfile; CVE scan; read the target version's `LICENSE` file, not the manifest field — changed terms → ask first. → `skill:supply-chain-intake`, `skill:dependency-upgrade`.
 
 The full surface→controls table with authoring-time backstop greps: → `skill:ai-code-blindspots`.
 
