@@ -39,7 +39,7 @@
         "check-refs": 4188,
         "churn-prevention": 8014,
         "code-film": 5733,
-        "code-intelligence": 17289,
+        "code-intelligence": 17288,
         "code-refactoring": 13713,
         "code-review-lens": 16137,
         "command-routing": 6040,
@@ -55,7 +55,7 @@
         "context-document": 9915,
         "contract-review": 8944,
         "contracts-cognition": 10413,
-        "conventional-commits-writing": 20372,
+        "conventional-commits-writing": 20046,
         "copilot-agents-optimization": 11335,
         "copilot-config": 8382,
         "corpus-grounding": 11336,
@@ -70,7 +70,7 @@
         "decision-review": 19391,
         "deep-reading-analyst": 13546,
         "defense-in-depth": 6205,
-        "dependency-upgrade": 17216,
+        "dependency-upgrade": 18294,
         "description-assist": 7718,
         "design-canvas-roundtrip": 10344,
         "design-intelligence": 11085,
@@ -293,8 +293,8 @@
         "stakeholder-tradeoff": 9443,
         "standards-from-config": 7915,
         "storybook-workshop": 13536,
-        "subagent-orchestration": 19978,
-        "supply-chain-intake": 12809,
+        "subagent-orchestration": 19976,
+        "supply-chain-intake": 12805,
         "svg-authoring": 17970,
         "symfony-workflow": 10329,
         "systematic-debugging": 17084,
@@ -1284,6 +1284,12 @@
             "old": 10743,
             "new": 11985,
             "reason": "The Verified / Not verified closing split: exit codes read from the verifier, partial ratios and unreached surfaces listed, surfaces derived by verify:surfaces (road-to-done-claims-with-read-exit-codes Phase 4)."
+        },
+        {
+            "skill": "dependency-upgrade",
+            "old": 17216,
+            "new": 18294,
+            "reason": "§ 1c License diff: read the target version's LICENSE file on every bump, not the manifest field (a relicense to a paid dual license kept MIT in the manifest); procedure moved to references/license-gate.md, the head keeps only the Iron Law and pointer."
         }
     ]
 }

@@ -5,8 +5,8 @@
 
 - Schema version: `1`
 - Source of truth: `.agent-src.uncondensed/`
-- Files indexed: **653**
-- Edges (incl. self-WRITE): **2490**
+- Files indexed: **654**
+- Edges (incl. self-WRITE): **2495**
 
 ## READ_ONLY edges
 
@@ -966,6 +966,9 @@
 | `.agent-src.uncondensed/skills/defense-in-depth/SKILL.md` | `.agent-src.uncondensed/skills/laravel-validation/SKILL.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/dependency-upgrade/SKILL.md` | `.agent-src.uncondensed/rules/active-remediation.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/dependency-upgrade/SKILL.md` | `.agent-src.uncondensed/rules/lethal-trifecta-guard.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/skills/dependency-upgrade/SKILL.md` | `.agent-src.uncondensed/skills/dependency-upgrade/references/license-gate.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/skills/dependency-upgrade/references/license-gate.md` | `.agent-src.uncondensed/rules/senior-engineering-discipline.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/skills/dependency-upgrade/references/license-gate.md` | `.agent-src.uncondensed/skills/dependency-upgrade/SKILL.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/description-assist/SKILL.md` | `.agent-src.uncondensed/rules/skill-quality.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/description-assist/SKILL.md` | `.agent-src.uncondensed/rules/user-interaction.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/design-canvas-roundtrip/SKILL.md` | `.agent-src.uncondensed/rules/design-fidelity.md` | `body_link` | 1 |
@@ -1713,6 +1716,7 @@
 | `.agent-src.uncondensed/skills/supply-chain-intake/SKILL.md` | `.agent-src.uncondensed/rules/untrusted-input-defense.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/supply-chain-intake/SKILL.md` | `.agent-src.uncondensed/skills/ai-code-blindspots/SKILL.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/supply-chain-intake/SKILL.md` | `.agent-src.uncondensed/skills/dependency-upgrade/SKILL.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/skills/supply-chain-intake/SKILL.md` | `.agent-src.uncondensed/skills/dependency-upgrade/references/license-gate.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/supply-chain-intake/SKILL.md` | `.agent-src.uncondensed/skills/secrets-management/SKILL.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/supply-chain-intake/SKILL.md` | `.agent-src.uncondensed/skills/security-audit/references/control-section.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/skills/supply-chain-intake/SKILL.md` | `.agent-src.uncondensed/skills/security/SKILL.md` | `body_link` | 1 |
@@ -1857,5 +1861,5 @@
 | `context` | 81 |
 | `persona` | 36 |
 | `rule` | 122 |
-| `skill` | 414 |
+| `skill` | 415 |
 

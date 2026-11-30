@@ -55,6 +55,19 @@ Ask in this order, and stop at the first that answers:
 3. **The member manifest** — the ordinary case, and only after 1 and 2 are
    silent.
 
+### 1c. License diff — every upgrade, not only new packages
+
+```
+READ THE LICENSE FILE OF THE TARGET VERSION AND DIFF IT AGAINST THE CURRENT ONE.
+THE MANIFEST license FIELD IS NOT EVIDENCE — IT CAN STAY "MIT" WHILE THE FILE
+BECOMES A PAID DUAL LICENSE. CHANGED TERMS → STOP AND ASK BEFORE THE BUMP LANDS.
+```
+
+Bot PRs (Renovate, Dependabot) included. Per-ecosystem fetch commands, what
+counts as a change, the default allow list and the four options to put to the
+user (pin + version fence · alternative · accept with cost warning · leave):
+[`references/license-gate.md`](references/license-gate.md).
+
 ### 2. Plan
 
 Categorize changes needed:
@@ -176,6 +189,7 @@ When upgrading multiple packages:
 - **Upgrade one at a time** — easier to identify which upgrade broke something.
 - **Exception:** Tightly coupled packages can be upgraded together (e.g., `laravel/framework` + `laravel/*`; `@nestjs/core` + `@nestjs/*`; `react` + `react-dom`; `next` + `@next/*`).
 - **Run tests after each upgrade** — don't batch upgrades and test once at the end.
+- **Bot PRs run § 1c too** — green CI is not a license review.
 
 ## Common pitfalls
 
@@ -237,7 +251,7 @@ npm audit
 | **Known CVEs** | `composer audit` / `npm audit` | Direct vulnerabilities |
 | **Maintenance status** | GitHub: last commit, open issues | Abandoned packages are a risk |
 | **Dependency tree** | `composer show -t vendor/pkg` / `npm ls new-package` | Transitive dependencies may conflict |
-| **License compatibility** | `composer licenses` / check `package.json` | Legal compliance |
+| **License compatibility** | Read the version's `LICENSE` file (§ 1c); `composer licenses` / `license-checker` only for transitive metadata | The manifest field can disagree with the file |
 | **Bundle size** (npm) | `npx bundlephobia new-package` | Impact on frontend bundle |
 
 ### Conflict detection
@@ -335,10 +349,13 @@ source that reported it.
 - malicious package
 - supply chain
 - compromised update
+- license change
+- relicense
 
 ## Gotcha
 
 - **A trusted package is not a safe version.** Every attack listed above shipped as a *legitimate* package's normal-looking bump. Run the post-update behavior audit, not just `audit` for CVEs.
+- **A same-named license is not the same terms** — registries and CI license checks read the manifest field; only the version's `LICENSE` file is evidence (§ 1c).
 - **`audit` (CVE) ≠ malware scan.** `npm/composer audit` only knows *published* vulnerabilities; a fresh compromised version has no CVE yet. The capability/behavior diff + purpose-vs-behavior check is what catches zero-hour malware.
 - Don't upgrade multiple major versions at once — one major version per upgrade cycle.
 - The model tends to skip reading the CHANGELOG — breaking changes hide in minor releases too.
@@ -347,6 +364,7 @@ source that reported it.
 
 ## Do NOT
 
+- Do NOT land a bump with changed `LICENSE` terms unasked — pin the last allowed version and ask instead.
 - Do NOT manually edit `composer.lock` or `package-lock.json`.
 - Do NOT upgrade to `dev-*` versions in production branches.
 - Do NOT ignore failing tests after an upgrade — fix or revert.
