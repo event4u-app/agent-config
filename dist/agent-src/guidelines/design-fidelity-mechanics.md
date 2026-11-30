@@ -276,6 +276,18 @@ per `user-interaction`. The user picks. Honesty about **behaviour** (a control
 not yet wired) never licenses changing the **design**: a faithful visual plus a
 labelled "not wired yet" note beats an invented redesign.
 
+## Canvas round-trip — when the design lives on a canvas that keeps changing
+
+Everything above treats the provided design as a fixed handover. When the
+design is a **live Claude Design canvas** (a Design-type artifact) that the
+owner, an online design session and local sessions all write to, fidelity also
+depends on *which version* of the canvas is the spec and on never publishing a
+build that drops another writer's work. That round-trip — tool routing
+(`Artifact` by URL for a canvas, `/design-system:sync` for a design system),
+the canvas pointer, PULL as merging the design branches, PUSH with provenance,
+the single-writer lease and the look-before-claim gate — is the
+`design-canvas-roundtrip` skill. This guideline does not restate it.
+
 ## Fixtures
 
 Behavioral baseline: the `daf-*` fixtures named above (edit preservation,

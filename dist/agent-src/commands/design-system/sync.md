@@ -33,6 +33,15 @@ npx tsx node_modules/@event4u/agent-config/src/scripts/design_sync.ts <verb> [op
 #   verify    [--render-check <file>] [--baseline <path>]... [--accept-render <field>=<reason>]...
 ```
 
+**Scope: design systems only.** This command and the host's design-system
+sync tool reach design-system projects. A Claude Design **canvas** — a Design-type
+artifact holding prototypes or app boards — is a different mechanism: pull,
+push and reconcile it with the
+[`design-canvas-roundtrip`](../../skills/design-canvas-roundtrip/SKILL.md)
+skill, and never read this command's out-of-scope as "the canvas is
+unreachable". Standalone `claude.ai/design` closes on 2026-12-14; a moved
+design system returns a `notice` from `get_project` — relay it as written.
+
 `--code` is this repo's inventory from [`/design-system:capture`](../capture/command.md);
 `--remote` is a snapshot directory the user exported from the canvas, read by the
 `claude-design` lane of [`/design-system:import`](../import/command.md).
