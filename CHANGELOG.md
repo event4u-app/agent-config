@@ -588,6 +588,42 @@ An entry belongs under a dated release section, not here — see
 > that forces a new era split (`# Era: 20.9.x`, etc.) — see
 > [`docs/contracts/CHANGELOG-conventions.md § Era splits`](docs/contracts/CHANGELOG-conventions.md).
 
+## [20.11.0](https://github.com/event4u-app/agent-config/compare/20.10.0...20.11.0) (2026-11-30)
+
+### Release highlights
+
+- **Behaviour changes:** _none_
+- **Default changes + migration:** _none_
+- **Security and correctness:** check_no_roadmap_refs adopts --self-test; non-adopter baseline 24 -> 23 (4221e1c).
+- **Honest nulls:** _none_
+- **Known limitations:** _none_
+
+> **Governance mix:** governance-only 3 vs consumer-only 2 (mixed 4, maintenance 1; taxonomy 1.1.0; range b2ac38bac941..12c2e8304624).
+
+### Features
+
+* **skills:** design-canvas-roundtrip — one procedure for Claude Design canvases ([4e6d4e1](https://github.com/event4u-app/agent-config/commit/4e6d4e106cad9889b8566e6632beb884fbb4bfd1))
+* **scripts:** design_canvas status, provenance and lease for canvas round-trips ([3d5a275](https://github.com/event4u-app/agent-config/commit/3d5a27505f79d1f1b7f10d71bb29769206048334))
+
+### Bug Fixes
+
+* **gates:** check_no_roadmap_refs adopts --self-test; non-adopter baseline 24 -> 23 ([4221e1c](https://github.com/event4u-app/agent-config/commit/4221e1c7fb5ffbf01236593af382e5d3950039d4))
+* **skills:** admit design-canvas-roundtrip with its trigger evals and paid-back payload ([5d17d52](https://github.com/event4u-app/agent-config/commit/5d17d52646d77cffda9efdf635d36f1bc6006240))
+* **skills:** keep the canvas pointer example stack-neutral ([ac74ed8](https://github.com/event4u-app/agent-config/commit/ac74ed8e49d7597044815f7c9190865063f68758))
+
+### Documentation
+
+* **design:** point canvas work from /design-system:sync to the round-trip skill ([f0e2c53](https://github.com/event4u-app/agent-config/commit/f0e2c531b74bfb5a8c8cf124886d416be027041c))
+
+### Chores
+
+* **measurements:** re-take the pinned measurements for 304 skills ([bf6077d](https://github.com/event4u-app/agent-config/commit/bf6077dbb4afa5006f21f657428aa1e4069cd048))
+* **roadmaps:** declare the design_canvas CLI as the production entry; refresh doc path inventory ([3b6acd8](https://github.com/event4u-app/agent-config/commit/3b6acd8be9ea94d71255e160ba31fe3118019340))
+* **roadmaps:** step receipts for road-to-a-design-canvas-that-round-trips ([02641dd](https://github.com/event4u-app/agent-config/commit/02641dd37089cf2be7aaa95dcbb416dfa00b53bf))
+* **roadmaps:** road-to-a-design-canvas-that-round-trips, completed and archived ([b15bf70](https://github.com/event4u-app/agent-config/commit/b15bf7037179f42be28e14347db174d2b8ad1c15))
+
+Tests: 41224 (+16 since 20.10.0)
+
 ## [20.10.0](https://github.com/event4u-app/agent-config/compare/20.9.0...20.10.0) (2026-11-26)
 
 ### Release highlights
