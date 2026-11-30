@@ -38,7 +38,7 @@ Commons Clause, PolyForm) — and the bump that carries the new terms looks like
 any other minor or major update. A green CI run says nothing about it.
 
 The failure this rule exists to stop, observed once and verified: a charting
-library kept `"license": "MIT"` in its `package.json` from 5.0.0 on while its
+library kept `MIT` in its package manifest's license field from 5.0.0 on while its
 `LICENSE` file became a dual licence that is paid above a revenue threshold.
 An agent bumped it, every metadata-based license check reported MIT, and the
 product ran under paid terms for months until a human noticed and had to
