@@ -1,6 +1,6 @@
 # Skills Catalog
 
-All **303 skills** available in this package, in alphabetical order.
+All **304 skills** available in this package, in alphabetical order.
 Click a skill name to open its SKILL.md and read the full guidance.
 
 > **Regenerate:** `./scripts-run src/scripts/generate_catalog`
@@ -44,7 +44,7 @@ Click a skill name to open its SKILL.md and read the full guidance.
 | [`check-refs`](../dist/agent-src/skills/check-refs/SKILL.md) | Use when verifying cross-references between skills, rules, commands, guidelines, and context documents are not broken after edits, renames, or deletions. |
 | [`churn-prevention`](../dist/agent-src/skills/churn-prevention/SKILL.md) | Use when designing churn defence — health-score signals, churn-cause split (involuntary / value / relationship / fit), early-warning loop. Triggers on 'why are accounts leaving'. |
 | [`code-film`](../dist/agent-src/skills/code-film/SKILL.md) | Motion film rendered from code, frame-checked. |
-| [`code-intelligence`](../dist/agent-src/skills/code-intelligence/SKILL.md) | Route codebase-structure questions (who calls X, where used, change-impact) to an existing code-graph first: impact, tests-for, dead cheaper, never more precise; grep routine. Also 'call graph'. |
+| [`code-intelligence`](../dist/agent-src/skills/code-intelligence/SKILL.md) | Route codebase-structure questions (who calls X, where used, change-impact) to an existing code-graph first; cheaper, not better. Graph-first classes: none; grep routine. Also 'call graph'. |
 | [`code-refactoring`](../dist/agent-src/skills/code-refactoring/SKILL.md) | When the user says 'refactor this', 'rename class', or 'move method'. Safely refactors code in any language — finds all callers, updates downstream dependencies, verifies via quality tools. |
 | [`code-review-lens`](../dist/agent-src/skills/code-review-lens/SKILL.md) | Use when the user says \"review this\", \"check my code\", or wants feedback on changes. Reviews for correctness, quality, security, and coding standards. |
 | [`command-routing`](../dist/agent-src/skills/command-routing/SKILL.md) | Use when the user invokes a slash command like /create-pr, /commit, /fix-ci, or pastes command file content — routes to the right command with context inference and GitHub API patterns. |
@@ -77,6 +77,7 @@ Click a skill name to open its SKILL.md and read the full guidance.
 | [`defense-in-depth`](../dist/agent-src/skills/defense-in-depth/SKILL.md) | Use when validation needs entry, business-logic, environment, and instrumentation guards so a bad value cannot reach the failure point — turns a local bug fix into a structural one. |
 | [`dependency-upgrade`](../dist/agent-src/skills/dependency-upgrade/SKILL.md) | Use when upgrading dependencies — 'update framework X', 'bump runtime version', or 'upgrade packages'. Covers changelog review, breaking-change detection, and verification. Stack-agnostic. |
 | [`description-assist`](../dist/agent-src/skills/description-assist/SKILL.md) | Use when polishing a skill/rule/command/guideline frontmatter description — pushier phrasing, trigger coverage, undertrigger audit — even if the user just says 'make this pushier'. |
+| [`design-canvas-roundtrip`](../dist/agent-src/skills/design-canvas-roundtrip/SKILL.md) | Use when pulling from, pushing to or syncing ('abgleichen') a Claude Design canvas (Design-type artifact) — picks the tool that reaches it, pins canvas + tree, never drops other writers' work. |
 | [`design-intelligence`](../dist/agent-src/skills/design-intelligence/SKILL.md) | Grounded design brief from the corpus — style, WCAG color tokens, typography, layout, anti-patterns. Use on ui-design-brief or any which-style/palette/font/chart call; feeds fe-design. |
 | [`design-review`](../dist/agent-src/skills/design-review/SKILL.md) | When the user says \"review the design\", \"check the UI\", or wants a comprehensive UI/UX review. 7 phases: interaction, responsiveness, accessibility. Inventory via existing-ui-audit. |
 | [`design-system-capture`](../dist/agent-src/skills/design-system-capture/SKILL.md) | Write and maintain DESIGN.md + PRODUCT.md — captures visual decisions and interaction patterns so design tasks stay consistent across sessions without re-scanning past work. |
