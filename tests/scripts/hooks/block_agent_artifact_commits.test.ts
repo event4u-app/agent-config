@@ -135,6 +135,18 @@ describe('refusals', () => {
         expect(verdict('git add -f --pathspec-from-file=sp.txt')).toEqual(['agents/evidence/council/ sp .md']);
         write('q.txt', '"agents/evidence/council/\\040sp\\040.md"\n');
         expect(verdict('git add -f --pathspec-from-file=q.txt')).toEqual(['agents/evidence/council/ sp .md', 'agents/evidence/council/end ']);
+        // A quoted entry after a blank line or another entry triggers the same fallback.
+        write('q2.txt', '\nsrc/app.ts\n"agents/evidence/council/\\040sp\\040.md"\n');
+        expect(verdict('git add -f --pathspec-from-file=q2.txt')).toEqual(['agents/evidence/council/ sp .md', 'agents/evidence/council/end ']);
+    });
+
+    it('consumes the separate pathspec-file value instead of counting it as a pathspec', () => {
+        expect(parseGitCall('git add -f --pathspec-from-file list.txt')).toMatchObject({ pathspecs: [], pathspecFile: 'list.txt' });
+        expect(parseGitCall('git commit -m x --pathspec-from-file list.txt')).toMatchObject({ pathspecs: [], pathspecFile: 'list.txt' });
+        // The list file sits outside agents/ and names an artefact elsewhere: the artefact is still found.
+        write('agents/evidence/council/run.md');
+        write('src/list.txt', '../agents/evidence/council/run.md\n');
+        expect(verdict('git add -f --pathspec-from-file list.txt', path.join(repo, 'src'))).toEqual(['agents/evidence/council/run.md']);
     });
 
     it('needs no check for a non-forced add of an ignored file: git itself refuses and stages nothing', () => {
