@@ -9,7 +9,7 @@
         "skills": "src/skills/*/evals/triggers.json over src/skills/*/SKILL.md."
     },
     "seed": {
-        "rules": 0.9622,
+        "rules": 0.9623,
         "skills": 0.67
     },
     "seed_provenance": {
