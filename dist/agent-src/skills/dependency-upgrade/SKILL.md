@@ -60,77 +60,13 @@ Ask in this order, and stop at the first that answers:
 ```
 READ THE LICENSE FILE OF THE TARGET VERSION AND DIFF IT AGAINST THE CURRENT ONE.
 THE MANIFEST license FIELD IS NOT EVIDENCE — IT CAN STAY "MIT" WHILE THE FILE
-BECOMES A PAID DUAL LICENCE. CHANGED TERMS → THE LICENSE GATE BELOW, BEFORE THE BUMP.
+BECOMES A PAID DUAL LICENSE. CHANGED TERMS → STOP AND ASK BEFORE THE BUMP LANDS.
 ```
 
-Fetch the exact target version without installing it, then read and diff the
-file. Do the same for every package the bump **newly** adds to the lockfile.
-
-| Ecosystem | Fetch the target version's files | Metadata (transitive coverage, not proof) |
-|---|---|---|
-| npm / pnpm / yarn | `npm pack <pkg>@<new> && tar -xzf <pkg>-<new>.tgz` → `package/LICENSE*` | `npm view <pkg>@<new> license` · `npx license-checker-rseidelsohn --summary` |
-| Composer | `composer show <vendor/pkg> <new> -a` for metadata; for the file, run the update in a worktree and read `vendor/<vendor/pkg>/LICENSE*` | `composer licenses` |
-| pip / poetry / uv | `pip download <pkg>==<new> --no-deps -d /tmp/x` → `*.dist-info/LICENSE*` (wheel) or the sdist root | `pip-licenses` |
-| Go | `go mod download -json <mod>@<new>` → `<Dir>/LICENSE*` | `go-licenses report ./...` |
-| Cargo | `cargo download` or the registry cache `~/.cargo/registry/src/*/<crate>-<new>/LICENSE*` | `cargo deny check licenses` |
-
-```bash
-# npm example — compare current vs target terms
-npm pack apexcharts@4.7.0 apexcharts@5.0.0
-for v in 4.7.0 5.0.0; do mkdir -p $v && tar -xzf apexcharts-$v.tgz -C $v; done
-diff 4.7.0/package/LICENSE 5.0.0/package/LICENSE   # MIT → dual licence; package.json says MIT in both
-```
-
-Identical text, or only the year / copyright holder changed → state it in one
-line and continue. Anything else → the license gate below.
-
-#### License gate
-
-Carries the version-bump clause of
-[`senior-engineering-discipline`](../../rules/senior-engineering-discipline.md).
-Applies to bot PRs (Renovate, Dependabot) exactly as to a hand-made bump. Observed once and verified: a charting library kept `MIT` in its manifest from
-5.0.0 on while its `LICENSE` file became a dual licence that is paid above a
-revenue threshold. An agent bumped it, every metadata check reported MIT, and
-the product ran under paid terms for months until a human downgraded it.
-
-**Counts as a change:** the SPDX id changes · the `LICENSE` / `COPYING` text
-changes beyond year or holder, even with an unchanged manifest field · a new
-`COMMERCIAL` / `EULA` / pricing or "license options" file appears · wording such
-as *dual license*, *commercial*, *revenue*, *paid*, *non-production*, *BSL*,
-*SSPL*, *Elastic License*, *Commons Clause*, *PolyForm* · a package the bump
-newly pulls in carries such terms · the license cannot be determined (unknown
-is changed, never permissive).
-
-**Allow list:** the project's declared policy first (dependency-review
-`allow-licenses`, license-checker / `cargo deny` / `go-licenses` config, a
-policy doc). None → MIT, BSD-2/3-Clause, Apache-2.0, ISC, 0BSD, Zlib, Unlicense,
-PSF-2.0 pass; everything else, copyleft included, needs the ask.
-
-**On a hit**, stop before the manifest or lockfile change is written or
-committed and put ONE numbered-options block to the user:
-
-1. **Pin the last allowed version** — name it, and fence the bot: Renovate
-   `packageRules` with `allowedVersions: "<5.0.0"`, Dependabot `ignore` with
-   `versions: [">=5.0.0"]`. A fence keeps patch and security releases on the
-   allowed line flowing; disabling updates for the package does not.
-2. **Switch to an alternative** with allowed terms — named, its license read
-   from its own `LICENSE` file, with the migration cost.
-3. **Accept the new terms** — only with the warning spelled out: what they
-   require (threshold, fee, attribution, source disclosure), that the decision
-   and any purchase belong to the owner, and that every later bump re-runs this
-   gate. The agent never buys, signs or accepts a licence.
-4. **Leave the current version** — no bump.
-
-One recommendation line under the block; the bump waits for the answer. Found on
-a version **already in production** → surface it at once, not as an end note.
-
-**Not a change:** same version (lockfile regen, integrity hash only); identical
-text. Copied code rather than an installed package → `code-provenance`.
-
-**Backstop, honestly:** CI license checks (GitHub dependency review,
-`license-checker`, `composer licenses`, `pip-licenses`, `cargo deny`) are worth
-recommending for transitive coverage, but they read manifest metadata — the case
-above passes all of them. This is a compliance flag, not a legal opinion.
+Bot PRs (Renovate, Dependabot) included. Per-ecosystem fetch commands, what
+counts as a change, the default allow list and the four options to put to the
+user (pin + version fence · alternative · accept with cost warning · leave):
+[`references/license-gate.md`](references/license-gate.md).
 
 ### 2. Plan
 
@@ -253,7 +189,7 @@ When upgrading multiple packages:
 - **Upgrade one at a time** — easier to identify which upgrade broke something.
 - **Exception:** Tightly coupled packages can be upgraded together (e.g., `laravel/framework` + `laravel/*`; `@nestjs/core` + `@nestjs/*`; `react` + `react-dom`; `next` + `@next/*`).
 - **Run tests after each upgrade** — don't batch upgrades and test once at the end.
-- **Bot PRs (Renovate / Dependabot) run § 1c too.** A bot proposes the newest version regardless of its terms; green CI is not a license review. A package held back for license reasons gets a **version fence** (Renovate `allowedVersions: "<X"`, Dependabot `ignore: versions: [">=X"]`), not a blanket disable — the fence keeps security patches on the allowed line coming.
+- **Bot PRs run § 1c too** — green CI is not a license review.
 
 ## Common pitfalls
 
@@ -419,7 +355,7 @@ source that reported it.
 ## Gotcha
 
 - **A trusted package is not a safe version.** Every attack listed above shipped as a *legitimate* package's normal-looking bump. Run the post-update behavior audit, not just `audit` for CVEs.
-- **A same-named license is not the same terms.** A project can relicense in a major (or minor) release and leave `"license"` in the manifest untouched; registries, `npm view`, `composer licenses` and most CI license checks all read that field. Only the `LICENSE` file of the exact version is evidence (§ 1c).
+- **A same-named license is not the same terms** — registries and CI license checks read the manifest field; only the version's `LICENSE` file is evidence (§ 1c).
 - **`audit` (CVE) ≠ malware scan.** `npm/composer audit` only knows *published* vulnerabilities; a fresh compromised version has no CVE yet. The capability/behavior diff + purpose-vs-behavior check is what catches zero-hour malware.
 - Don't upgrade multiple major versions at once — one major version per upgrade cycle.
 - The model tends to skip reading the CHANGELOG — breaking changes hide in minor releases too.
@@ -428,7 +364,7 @@ source that reported it.
 
 ## Do NOT
 
-- Do NOT land a bump whose `LICENSE` terms changed without the user's explicit yes, and never accept paid terms on their behalf — pin the last allowed version and ask instead.
+- Do NOT land a bump with changed `LICENSE` terms unasked — pin the last allowed version and ask instead.
 - Do NOT manually edit `composer.lock` or `package-lock.json`.
 - Do NOT upgrade to `dev-*` versions in production branches.
 - Do NOT ignore failing tests after an upgrade — fix or revert.
