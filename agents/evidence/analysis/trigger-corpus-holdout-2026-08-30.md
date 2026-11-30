@@ -833,7 +833,7 @@ and `routing_signal_measurement.test.ts` § 5.1.
 ## The set hash
 
 ```
-SET-SHA256  8822755379e44d59b8e1046e29d3ab880d487e3f430b971b5c871a7022782192
+SET-SHA256  0193e6e324d5ad46d5aadacbd27bdd665c0dd527043e4660069c073e24807105
 ```
 
 Computed over the lines `<skill> <sha256-of-file> <partition>\n` for **every**
@@ -1274,6 +1274,7 @@ open and which this file does not settle.
 | `flux` | `6af79f646de538883690b4ae485055191d08049df947dd7da4c949b7523dedf4` |
 | `forensics-report` | `ae4a0a37cd21eeb99b798839d99195e580dbd5bdb017642ace5e462db0593234` |
 | `form-handler` | `5e88a2223f79b275411ba720155768414f4fe5bd99d8099a381ed9103e511805` |
+| `design-canvas-roundtrip` | `06e909b8b892401662e82bda3ee6c8e0a4f0cecdd2405204e02fec1a69333dc3` |
 | `founder-idea-interview` | `a215f449b4c89590c397c231aff55a730c86ad492515adf64fc7a34de31c7520` |
 | `frontend-render-security` | `a881e51be1fb62289f71f02ae53177629734e23e5fd5aa3a4a43c972fb23b7f1` |
 | `gated-reach` | `8d39468e75ff725b8e4454fc3a783c2490447ac3f8658ec91e62dbc48352c8a1` |
@@ -2388,6 +2389,36 @@ guard (**+4.89 pp** against +2.0 pp; was +4.93 pp).
 `delivery-set-measurement-2026-08-31.json`: recall loss **38.15 pp** (was
 38.14 pp), the ceiling stays **BREACHED**; context cost **229.6** tokens against
 the 500 target, still **MET**. Neither verdict changes in kind.
+
+**Both gates were run after the final edit**: `trigger_corpus_holdout_pin.test.ts`
+and `routing_signal_measurement.test.ts` § 5.1.
+
+## Growth — 2026-11-30, one new corpus (design-canvas-roundtrip); nothing seals
+
+```
+ONE ROW IS NEW AND TRAINS. NO PRE-EXISTING CORPUS FILE WAS EDITED. BOTH
+TRAIN-SIDE MEASUREMENTS WERE RE-TAKEN AFTER THE CORPUS WAS ON DISK.
+```
+
+**What changed.** `road-to-a-design-canvas-that-round-trips` added the
+`design-canvas-roundtrip` skill with its own corpus: five exemplars (two German),
+three near-misses naming the neighbours that should win (`/design-system:sync`,
+`design-fidelity`, `design-review`), two counterexamples. No other corpus file
+was touched, so no other per-file row moves.
+
+| Row | Partition | `sha256(name)[0:2]` | Now |
+|---|---|---|---|
+| `design-canvas-roundtrip` | train | `0xd3` = 211 ≥ 51 | new |
+
+**Nothing seals.** The sealed set stays **46**, the train set moves **157 -> 158**,
+the set **203 -> 204**. `SET-SHA256` moves because it is computed over every row:
+`8822755…` → `0193e6e3…`.
+
+**Both train-side measurements were re-taken on this tree.**
+`routing-body-signal-verdict.json`: still `harmful` on the false-activation
+guard (**+5.12 pp** against +2.0 pp). `delivery-set-measurement-2026-08-31.json`:
+recall loss **38.41 pp**, the ceiling stays **BREACHED**; context cost **229.4**
+tokens against the 500 target, still **MET**. Neither verdict changes in kind.
 
 **Both gates were run after the final edit**: `trigger_corpus_holdout_pin.test.ts`
 and `routing_signal_measurement.test.ts` § 5.1.

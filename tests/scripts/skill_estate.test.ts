@@ -112,7 +112,7 @@ describe('the token dimension is independent of the count', () => {
 });
 
 describe('the live corpus', () => {
-    it('reads 303 maintained skills and an exact token total', () => {
+    it('reads 304 maintained skills and an exact token total', () => {
         // Pinned so a later reader can tell movement from a re-derivation. If
         // this fails after a legitimate change, the gate has already said so.
         //
@@ -197,9 +197,13 @@ describe('the live corpus', () => {
         // 11487 -> 11486 on 2026-11-05: `code-intelligence`'s description becomes
         // the class list the v3 benchmark measured (road-to-a-graph-that-wins 2.5),
         // one token shorter than before.
+        //
+        // 303 -> 304 and 11486 -> 11514 on 2026-11-30: `design-canvas-roundtrip` was
+        // admitted (road-to-a-design-canvas-that-round-trips); its catalogue line
+        // stays inside the measured preamble ceiling.
         const e = measureSkillEstate(REPO);
-        expect(e.skill_count).toBe(303);
-        expect(e.skill_description_tokens).toBe(11486);
+        expect(e.skill_count).toBe(304);
+        expect(e.skill_description_tokens).toBe(11514);
         expect(e.deprecated_count).toBe(0);
     });
 

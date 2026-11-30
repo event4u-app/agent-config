@@ -415,7 +415,8 @@ describe('5.1 — the seal is enforced by refusal, not by filtering', () => {
         // `performance-analysis` (0x1a) seals (45 -> 46), `data-handling-judgment` (0x5f)
         // trains (155 -> 156).
         // 202 -> 203 on 2026-11-03: inbox round 2026-11-u. `hiring-loop-design` (0xcf) trains (156 -> 157).
-        expect(all.length).toBe(203);
+        // 203 -> 204 on 2026-11-30: `design-canvas-roundtrip` (0xd3) trains (157 -> 158).
+        expect(all.length).toBe(204);
         expect(all.filter((r) => r.partition === 'holdout').length).toBe(46);
     });
 });
@@ -501,7 +502,8 @@ describe('5.1 — the measurement is non-vacuous', () => {
         // `copilot-config` join it (see the 200 line).
         // 155 -> 156 on 2026-11-03: `data-handling-judgment` trains (see the 202 line).
         // 156 -> 157 on 2026-11-03: `hiring-loop-design` trains (see the 203 line).
-        expect(new Set(cases.map((c) => c.skill)).size).toBe(157);
+        // 157 -> 158 on 2026-11-30: `design-canvas-roundtrip` trains (see the 204 line).
+        expect(new Set(cases.map((c) => c.skill)).size).toBe(158);
     });
 
     it('both legacy-shaped train corpora are read, not silently dropped', () => {

@@ -37,6 +37,10 @@ const BASELINE: Record<string, number> = {
     'src/domains/gtm-marketing/post-as/me/command.md': 1,
     'src/domains/meta/sync/gitignore/fix/command.md': 2,
     'src/skills/agent-security-review/SKILL.md': 1,
+    // The design_canvas CLI the canvas round-trip calls; no consumer verb exists
+    // for it either, same reason as the design-system:sync site above
+    // (road-to-a-design-canvas-that-round-trips 2.1).
+    'src/skills/design-canvas-roundtrip/SKILL.md': 1,
     'src/skills/design-review/SKILL.md': 1,
     'src/skills/design-system-capture/references/design-system-json.md': 1,
     // No consumer verb for product_md_dialect, detect_ai_tells --baseline or

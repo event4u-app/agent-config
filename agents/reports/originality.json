@@ -1,12 +1,12 @@
 {
   "fail_threshold": 60,
   "warn_threshold": 40,
-  "artifacts_scanned": 552,
+  "artifacts_scanned": 553,
   "distribution": {
     "worst": 42.9,
     "p95": 0,
     "median": 0,
-    "comparisons": 70059
+    "comparisons": 70362
   },
   "pairs": [
     {

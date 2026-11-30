@@ -80,6 +80,7 @@
     "defense-in-depth": "standing",
     "dependency-upgrade": "standing",
     "description-assist": "standing",
+    "design-canvas-roundtrip": "standing",
     "design-intelligence": "standing",
     "design-review": "report",
     "design-system-capture": "standing",
