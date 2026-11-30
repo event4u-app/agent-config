@@ -57,7 +57,13 @@ describe('the viewer page is local and rendered from the committed map data (ADR
         git('add', '-A');
         const tracked = git('ls-files', 'agents/map').split('\n').filter(Boolean);
         expect(tracked).toEqual([]);
+        expect(tracked).not.toContain('agents/map/code/map.json');
+        expect(tracked).not.toContain('agents/map/manifest.json');
+        expect(tracked).not.toContain('agents/map/index.html');
+        expect(tracked.some((p) => p.startsWith('agents/map/.build/'))).toBe(false);
+        // Local, not absent: the map is still drawn on disk for the viewer.
         expect(fs.existsSync(path.join(mapDir, 'code', 'map.json'))).toBe(true);
+        expect(fs.existsSync(path.join(mapDir, 'manifest.json'))).toBe(true);
     });
 
     it('a redraw leaves a page that matches the data, so nothing re-renders it', async () => {
