@@ -55,6 +55,37 @@ Ask in this order, and stop at the first that answers:
 3. **The member manifest** — the ordinary case, and only after 1 and 2 are
    silent.
 
+### 1c. License diff — every upgrade, not only new packages
+
+```
+READ THE LICENSE FILE OF THE TARGET VERSION AND DIFF IT AGAINST THE CURRENT ONE.
+THE MANIFEST license FIELD IS NOT EVIDENCE — IT CAN STAY "MIT" WHILE THE FILE
+BECOMES A PAID DUAL LICENCE. CHANGED TERMS → dependency-license-gate, BEFORE THE BUMP.
+```
+
+Fetch the exact target version without installing it, then read and diff the
+file. Do the same for every package the bump **newly** adds to the lockfile.
+
+| Ecosystem | Fetch the target version's files | Metadata (transitive coverage, not proof) |
+|---|---|---|
+| npm / pnpm / yarn | `npm pack <pkg>@<new> && tar -xzf <pkg>-<new>.tgz` → `package/LICENSE*` | `npm view <pkg>@<new> license` · `npx license-checker-rseidelsohn --summary` |
+| Composer | `composer show <vendor/pkg> <new> -a` for metadata; for the file, run the update in a worktree and read `vendor/<vendor/pkg>/LICENSE*` | `composer licenses` |
+| pip / poetry / uv | `pip download <pkg>==<new> --no-deps -d /tmp/x` → `*.dist-info/LICENSE*` (wheel) or the sdist root | `pip-licenses` |
+| Go | `go mod download -json <mod>@<new>` → `<Dir>/LICENSE*` | `go-licenses report ./...` |
+| Cargo | `cargo download` or the registry cache `~/.cargo/registry/src/*/<crate>-<new>/LICENSE*` | `cargo deny check licenses` |
+
+```bash
+# npm example — compare current vs target terms
+npm pack apexcharts@4.7.0 apexcharts@5.0.0
+for v in 4.7.0 5.0.0; do mkdir -p $v && tar -xzf apexcharts-$v.tgz -C $v; done
+diff 4.7.0/package/LICENSE 5.0.0/package/LICENSE   # MIT → dual licence; package.json says MIT in both
+```
+
+Identical text, or only the year / copyright holder changed → state it in one
+line and continue. Anything else → [`dependency-license-gate`](../../rules/dependency-license-gate.md):
+stop, show old → new terms, offer *pin last allowed version + fence the bot* /
+*alternative library* / *accept with the cost warning* / *leave it*, and ask.
+
 ### 2. Plan
 
 Categorize changes needed:
@@ -176,6 +207,7 @@ When upgrading multiple packages:
 - **Upgrade one at a time** — easier to identify which upgrade broke something.
 - **Exception:** Tightly coupled packages can be upgraded together (e.g., `laravel/framework` + `laravel/*`; `@nestjs/core` + `@nestjs/*`; `react` + `react-dom`; `next` + `@next/*`).
 - **Run tests after each upgrade** — don't batch upgrades and test once at the end.
+- **Bot PRs (Renovate / Dependabot) run § 1c too.** A bot proposes the newest version regardless of its terms; green CI is not a license review. A package held back for license reasons gets a **version fence** (Renovate `allowedVersions: "<X"`, Dependabot `ignore: versions: [">=X"]`), not a blanket disable — the fence keeps security patches on the allowed line coming.
 
 ## Common pitfalls
 
@@ -237,7 +269,7 @@ npm audit
 | **Known CVEs** | `composer audit` / `npm audit` | Direct vulnerabilities |
 | **Maintenance status** | GitHub: last commit, open issues | Abandoned packages are a risk |
 | **Dependency tree** | `composer show -t vendor/pkg` / `npm ls new-package` | Transitive dependencies may conflict |
-| **License compatibility** | `composer licenses` / check `package.json` | Legal compliance |
+| **License compatibility** | Read the version's `LICENSE` file (§ 1c); `composer licenses` / `license-checker` only for transitive metadata | The manifest field can disagree with the file |
 | **Bundle size** (npm) | `npx bundlephobia new-package` | Impact on frontend bundle |
 
 ### Conflict detection
@@ -335,10 +367,13 @@ source that reported it.
 - malicious package
 - supply chain
 - compromised update
+- license change
+- relicense
 
 ## Gotcha
 
 - **A trusted package is not a safe version.** Every attack listed above shipped as a *legitimate* package's normal-looking bump. Run the post-update behavior audit, not just `audit` for CVEs.
+- **A same-named license is not the same terms.** A project can relicense in a major (or minor) release and leave `"license"` in the manifest untouched; registries, `npm view`, `composer licenses` and most CI license checks all read that field. Only the `LICENSE` file of the exact version is evidence (§ 1c).
 - **`audit` (CVE) ≠ malware scan.** `npm/composer audit` only knows *published* vulnerabilities; a fresh compromised version has no CVE yet. The capability/behavior diff + purpose-vs-behavior check is what catches zero-hour malware.
 - Don't upgrade multiple major versions at once — one major version per upgrade cycle.
 - The model tends to skip reading the CHANGELOG — breaking changes hide in minor releases too.
@@ -347,6 +382,7 @@ source that reported it.
 
 ## Do NOT
 
+- Do NOT land a bump whose `LICENSE` terms changed without the user's explicit yes, and never accept paid terms on their behalf — pin the last allowed version and ask instead.
 - Do NOT manually edit `composer.lock` or `package-lock.json`.
 - Do NOT upgrade to `dev-*` versions in production branches.
 - Do NOT ignore failing tests after an upgrade — fix or revert.
