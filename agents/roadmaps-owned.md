@@ -21,6 +21,7 @@ and keep the full search — this file only adds candidates to it.
 | road-to-a-session-start-under-the-host-limit | active | ready | A consumer who runs `agent-config upgrade` and nothing else gets a session-start instruction layer whose package-delivered part is at most … |
 | road-to-a-static-context-under-budget | active | ready | The static instruction baseline a session and a subagent receive before the first prompt is one measured, generated number per … |
 | road-to-a-worktree-that-boots-ready | active | ready | A worktree created by `/worktree:create`, by a host-native primitive, or by hand reaches a green gate run after ONE command, … |
+| road-to-an-agents-folder-that-stays-local | active | ready | `git ls-files agents/` in this repository lists only `decisions/`, `settings/`, `overrides/`, `knowledge/`, curated `memory/`, the small config files (`.agent-tools.yml`, `owner-questions.md`, … |
 | road-to-an-episode-ledger-with-cost-per-control | active | ready | One command, `agent-config sessions:episodes`, reads the Claude Code transcripts of every local profile and writes a local, gitignored ledger. |
 | road-to-ci-findings-in-one-run | active | ready | One local command reports every finding a pull request's CI would report, one command regenerates every derived artefact and pin … |
 | road-to-defaults-on-after-pilot | active | ready | `agent-config update` installs what it pins (stage 1, already in the tree, kept by a regression run). |

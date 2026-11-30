@@ -191,7 +191,7 @@ will warn about): `evidence/`, `decisions/`, `features/`, `reports/`,
 `recruit-sessions/`, `settings/`, `roles/`, `reference/`, `roadmap-assets/`,
 `notes/`, `tickets/`, `templates/`, `runtime/`, `state/`.
 
-### Local-only agent artefacts
+### Local-only agent artifacts
 
 Owner directive 2026-11-30: in a consumer, `agents/` is an **allowlist**. Only
 what a team shares is tracked — decision records (`adrs/`, `decisions/`),
@@ -207,9 +207,9 @@ Three mechanisms, each closing what the one before cannot:
 
 | Mechanism | Closes | Source |
 |---|---|---|
-| Allowlist in the managed `.gitignore` block | `git add -A` / `git add agents/` picking up a new artefact | `src/config/gitignore-block.txt` |
-| `block-agent-artifact-commits` (PreToolUse, blocking) | `git add -f`, staging a change to an artefact committed before the ignore entry existed, and a `git commit` carrying either | `src/scripts/hooks/block_agent_artifact_commits.ts` |
-| `check_tracked_but_ignored` | artefacts already in the index — prints the `git rm --cached` commands | `src/scripts/check_tracked_but_ignored.ts` |
+| Allowlist in the managed `.gitignore` block | `git add -A` / `git add agents/` picking up a new artifact | `src/config/gitignore-block.txt` |
+| `block-agent-artifact-commits` (PreToolUse, blocking) | `git add -f`, staging a change to an artifact committed before the ignore entry existed, and a `git commit` carrying either | `src/scripts/hooks/block_agent_artifact_commits.ts` |
+| `check_tracked_but_ignored` | artifacts already in the index — prints the `git rm --cached` commands | `src/scripts/check_tracked_but_ignored.ts` |
 
 The guard's policy is the repository's own `.gitignore`, never a list compiled
 into the guard; sharing one file on purpose is a `!` re-include in a reviewed
