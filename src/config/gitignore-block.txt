@@ -207,3 +207,49 @@
 # why an entry here is never a tracked -> untracked transition.
 /agents/reports/neighbour-overlap.json
 /agents/reports/neighbour-scan.json
+
+# Agent config — local-only agent artefacts (owner directive 2026-11-30).
+# agents/ is an ALLOWLIST: only what a team shares stays tracked — decision
+# records (adrs/, decisions/), configuration (overrides/, settings/,
+# knowledge/, curated memory/) and the ACTIVE roadmaps directly in
+# agents/roadmaps/. Everything else an agent writes there — evidence, council
+# and arena runs, reviews, ratification prompts, analysis, maps, drafts,
+# plans, archived / parked / stub roadmaps, the roadmap dashboard — is bulk
+# the team does not need and may carry information its owner does not want
+# shared, so it stays on the machine. Module-scoped agents/ folders follow the
+# same allowlist. Entries are order-sensitive: each `/x/*` line must precede
+# its `!` re-includes. As the header says, an entry here unstages nothing that
+# is already committed; the `block-agent-artifact-commits` guard and
+# `check_tracked_but_ignored` catch those, and `git rm -r --cached`
+# removes them.
+/agents/*
+!/agents/.gitkeep
+!/agents/adrs/
+!/agents/decisions/
+!/agents/overrides/
+!/agents/settings/
+!/agents/knowledge/
+!/agents/memory/
+!/agents/roadmaps/
+/agents/roadmaps/*/
+/agents/settings/.agent-user.yml
+/app/Modules/*/agents/*
+!/app/Modules/*/agents/.gitkeep
+!/app/Modules/*/agents/adrs/
+!/app/Modules/*/agents/decisions/
+!/app/Modules/*/agents/overrides/
+!/app/Modules/*/agents/settings/
+!/app/Modules/*/agents/knowledge/
+!/app/Modules/*/agents/memory/
+!/app/Modules/*/agents/roadmaps/
+/app/Modules/*/agents/roadmaps/*/
+/Modules/*/agents/*
+!/Modules/*/agents/.gitkeep
+!/Modules/*/agents/adrs/
+!/Modules/*/agents/decisions/
+!/Modules/*/agents/overrides/
+!/Modules/*/agents/settings/
+!/Modules/*/agents/knowledge/
+!/Modules/*/agents/memory/
+!/Modules/*/agents/roadmaps/
+/Modules/*/agents/roadmaps/*/

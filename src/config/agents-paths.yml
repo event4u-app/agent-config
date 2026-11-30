@@ -289,3 +289,194 @@
   policy: ignored
   writer: agent-config doctor neighbours (skill_origin shape-scan verdicts)
   rationale: Shape-scan verdicts keyed by the consumer's own installed-skill inventory and per-file digests
+
+# ---------------------------------------------------------------------------
+# Local-only agent artefacts — consumer allowlist (owner directive 2026-11-30)
+# Order-sensitive: each /x/* line precedes its ! re-includes in the block.
+# ---------------------------------------------------------------------------
+
+- path: "/agents/*"
+  scope: consumer
+  policy: ignored
+  writer: agents (evidence, council/arena runs, reviews, analysis, maps, drafts)
+  rationale: agents/ is an allowlist; only decisions, config and active roadmaps are shared
+
+- path: "!/agents/.gitkeep"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/agents/adrs/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/agents/decisions/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/agents/overrides/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/agents/settings/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/agents/knowledge/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/agents/memory/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/agents/roadmaps/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "/agents/roadmaps/*/"
+  scope: consumer
+  policy: ignored
+  writer: roadmap tooling (archive, later, stubs, skipped, assets)
+  rationale: only active roadmaps directly in roadmaps/ are shared
+
+- path: "/app/Modules/*/agents/*"
+  scope: consumer
+  policy: ignored
+  writer: agents (evidence, council/arena runs, reviews, analysis, maps, drafts)
+  rationale: agents/ is an allowlist; only decisions, config and active roadmaps are shared
+
+- path: "!/app/Modules/*/agents/.gitkeep"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/app/Modules/*/agents/adrs/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/app/Modules/*/agents/decisions/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/app/Modules/*/agents/overrides/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/app/Modules/*/agents/settings/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/app/Modules/*/agents/knowledge/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/app/Modules/*/agents/memory/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/app/Modules/*/agents/roadmaps/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "/app/Modules/*/agents/roadmaps/*/"
+  scope: consumer
+  policy: ignored
+  writer: roadmap tooling (archive, later, stubs, skipped, assets)
+  rationale: only active roadmaps directly in roadmaps/ are shared
+
+- path: "/Modules/*/agents/*"
+  scope: consumer
+  policy: ignored
+  writer: agents (evidence, council/arena runs, reviews, analysis, maps, drafts)
+  rationale: agents/ is an allowlist; only decisions, config and active roadmaps are shared
+
+- path: "!/Modules/*/agents/.gitkeep"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/Modules/*/agents/adrs/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/Modules/*/agents/decisions/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/Modules/*/agents/overrides/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/Modules/*/agents/settings/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/Modules/*/agents/knowledge/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/Modules/*/agents/memory/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "!/Modules/*/agents/roadmaps/"
+  scope: consumer
+  policy: carve-out
+  writer: humans + agents
+  rationale: shared class re-included by the allowlist
+
+- path: "/Modules/*/agents/roadmaps/*/"
+  scope: consumer
+  policy: ignored
+  writer: roadmap tooling (archive, later, stubs, skipped, assets)
+  rationale: only active roadmaps directly in roadmaps/ are shared
+
+- path: /agents/settings/.agent-user.yml
+  scope: consumer
+  policy: ignored
+  writer: /agents:user:init skill
+  rationale: personal identity file inside the shared settings/ folder

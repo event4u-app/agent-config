@@ -191,6 +191,32 @@ will warn about): `evidence/`, `decisions/`, `features/`, `reports/`,
 `recruit-sessions/`, `settings/`, `roles/`, `reference/`, `roadmap-assets/`,
 `notes/`, `tickets/`, `templates/`, `runtime/`, `state/`.
 
+### Local-only agent artefacts
+
+Owner directive 2026-11-30: in a consumer, `agents/` is an **allowlist**. Only
+what a team shares is tracked — decision records (`adrs/`, `decisions/`),
+configuration (`overrides/`, `settings/`, `knowledge/`, curated `memory/`) and
+the **active** roadmaps directly in `agents/roadmaps/`. Everything else an
+agent writes there — evidence, council and arena runs, reviews, ratification
+prompts, analysis, maps, drafts, plans, archived / parked / stub roadmaps, the
+roadmap dashboard — is local-only: bulk the team does not need, and possibly
+information its owner does not want shared. Module-scoped folders
+(`app/Modules/*/agents/`, `Modules/*/agents/`) follow the same allowlist.
+
+Three mechanisms, each closing what the one before cannot:
+
+| Mechanism | Closes | Source |
+|---|---|---|
+| Allowlist in the managed `.gitignore` block | `git add -A` / `git add agents/` picking up a new artefact | `src/config/gitignore-block.txt` |
+| `block-agent-artifact-commits` (PreToolUse, blocking) | `git add -f`, staging a change to an artefact committed before the ignore entry existed, and a `git commit` carrying either | `src/scripts/hooks/block_agent_artifact_commits.ts` |
+| `check_tracked_but_ignored` | artefacts already in the index — prints the `git rm --cached` commands | `src/scripts/check_tracked_but_ignored.ts` |
+
+The guard's policy is the repository's own `.gitignore`, never a list compiled
+into the guard; sharing one file on purpose is a `!` re-include in a reviewed
+change. Untracking (`git rm --cached`) always passes. A file that was already
+committed stays in the history — untracking stops further sharing, it does not
+retract what was pushed.
+
 ---
 
 ## Evidence temperature — the classification rule, and why there is no cold location

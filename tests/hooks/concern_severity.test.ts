@@ -100,6 +100,22 @@ const BLOCKING_ALLOWLIST = new Set([
     //
     // Kill switch: AGENT_CONFIG_ALLOW_CREDENTIAL_READS=1.
     'block-credential-reads',
+    // Owner directive 2026-11-30 — local-only agent artefacts never reach a
+    // commit. The three questions, on this concern's own terms:
+    //
+    //   · SCOPE. Only `git add` and `git commit` invocations, and only paths
+    //     with an `agents` directory segment that the repository's OWN
+    //     .gitignore marks ignored (`git check-ignore --no-index`). Deletions
+    //     pass, so untracking a leaked artefact is never refused; a repository
+    //     that does not declare a path local-only is never refused either.
+    //   · fail_closed: FALSE. A detected artefact refuses; a malformed
+    //     envelope, a command it cannot attribute to a repository or a git
+    //     failure allows — the allowlist in .gitignore stays behind it.
+    //   · WHY REFUSAL RATHER THAN A NUDGE. A commit that lands is pushed and
+    //     shared; un-committing does not un-share, and the history keeps it.
+    //
+    // No kill switch: a deliberate share is a `!` re-include in .gitignore.
+    'block-agent-artifact-commits',
     // road-to-agent-behavior-conformance. It refuses only what a rule already
     // declares never-autonomous — the deliberate decision this allowlist
     // exists to record:
