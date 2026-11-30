@@ -78,9 +78,9 @@ checklist, and this shape has to answer that ban rather than sit beside it.
 
 - **`language-and-tone`** last-line rule: a raw URL is language-neutral, so it
   satisfies the "every user-visible token mirrors the user's language" gate.
-- **`no-pr-progress-comments`** / **`no-attribution-footers`**: those govern
-  comments posted *on the PR*. The summary and URL here are the **chat reply
-  body**, not a PR comment — so neither rule applies.
+- **`no-pr-progress-comments`**: governs comments posted *on the PR*. The
+  summary and URL here are the **chat reply body**, not a PR comment — so the
+  rule does not apply.
 - **`user-interaction`**: a numbered-options block, when present, still comes
   last among interactive elements; the PR URL sits below it as the final line and
   is not an "open question," so it does not trip the no-trailing-open-question

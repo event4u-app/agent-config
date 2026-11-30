@@ -85,7 +85,6 @@ in place per P2.2 playbook. Loaded by router on trigger match.
 | markdown-safe-codeblocks | 535 | 2b | Already small; behavioural |
 | minimal-safe-diff | 3324 | 2a | Behavioural Iron Law: smallest change |
 | missing-tool-handling | 2633 | 2a | Behavioural Iron Law: ask, don't install silently |
-| no-attribution-footers | 1462 | 3 | Iron Law (recently trimmed); within budget |
 | no-roadmap-references | 2502 | mech | Scoped Iron Law: no stable→roadmap refs |
 | preservation-guard | 3825 | 2b | Quality gate during merges/refactors |
 | role-mode-adherence | 1682 | 2a | Behavioural: mode-marker contract |

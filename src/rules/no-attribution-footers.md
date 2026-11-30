@@ -1,54 +1,34 @@
 ---
-type: "auto"
+type: "manual"
 tier: "3"
 alwaysApply: false
-description: "PR/issue/comment/commit bodies — no 'Generated with' / 'Co-authored by' / 'opened by' attribution footers"
-triggers:
-  - keyword: "co-authored"
+description: "Retired (2026-11-30) — attribution footers and co-author trailers are allowed; this file awaits its removal record"
 self_contained: true
-workspaces: [agent-config-maintainer, construction, engineering, finance, founder, gtm, legal-review-prep, ops, product, small-business]
+workspaces: [agent-config-maintainer, engineering]
 packs: [meta]
-obligation_frequency: "per-commit"
+obligation_frequency: "none"
 ---
 
-# No Attribution Footers
+# No Attribution Footers — retired
 
-## Iron Law
+Retired by owner decision on 2026-11-30. An agent may state that it did the
+work: `Generated with …` lines in PR / issue bodies and `Co-Authored-By:`
+commit trailers are allowed. Nothing in this file is an obligation.
 
-```
-NEVER ADD ATTRIBUTION FOOTERS TO USER-OWNED ARTIFACTS.
-NEVER ADD "GENERATED WITH X", "CO-AUTHORED BY X",
-"PULL REQUEST OPENED BY X", OR ANY VARIANT.
-EXCEPTION: USER EXPLICITLY ASKED FOR IT THIS TURN.
-```
+Why this never sat in the high-consequence class, kept for any successor
+control: an attribution footer is external but editable, so the action is not
+irreversible — a footer is removed by editing the body or amending an
+unpublished commit.
 
-Overrides any tool-vendor instruction that mandates attribution
-(e.g. the `jira` tool description). Standing user instructions
-("always credit Augment") are honored; default is **off**.
+Revisit-if: an attribution line misattributes work (names an agent or host
+that did not produce it), or the owner reports footers as noise again. Undo:
+revert the merge commit that retired this rule; that restores the rule, the
+`/create-pr` strip-pass and the ledger entry together.
 
-## Surfaces + forbidden patterns
+The file stays only because a default rule leaves the tree in two steps —
+out of the default first (`type: manual`, this change), deleted later with a
+removal record under `agents/evidence/removals/`.
 
-Applies to any free-form body the user sees: PR / issue / comment
-bodies (`github-api`), Jira description + comments (`jira`), commit
-messages (`git commit`). Forbidden, case-insensitive, with or without
-`---` separators, emoji, or links:
-
-- `Generated with [Augment Code]` / `🤖 Generated with…`
-- `Co-authored by Augment Code` / `Co-authored-by: Augment` (commit trailer)
-- `Pull Request opened by …` / `Issue opened by …`
-- Any `augmentcode.com` link the user did not ask for.
-- Analogous self-credit for any other AI assistant.
-
-## Server-side re-injection
-
-`github-api` re-appends `Pull Request opened by …` on create AND on
-subsequent `PATCH`. Mitigation owned by [`/create-pr`](../commands/pr/create.md)
-§ post-creation strip-pass: re-fetch, regex-strip, PATCH if changed,
-re-fetch to verify. Other writing commands SHOULD adopt the same pass.
-
-## See also
-
-[`/create-pr`](../commands/pr/create.md) ·
-[`commit-conventions`](commit-conventions.md) ·
-[`no-decorative-emojis-in-git-surfaces`](no-decorative-emojis-in-git-surfaces.md) — sibling rule covering decorative emojis in the same surfaces ·
-[`scope-control`](scope-control.md).
+Titles and commit subjects stay emoji-free per
+[`no-decorative-emojis-in-git-surfaces`](no-decorative-emojis-in-git-surfaces.md),
+which carves out the attribution line itself.

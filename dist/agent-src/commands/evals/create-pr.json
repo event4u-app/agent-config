@@ -1,6 +1,6 @@
 {
   "command": "create-pr",
-  "intent": "Open a pull request with a generated description and stripped attribution footers",
+  "intent": "Open a pull request with a generated description",
   "cases": [
     {
       "prompt": "open a pull request for this branch",

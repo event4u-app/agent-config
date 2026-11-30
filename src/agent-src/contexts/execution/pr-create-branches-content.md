@@ -92,40 +92,6 @@ If the surface genuinely lacks `github-api` (rare), fall back to
 `gh pr create --title "..." --body-file <(echo -n "<body>")` as a
 **single** shell call, never the python-urllib path.
 
-## 4a. Strip attribution footers (mandatory)
-
-Some `github-api` tool surfaces append attribution server-side after
-the agent has sent a clean body. Per
-[`no-attribution-footers`](../../rules/no-attribution-footers.md), every
-PR body must be re-checked and stripped after every write.
-
-Run this strip-pass **after PR creation and after every body PATCH**:
-
-1. Re-fetch the PR body:
-   ```
-   GET /repos/{owner}/{repo}/pulls/{number}
-   ```
-2. Search the body (case-insensitive) for any of:
-   - `Generated with [Augment Code]` / `🤖 Generated with`
-   - `Pull Request opened by [Augment Code]`
-   - `Co-authored by Augment Code`
-   - Any `augmentcode.com` link the user did not ask for
-3. **No match → done.** Skip steps 4–5; the body is already clean.
-   This is the common path and **must not** spend a verify-GET.
-4. Match found → remove the footer(s) together with surrounding
-   `---` separators and trailing whitespace, then:
-   ```
-   PATCH /repos/{owner}/{repo}/pulls/{number}
-   { "body": "<cleaned body>" }
-   ```
-   Re-fetch the body **once** to verify the strip stuck. If a
-   pattern reappears (server re-injection), repeat the PATCH once;
-   if it still reappears, surface the issue to the user and stop
-   (do not enter a strip/PATCH loop).
-5. Briefly note in the reply how many footers were removed (omit
-   the line entirely when nothing was stripped — silence is the
-   expected path, not "no footers found").
-
 ## 4c. Status claims — verified facts only (MANDATORY)
 
 Any statement about the PR's state — in the creation reply, after a

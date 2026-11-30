@@ -105,7 +105,6 @@ always-loaded rules.
 | minimal-safe-diff.md | migrate | 166 | | new guideline: `docs/guidelines/agent-infra/minimal-safe-diff-mechanics.md` | **tied-longest rule**; "Anti-over-engineering", "Own-orphan cleanup", "Break-glass exception", "Bounded remediation carve-out" are each self-contained essays with worked criteria; keep Iron Law + "the rule" + "before writing the diff" + red flags |
 | missing-tool-handling.md | thin | 20 | | `guideline:agent-infra/missing-tool-handling` (existing) | pure P4 stub |
 | model-recommendation.md | thin | 23 | | `guideline:agent-infra/model-recommendation` (existing) | pure P4 stub |
-| no-attribution-footers.md | stay | 55 | | — | short; forbidden-pattern list is the check |
 | no-cheap-questions.md | stay | 72 | Y | — | kernel — 6 Iron Laws + self-check |
 | no-decorative-emojis-in-git-surfaces.md | stay | 110 | | — | whitelist/blacklist/legend-carve-out tables ARE the enforcement surface, must stay verbatim |
 | no-pr-progress-comments.md | stay | 105 | | — | gated/not-gated lists ARE the enforcement surface |

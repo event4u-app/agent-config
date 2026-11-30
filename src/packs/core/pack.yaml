@@ -15,7 +15,7 @@ token_passport:
   basis: chars/4
   catalog_tokens: 0
   commands_tokens: 0
-  other_tokens: 52023
+  other_tokens: 51996
   rules_tokens: 0
-  total_tokens: 52023
+  total_tokens: 51996
 trust_level_default: core

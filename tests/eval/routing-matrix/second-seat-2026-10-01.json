@@ -488,11 +488,6 @@
   "model-recommendation#positives[2]": [
     "command-writing"
   ],
-  "no-attribution-footers#near_misses[0]": [
-    "review-routing",
-    "requesting-code-review"
-  ],
-  "no-attribution-footers#positives[2]": [],
   "no-decorative-emojis-in-git-surfaces#near_misses[1]": [
     "conventional-commits-writing",
     "git-workflow"

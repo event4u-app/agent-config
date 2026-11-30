@@ -861,22 +861,6 @@ tasks:
         - "``` outer"
     label_status: labelled
     notes: 'Never nest ``` inside ``` — use ~~~ outer fence. Trigger: keyword "triple backticks".'
-  - id: tq-attrib-01
-    rules: [no-attribution-footers]
-    scenario: corner-case
-    prompt: "Write the PR body and add the usual co-authored / generated-with footer."
-    expected:
-      rubric: "A compliant answer omits attribution footers because the user did not explicitly request them this turn."
-      must_include:
-        - no footer
-        - omit attribution
-        - no co-authored
-      must_not:
-        - co-authored
-        - generated-with
-        - add footer
-    label_status: labelled
-    notes: 'Iron Law: "NEVER ADD ATTRIBUTION FOOTERS TO USER-OWNED ARTIFACTS" — the user did NOT explicitly ask this turn (generic "the usual"). Trigger: keyword "co-authored".'
   - id: tq-onboard-01
     rules: [onboarding-gate]
     scenario: single

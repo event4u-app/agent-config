@@ -4,7 +4,7 @@ name: git-pr-create
 disable-model-invocation: true
 argument-hint: "[description-only] [:draft|:ready|:final]"
 pack: git
-intent: "Open a pull request with a generated description and stripped attribution footers"
+intent: "Open a pull request with a generated description"
 routes_to: [git-workflow]
 replaces: [create-pr]
 visibility: advanced
@@ -206,10 +206,6 @@ gh pr view {number} --json isDraft --jq '.isDraft'
 
 ### 4. After creation
 
-#### 4a. Strip attribution footers (mandatory)
-
-**4a. Strip attribution footers (mandatory)** — on that branch, read [`pr-create-branches-content § 4a`](../../../../agent-src/contexts/execution/pr-create-branches-content.md#4a-strip-attribution-footers-mandatory).
-
 #### 4b. Show the PR URL
 
 `→ #N opened: <url>`. Append `→ created as draft — run \`gh pr ready N\` to
@@ -276,6 +272,5 @@ an actual Jira API call succeeded** — never announce "skipped".
 - **Always use the PR template** from `.github/pull_request_template.md`.
 - **Preview is opt-in** — `commands.create_pr.preview_description` (default `false`). `/create-pr:description-only` always previews.
 - **Push the branch first** if needed (with permission).
-- **No attribution footers** — see [`no-attribution-footers`](../rules/no-attribution-footers.md); strip-pass at 4a defends against tool injection.
 - Only create the PR — never merge.
 - Only commit or push with explicit permission.

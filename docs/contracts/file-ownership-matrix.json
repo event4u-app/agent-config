@@ -1130,7 +1130,7 @@
     },
     ".agent-src.uncondensed/rules/no-attribution-footers.md": {
       "kind": "rule",
-      "rule_type": "auto",
+      "rule_type": "manual",
       "load_context": [],
       "load_context_eager": []
     },
@@ -5307,13 +5307,6 @@
     },
     {
       "source": ".agent-src.uncondensed/contexts/execution/pr-create-branches-content.md",
-      "target": ".agent-src.uncondensed/rules/no-attribution-footers.md",
-      "type": "READ_ONLY",
-      "via": "body_link",
-      "depth": 1
-    },
-    {
-      "source": ".agent-src.uncondensed/contexts/execution/pr-create-branches-content.md",
       "target": ".agent-src.uncondensed/rules/no-cheap-questions.md",
       "type": "READ_ONLY",
       "via": "body_link",
@@ -8821,13 +8814,6 @@
     },
     {
       "source": ".agent-src.uncondensed/rules/no-attribution-footers.md",
-      "target": ".agent-src.uncondensed/rules/commit-conventions.md",
-      "type": "READ_ONLY",
-      "via": "body_link",
-      "depth": 1
-    },
-    {
-      "source": ".agent-src.uncondensed/rules/no-attribution-footers.md",
       "target": ".agent-src.uncondensed/rules/no-attribution-footers.md",
       "type": "WRITE",
       "via": "self",
@@ -8836,13 +8822,6 @@
     {
       "source": ".agent-src.uncondensed/rules/no-attribution-footers.md",
       "target": ".agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md",
-      "type": "READ_ONLY",
-      "via": "body_link",
-      "depth": 1
-    },
-    {
-      "source": ".agent-src.uncondensed/rules/no-attribution-footers.md",
-      "target": ".agent-src.uncondensed/rules/scope-control.md",
       "type": "READ_ONLY",
       "via": "body_link",
       "depth": 1
@@ -8884,13 +8863,6 @@
     },
     {
       "source": ".agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md",
-      "target": ".agent-src.uncondensed/rules/no-attribution-footers.md",
-      "type": "READ_ONLY",
-      "via": "body_link",
-      "depth": 1
-    },
-    {
-      "source": ".agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md",
       "target": ".agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md",
       "type": "WRITE",
       "via": "self",
@@ -8899,13 +8871,6 @@
     {
       "source": ".agent-src.uncondensed/rules/no-decorative-emojis-in-git-surfaces.md",
       "target": ".agent-src.uncondensed/rules/no-pr-progress-comments.md",
-      "type": "READ_ONLY",
-      "via": "body_link",
-      "depth": 1
-    },
-    {
-      "source": ".agent-src.uncondensed/rules/no-pr-progress-comments.md",
-      "target": ".agent-src.uncondensed/rules/no-attribution-footers.md",
       "type": "READ_ONLY",
       "via": "body_link",
       "depth": 1
@@ -12420,13 +12385,6 @@
     {
       "source": ".agent-src.uncondensed/skills/conventional-commits-writing/SKILL.md",
       "target": ".agent-src.uncondensed/rules/git-history-discipline.md",
-      "type": "READ_ONLY",
-      "via": "body_link",
-      "depth": 1
-    },
-    {
-      "source": ".agent-src.uncondensed/skills/conventional-commits-writing/SKILL.md",
-      "target": ".agent-src.uncondensed/rules/no-attribution-footers.md",
       "type": "READ_ONLY",
       "via": "body_link",
       "depth": 1

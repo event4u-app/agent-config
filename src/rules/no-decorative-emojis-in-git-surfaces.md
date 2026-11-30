@@ -62,8 +62,13 @@ artifact defines every emoji used (see below):
 ```
 
 These are the "look how fancy" / empathy classes from `direct-answers`.
-Self-attribution (🤖) is the canonical violation pattern from the
+Title emoji (🤖) is the canonical violation pattern from the
 punkpeye PR (#6865 title-emoji spam). No legend rescues them.
+
+**Attribution-footer carve-out:** a host- or tool-generated attribution
+line in a PR / issue body or commit trailer (e.g. `🤖 Generated with …`,
+`Co-Authored-By: …`) states which agent did the work — it is provenance,
+not decoration, and is allowed. Titles and subject lines stay emoji-free.
 
 ## Legend carve-out — when decorative emojis ARE allowed in a body
 
@@ -88,9 +93,7 @@ Body emojis without a legend → strip before posting / committing.
 ## Server-side re-injection
 
 If the host AI client or tool wrapper re-injects 🤖 / 🎉 into a title
-or comment after creation (analog to the `Pull Request opened by …`
-injection covered in `no-attribution-footers`), the same mitigation
-applies: re-fetch after create, regex-strip the offending characters,
+or comment after creation, the mitigation is: re-fetch after create, regex-strip the offending characters,
 PATCH if changed, re-fetch to verify.
 
 ## Failure modes — what counts as a violation
@@ -104,8 +107,6 @@ PATCH if changed, re-fetch to verify.
 
 ## See also
 
-- [`no-attribution-footers`](no-attribution-footers.md) — sibling rule on
-  the same surfaces; covers the `🤖 Generated with …` footer class.
 - [`no-pr-progress-comments`](no-pr-progress-comments.md) — gates *whether*
   to post a comment at all; this rule gates the *form* of any comment
   that does get posted.
