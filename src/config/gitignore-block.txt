@@ -141,8 +141,9 @@
 # Agent config — the code map and its build folder (`agent-config code-graph
 # map`, ADR-297 + ADR-303). agents/map/ is one folder per project: the map
 # itself (MAP.md, manifest.json, code/, data/, interfaces/, runtime/,
-# delivery/) is deterministic — same tree in, same bytes out — and may be
-# committed. Local are its .build/ — the code-graph index, its SQLite twin and
+# delivery/) is deterministic — same tree in, same bytes out. Since the owner
+# directive of 2026-11-30 the whole map is local (the agents/ allowlist at the
+# end of this block); the two entries below predate it. Local are its .build/ — the code-graph index, its SQLite twin and
 # extracts sidecar, the single-flight refresh lock, the auto-refresh opt-in and
 # the redraw staging — and index.html, the viewer: it embeds all of the data
 # above and changes on every redraw, so it is rendered from the committed data
@@ -233,6 +234,17 @@
 !/agents/roadmaps/
 /agents/roadmaps/*/
 /agents/settings/.agent-user.yml
+# The ghostwriter README is the one documented file the allowlist must keep
+# under reference/ and the legacy ghostwriter/ path; re-included here, in
+# order, after the line that excluded its parent.
+!/agents/reference/
+/agents/reference/*
+!/agents/reference/ghostwriter/
+/agents/reference/ghostwriter/*
+!/agents/reference/ghostwriter/README.md
+!/agents/ghostwriter/
+/agents/ghostwriter/*
+!/agents/ghostwriter/README.md
 /app/Modules/*/agents/*
 !/app/Modules/*/agents/.gitkeep
 !/app/Modules/*/agents/adrs/
