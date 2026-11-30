@@ -94,7 +94,7 @@ re-phrase the publish to get past it.
   "canonical_branch": "main",
   "design_branch_pattern": "feat/design-*",
   "entry_file": "project/Main.dc.html",
-  "build_command": "npm run design-embed"
+  "build_command": "<the command that builds the canvas bundle>"
 }
 ```
 
