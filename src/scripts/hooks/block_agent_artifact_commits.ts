@@ -193,7 +193,12 @@ export function pathspecsFromFile(file: string, dir: string, nul: boolean): stri
         const abs = path.resolve(dir, file);
         if (fs.statSync(abs).size > PATHSPEC_FILE_MAX_BYTES) return [':/'];
         const text = fs.readFileSync(abs, 'utf-8');
-        return text.split(nul ? '\0' : /\r?\n/).map((l) => l.trim()).filter(Boolean);
+        // Entries are taken verbatim (git does not trim them); only a CRLF's
+        // `\r` is dropped. A line git would C-unquote (`"…"`) is not decoded
+        // here — the whole repository is checked instead.
+        const entries = nul ? text.split('\0') : text.split('\n').map((l) => l.replace(/\r$/, ''));
+        if (!nul && entries.some((l) => l.startsWith('"'))) return [':/'];
+        return entries.filter((l) => l !== '');
     } catch {
         return [':/'];
     }

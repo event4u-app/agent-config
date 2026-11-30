@@ -126,6 +126,27 @@ describe('refusals', () => {
         expect(verdict('git commit -m x --pathspec-from-file=old.txt')).toEqual(['agents/evidence/old.md']);
     });
 
+    it('takes pathspec-file entries verbatim and checks the whole repo for a quoted line', () => {
+        write('agents/evidence/council/ sp .md');
+        write('agents/evidence/council/end ');
+        write('end.txt', 'agents/evidence/council/end \n');
+        expect(verdict('git add -f --pathspec-from-file=end.txt')).toEqual(['agents/evidence/council/end ']);
+        write('sp.txt', 'agents/evidence/council/ sp .md\r\n');
+        expect(verdict('git add -f --pathspec-from-file=sp.txt')).toEqual(['agents/evidence/council/ sp .md']);
+        write('q.txt', '"agents/evidence/council/\\040sp\\040.md"\n');
+        expect(verdict('git add -f --pathspec-from-file=q.txt')).toEqual(['agents/evidence/council/ sp .md', 'agents/evidence/council/end ']);
+    });
+
+    it('needs no check for a non-forced add of an ignored file: git itself refuses and stages nothing', () => {
+        write('agents/evidence/council/run.md');
+        write('list.txt', 'agents/evidence/council/run.md\n');
+        for (const args of [['add', 'agents/evidence/council/run.md'], ['add', '--pathspec-from-file=list.txt']]) {
+            expect(() => sh(args)).toThrow(/ignored/);
+        }
+        expect(sh(['diff', '--cached', '--name-only'])).toBe('');
+        expect(verdict('git add --pathspec-from-file=list.txt')).toBeNull();
+    });
+
     it('treats --no-ignore-removal as the synonym of --all that git documents', () => {
         write('agents/evidence/old.md', 'changed\n');
         expect(parseGitCall('git add --no-ignore-removal')).toMatchObject({ all: true });
