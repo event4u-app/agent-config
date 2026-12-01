@@ -62,7 +62,6 @@ import {
 } from './_lib/platform_anchor.js';
 import { reportScanned } from './_lib/scan_scope.js';
 import { ANCHOR_PATHS, classifyPaths, requiresRatification } from './check_kernel_edit_ratified.js';
-import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(_HERE), '..', '..');
@@ -136,7 +135,6 @@ export const liveSource: AnchorSource = {
 
 function gitChangedFiles(baseRef: string, root: string): string[] | null {
     const r = spawnSync('git', ['diff', '--name-only', `${baseRef}...HEAD`], {
-        maxBuffer: GIT_MAX_BUFFER,
         cwd: root,
         encoding: 'utf8',
     });
@@ -312,7 +310,7 @@ export function reviewReader(
         const shown = spawnSync('git', ['-C', root, 'show', `HEAD:${rel}`], { maxBuffer: allowance });
         // The commit that first added the file: a review written before the
         // restore was committed before it, whatever its text says.
-        const added = spawnSync('git', ['-C', root, 'log', '--diff-filter=A', '--format=%ct', '--', rel], { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf8' });
+        const added = spawnSync('git', ['-C', root, 'log', '--diff-filter=A', '--format=%ct', '--', rel], { encoding: 'utf8' });
         const times = (added.stdout ?? '').trim().split('\n').filter((l) => /^\d+$/u.test(l));
         const first = times.length > 0 ? Number(times[times.length - 1]) * 1000 : NaN;
         if (shown.status !== 0 || !Buffer.isBuffer(shown.stdout) || shown.stdout.length > allowance || added.status !== 0 || Number.isNaN(first)) {

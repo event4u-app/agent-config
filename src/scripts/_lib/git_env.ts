@@ -39,13 +39,5 @@ export function gitEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv
     return env;
 }
 
-/**
- * `maxBuffer` for a child `git` whose output grows with the repository.
- *
- * Node's default is 1 MiB, and `git ls-files` of this package alone is already
- * past it. Nested inside a larger repository (road-to-agent-config-in-the-platform
- * 3.x), a listing, diff, log or archive of the outer repository is several times
- * that, and the call dies with `ENOBUFS` — which most call sites here read as
- * "git failed" and turn into an empty answer.
- */
-export const GIT_MAX_BUFFER = 512 * 1024 * 1024;
+/** Re-exported from the hook-safe module, so a hook never needs this one for it. */
+export { GIT_MAX_BUFFER } from './spawn_env.js';
