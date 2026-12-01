@@ -134,7 +134,7 @@ export const liveSource: AnchorSource = {
 };
 
 function gitChangedFiles(baseRef: string, root: string): string[] | null {
-    const r = spawnSync('git', ['diff', '--relative', '--name-only', `${baseRef}...HEAD`], {
+    const r = spawnSync('git', ['diff', '--name-only', `${baseRef}...HEAD`], {
         cwd: root,
         encoding: 'utf8',
     });
@@ -307,7 +307,7 @@ export function reviewReader(
         if (cache.size >= budget.reads || allowance <= 0) {
             return null;
         }
-        const shown = spawnSync('git', ['-C', root, 'show', `HEAD:./${rel}`], { maxBuffer: allowance });
+        const shown = spawnSync('git', ['-C', root, 'show', `HEAD:${rel}`], { maxBuffer: allowance });
         // The commit that first added the file: a review written before the
         // restore was committed before it, whatever its text says.
         const added = spawnSync('git', ['-C', root, 'log', '--diff-filter=A', '--format=%ct', '--', rel], { encoding: 'utf8' });
@@ -371,7 +371,7 @@ export function reviewCommitted(root: string, rel: string, index: ReadonlySet<st
 export function rulingReader(root: string, index: ReadonlySet<string>): (rel: string, rulesetVersion: string) => boolean {
     return (rel, rulesetVersion) => {
         if (!index.has(rel)) return false;
-        const shown = spawnSync('git', ['-C', root, 'show', `HEAD:./${rel}`], { maxBuffer: 64 * 1024 });
+        const shown = spawnSync('git', ['-C', root, 'show', `HEAD:${rel}`], { maxBuffer: 64 * 1024 });
         if (shown.status !== 0 || !Buffer.isBuffer(shown.stdout)) return false;
         return standingBypassVersions(shown.stdout.toString('utf8')).includes(rulesetVersion);
     };
