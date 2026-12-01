@@ -12,7 +12,7 @@
  * check only if an instruction is followed. This gate needs no instruction,
  * and no signal from the producer beyond what it leaves in the file:
  *
- *   - a PRODUCED roadmap a change ADDS under agents/roadmaps/ is checked —
+ *   - a PRODUCED roadmap a change ADDS is checked —
  *     one whose frontmatter declares `origin: <cluster>:<sub>`, that carries
  *     `ENC1:` provenance, names a producer command, or already carries the
  *     section. The signal is wide on purpose: a producer that forgets
@@ -43,6 +43,7 @@ import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ESTATE_HEADING, estateFailures, trackedPaths } from './_lib/estate_reconciliation.js';
+import { parseGateArgs } from './_lib/gate_args.js';
 import { GateLedger } from './_lib/gate_ledger.js';
 import { runGateCli, runSelfTest, type SelfTestCase } from './_lib/gate_self_test.js';
 import { resolveBaseRef } from './_lib/ratchet_base_ref.js';
@@ -390,10 +391,14 @@ function selfTest(): number {
 // --- main ------------------------------------------------------------------
 
 export function main(argv: readonly string[] = process.argv.slice(2)): number {
-    if (argv.includes('--self-test')) return selfTest();
+    const parsed = parseGateArgs(GATE, argv, { 'self-test': { type: 'boolean' }, base: { type: 'string' } });
+    if (!parsed.ok) {
+        process.stderr.write(`❌  ${parsed.message}\n`);
+        return 2;
+    }
+    if (parsed.values['self-test'] === true) return selfTest();
     const root = repoRootFrom(process.cwd());
-    const i = argv.indexOf('--base');
-    const ref = i >= 0 ? (argv[i + 1] ?? null) : resolveBaseRef(root);
+    const ref = parsed.values.base ?? resolveBaseRef(root);
     if (ref === null) {
         process.stderr.write(`❌  ${GATE}: no base ref resolved — name one with --base origin/main.\n`);
         return 2;

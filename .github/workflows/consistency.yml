@@ -559,18 +559,6 @@ jobs:
         # gate-coverage manifest exists to prevent.
         run: ./scripts-run src/scripts/check_estate_count
 
-      - name: Produced roadmaps reconcile their estate (diff-scoped)
-        # The inward half of every roadmap a change adds or extends
-        # (contexts/execution/estate-reconciliation.md). No warn-and-allow
-        # wrapper: exit 2 means the diff could not be read, and a diff-scoped
-        # gate with no diff passes every possible tree.
-        run: ./scripts-run src/scripts/check_roadmap_estate_section
-
-      - name: Estate-section gate self-test
-        # The negative control the gate-coverage row points at instead of a
-        # planted canary: the violation is a property of the DIFF.
-        run: ./scripts-run src/scripts/check_roadmap_estate_section --self-test
-
       - name: Added verify clauses state an expectation (diff-scoped)
         # Diff-scoped on purpose, and that is not a weaker estate gate: most of
         # the clauses already in the tree carry no expectation, so an

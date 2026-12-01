@@ -878,6 +878,16 @@ jobs:
         if: ${{ !cancelled() }}
         run: ./scripts-run src/scripts/lint_roadmap_producers
 
+      - name: Produced roadmaps reconcile their estate (diff-scoped)
+        # No warn-and-allow wrapper: exit 2 means the diff could not be read,
+        # and a diff-scoped gate with no diff passes every possible tree.
+        if: ${{ !cancelled() }}
+        run: ./scripts-run src/scripts/check_roadmap_estate_section
+
+      - name: Estate-section gate self-test
+        if: ${{ !cancelled() }}
+        run: ./scripts-run src/scripts/check_roadmap_estate_section --self-test
+
       - name: Kill-switch table — one row per switch the hook layer reads
         # road-to-a-stop-that-holds 1.4, added after an independent review found
         # the table already stale: it published 28 == 28 and a merge had brought
