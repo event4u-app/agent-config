@@ -10,11 +10,28 @@
 # PR. Everything else (absolute paths, which run.ts resolves against the
 # script's own repo, and missing scripts, whose 127 message run.ts owns) still
 # goes through run.ts.
+#
+# tsx is found the way node finds a package: in `node_modules/` of this
+# directory or of the nearest ancestor that has one. A workspace that hoists
+# dependencies to its root (this package as `apps/agent-config/` of a larger
+# repository) has no `node_modules/` here at all. The walk is plain bash so a
+# call costs no extra process.
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TSX=""
+d="$DIR"
+while :; do
+  if [ -x "$d/node_modules/.bin/tsx" ]; then TSX="$d/node_modules/.bin/tsx"; break; fi
+  [ "$d" = "/" ] && break
+  d="$(dirname "$d")"
+done
+if [ -z "$TSX" ]; then
+  echo "scripts-run: tsx not found in node_modules/ of $DIR or any parent — run \`npm ci\` first" >&2
+  exit 127
+fi
 if [ "$#" -ge 1 ] && [ -n "$1" ] && [ "${1#/}" = "$1" ] && [ -f "$DIR/$1.ts" ]; then
   script="$DIR/$1.ts"
   shift
-  exec "$DIR/node_modules/.bin/tsx" "$script" "$@"
+  exec "$TSX" "$script" "$@"
 fi
-exec "$DIR/node_modules/.bin/tsx" "$DIR/src/scripts/run.ts" "$@"
+exec "$TSX" "$DIR/src/scripts/run.ts" "$@"
