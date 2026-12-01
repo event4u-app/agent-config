@@ -759,7 +759,7 @@ the host has a loop verb of its own, and reading it as a `none` would be exactly
 the inference this section forbids.
 
 **The one `/loop` reference in the tree names no host.**
-`src/domains/engineering-base/fix/pr-comments-loop/command.md:60-63` instructs
+`src/domains/engineering-base/fix/pr-comments-loop/command.md:139-142` instructs
 the agent to drive iterations via "the host's `/loop` mechanism" in self-paced
 mode "when available", and to iterate inline "on hosts without `/loop`". It is
 written host-agnostically on purpose, so it cannot fill a cell here. A verb
