@@ -382,7 +382,8 @@ describe("effect: — the census's field (Phase 2.2)", () => {
     // and 76 since `arena-route` (an arena is the bracket engine, 2026-11-25).
     // and 77 since `deliberation-mode` (deliberation.mode off|offer|auto, 2026-11-26).
     // and 78 since `session-title` (ADR-305).
-    expect(names.length).toBe(78);
+    // and 79 since `block-agent-artifact-commits` (owner directive 2026-11-30).
+    expect(names.length).toBe(79);
     const missing = names.filter((n) => !CONCERN_EFFECTS.has(String(manifest.concerns[n]?.effect)));
     expect(missing).toStrictEqual([]);
     const mismatched = names.filter(
