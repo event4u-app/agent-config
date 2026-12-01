@@ -56,6 +56,9 @@ judged on a question the orchestrator improvised.
 
 ## Seats
 
+- **Which families can sit is measured, never assumed:** `agent-config bracket seats`
+  (agent-nexus first, else agent-switch, else each CLI's login status). Never write
+  "only one family" without that output in front of you.
 - Subscriptions first. A resolvable API key is not consent to spend: a metered
   seat joins only when no subscription seat for that family exists or the user
   configured it.

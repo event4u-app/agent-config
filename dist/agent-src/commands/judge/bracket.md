@@ -146,7 +146,11 @@ correct, FATAL rebutted, audit sample). For each:
   decides. Free or local jurors may sit and are recorded; they are never counted.
   A split, an order-flipping juror or one paid family is `inconclusive`.
   `--jury-mode off` skips it; a jury that could not sit (one paid family, no
-  subscription seat free) is `--no-jury "<reason>"` — both are logged. The binding form (`agent-config bracket jury`) is
+  subscription seat free) is `--no-jury "<reason>"` — both are logged. **Run
+  `agent-config bracket seats` before claiming a family is missing**: it asks
+  agent-nexus, then agent-switch, then the CLIs' own login status, and `card` /
+  `decline` refuse `--no-jury` when it finds two paid families available.
+  `unknown` there means nobody answered, never "not logged in". The binding form (`agent-config bracket jury`) is
   refused until the claim `paid-appeal-jury` is backed.
 
 ### 6. Close honestly

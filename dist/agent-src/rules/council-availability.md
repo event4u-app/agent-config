@@ -9,6 +9,8 @@ triggers:
   - keyword: "council:status"
   - keyword: "second opinion"
   - phrase: "cross-check with another model"
+  - keyword: "arena"
+  - keyword: "jury"
 self_contained: true
 workspaces: [agent-config-maintainer, construction, engineering, finance, founder, gtm, legal-review-prep, ops, product, small-business]
 packs: [meta]
@@ -45,6 +47,10 @@ Prints `CONFIGURED` / `NOT CONFIGURED`, the resolved path, the layer that
 resolved it, and the member count. In this package's own checkout:
 `./scripts-run src/scripts/council_cli status`.
 
+**Same law for arena / jury / panel seats:** never call a model family
+unavailable without `agent-config bracket seats` this turn; `unknown` is not
+`unavailable`, and `card` / `decline` refuse a false waiver.
+
 ## What says nothing about availability
 
 A missing `.agent-settings.yml` (it never carried enablement — the block was
@@ -58,12 +64,9 @@ from every consumer), a missing project-local council file (the resolver ignores
 ## Why this rule exists
 
 The council switch is **not** in `.agent-settings.yml`, though roughly twenty
-rules train the reflex of reading that file to learn whether a feature is on.
-The exception lived only in [`ai-council`](../skills/ai-council/SKILL.md),
-a skill body that reaches context only on activation, so five consumer sessions
-inspected the tree, announced "council not configured", and substituted a
-subagent fan-out while two members were configured the whole time. One copied
-the user-global config into the repo to "make it work".
+rules train the reflex of reading that file. Five consumer sessions
+announced "council not configured" from the tree and substituted a fan-out while
+two members were configured. One copied the user-global config into the repo.
 
 ## If the probe really says unavailable
 

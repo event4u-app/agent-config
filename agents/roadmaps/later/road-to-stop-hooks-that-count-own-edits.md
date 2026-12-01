@@ -5,6 +5,7 @@ entry_condition:
   what: "the owner answers blocker legal-work-product-cadence, which step 4.4 waits on; every other open item is carried by road-to-stop-hooks-that-count-own-edits-live-wiring"
   when: "on the owner's answer"
   who: owner
+review_by: 2026-12-15
 tree_pin: 811cea61d6
 execution:
   mode: autonomous
