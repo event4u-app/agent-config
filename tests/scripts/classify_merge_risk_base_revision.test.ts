@@ -26,6 +26,8 @@ import { packageAsToplevel, type PackageCheckout } from '../_lib/package_as_topl
 const REPO = path.resolve(__dirname, '..', '..');
 // Found the way node finds it: a workspace that hoists dependencies keeps them in an ancestor.
 const TSX = nodeBin('tsx', REPO);
+/** The `node_modules` that holds {@link TSX} — the package's own, or a hoisting ancestor's. */
+const NODE_MODULES = path.dirname(path.dirname(TSX));
 const CLASSIFIER = 'src/scripts/classify_merge_risk.ts';
 const GATED_READER = 'src/scripts/check_kernel_edit_ratified.ts';
 const KERNEL_RULE = 'src/rules/non-destructive-by-default.md';
@@ -141,7 +143,7 @@ beforeAll(() => {
     base = git(clone, 'rev-parse', 'HEAD');
     git(clone, 'worktree', 'add', '-q', '--detach', path.join(work, 'base'), base);
     // The shipped block runs the checkout's tsx; the clone borrows this repository's.
-    fs.symlinkSync(path.dirname(path.dirname(TSX)), path.join(clone, 'node_modules'));
+    fs.symlinkSync(NODE_MODULES, path.join(clone, 'node_modules'));
 }, 180_000);
 
 afterAll(() => {
@@ -237,7 +239,7 @@ describe('the shipped block fails to needs-owner on every anomaly', () => {
         } finally {
             git(clone, 'checkout', '-q', '--detach', base);
             fs.rmSync(path.join(clone, 'node_modules'), { recursive: true, force: true });
-            fs.symlinkSync(path.dirname(path.dirname(TSX)), path.join(clone, 'node_modules'));
+            fs.symlinkSync(NODE_MODULES, path.join(clone, 'node_modules'));
         }
     }, 60_000);
 
@@ -307,7 +309,7 @@ function withPoisonedRuntime<T>(run: () => T, tsx = '#!/bin/sh\necho "verdict: r
         return run();
     } finally {
         fs.rmSync(nm, { recursive: true, force: true });
-        fs.symlinkSync(path.join(REPO, 'node_modules'), nm);
+        fs.symlinkSync(NODE_MODULES, nm);
     }
 }
 
