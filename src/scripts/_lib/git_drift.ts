@@ -29,7 +29,7 @@ export function driftedPaths(
 ): string[] {
     if (targets.length === 0) return [];
     const range = opts.workingTree === true ? [anchor] : [`${anchor}..HEAD`];
-    const res = git(root, ['diff', '--name-only', ...range, '--', ...targets]);
+    const res = git(root, ['diff', '--relative', '--name-only', ...range, '--', ...targets]);
     if (!res.ok) return [];
     return res.out.split('\n').map((s) => s.trim()).filter(Boolean).sort();
 }
@@ -40,7 +40,7 @@ export function anchorResolves(root: string, anchor: string): boolean {
 
 /** Whether `rel` existed in the anchor commit's tree. */
 export function existedAt(root: string, anchor: string, rel: string): boolean {
-    return git(root, ['cat-file', '-e', `${anchor}:${rel}`]).ok;
+    return git(root, ['cat-file', '-e', `${anchor}:./${rel}`]).ok;
 }
 
 export function headSha(root: string, short = 10): string | null {
@@ -51,7 +51,7 @@ export function headSha(root: string, short = 10): string | null {
 /** The diff of `paths` since the anchor, cut to `maxLines`. */
 export function diffSince(root: string, anchor: string, paths: readonly string[], maxLines = 120): string {
     if (paths.length === 0) return '';
-    const res = git(root, ['diff', anchor, '--', ...paths]);
+    const res = git(root, ['diff', '--relative', anchor, '--', ...paths]);
     if (!res.ok) return '';
     const lines = res.out.split('\n');
     return lines.length <= maxLines ? res.out : `${lines.slice(0, maxLines).join('\n')}\n… (${String(lines.length - maxLines)} more lines)`;

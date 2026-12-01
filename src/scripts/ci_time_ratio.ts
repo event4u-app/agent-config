@@ -90,7 +90,7 @@ export function list_commits(branch: string, limit: number): Commit[] {
 }
 
 export function classify(sha: string): string {
-    let files = _splitlines(_pyStrip(run(['git', 'show', '--name-only', '--format=', sha])));
+    let files = _splitlines(_pyStrip(run(['git', 'show', '--relative', '--name-only', '--format=', sha])));
     files = files.filter((f) => f !== '');
     if (files.length === 0) {
         return 'empty';

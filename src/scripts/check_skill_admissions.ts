@@ -140,7 +140,7 @@ export function addedSkills(root: string, baseRef: string): string[] {
     // Committed additions against the base ref.
     const diff = spawnSync(
         'git',
-        ['diff', '--name-status', '--diff-filter=A', `${baseRef}...HEAD`, '--', SKILLS_POSIX],
+        ['diff', '--relative', '--name-status', '--diff-filter=A', `${baseRef}...HEAD`, '--', SKILLS_POSIX],
         { cwd: root, encoding: 'utf-8' },
     );
     if (diff.status === 0) {

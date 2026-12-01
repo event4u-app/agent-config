@@ -157,7 +157,7 @@ function _splitlines(s: string): string[] {
 
 /** File contents at a ref, or '' when the path did not exist there. */
 function _blob_at(ref: string, rel: string): string {
-    return _git('show', `${ref}:${rel}`);
+    return _git('show', `${ref}:./${rel}`);
 }
 
 // ─── selftest fixtures ─────────────────────────────────────────────────────────
@@ -315,7 +315,7 @@ function main(argv?: readonly string[]): number {
     }
 
     // Was BREAKING_CHANGES.md touched (staged or unstaged) vs the base?
-    const indexChanged = _git('diff', '--name-only', base, '--', INDEX_REL).trim() !== '';
+    const indexChanged = _git('diff', '--relative', '--name-only', base, '--', INDEX_REL).trim() !== '';
 
     const log = _git('log', '--format=%B', `${base}..HEAD`);
     const overridden = OVERRIDE_RE.test(log) || process.env['BREAKING_INDEX_OVERRIDE'] === '1';

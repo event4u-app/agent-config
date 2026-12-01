@@ -714,7 +714,7 @@ function readCommittedFile(rel: string): string | null {
     if (!entry.ok || !/^100(644|755) blob /.test(entry.out.trim())) {
         return null;
     }
-    const shown = _git(['show', `HEAD:${rel}`]);
+    const shown = _git(['show', `HEAD:./${rel}`]);
     return shown.ok ? shown.out : null;
 }
 

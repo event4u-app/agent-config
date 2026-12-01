@@ -118,12 +118,12 @@ export function checkSharing(staged: StagedFile[], readContent: (path: string) =
 }
 
 function gitStagedNameStatus(): string {
-    return execFileSync('git', ['diff', '--cached', '--name-status'], { encoding: 'utf8' });
+    return execFileSync('git', ['diff', '--relative', '--cached', '--name-status'], { encoding: 'utf8' });
 }
 
 function gitStagedContent(path: string): string | null {
     try {
-        return execFileSync('git', ['show', `:${path}`], { encoding: 'utf8' });
+        return execFileSync('git', ['show', `:./${path}`], { encoding: 'utf8' });
     } catch {
         return null;
     }

@@ -405,7 +405,7 @@ export function costDiffWarnings(root: string, baseRef: string): string[] {
         delete env.GIT_DIR;
         delete env.GIT_WORK_TREE;
         delete env.GIT_INDEX_FILE;
-        diff = execFileSync('git', ['diff', '--unified=0', baseRef, '--', MANIFEST_DIR, LEDGER_PATH], {
+        diff = execFileSync('git', ['diff', '--relative', '--unified=0', baseRef, '--', MANIFEST_DIR, LEDGER_PATH], {
             cwd: root,
             encoding: 'utf-8',
             env,

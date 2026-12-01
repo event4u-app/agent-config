@@ -168,11 +168,11 @@ function current_branch(): string {
  * back to `HEAD` when the base ref is unknown locally.
  */
 function diff_files(base: string): string[] {
-    let out = spawnSync('git', ['diff', '--name-only', `${base}...HEAD`], {
+    let out = spawnSync('git', ['diff', '--relative', '--name-only', `${base}...HEAD`], {
         encoding: 'utf8',
     });
     if (out.status !== 0) {
-        out = spawnSync('git', ['diff', '--name-only', 'HEAD'], {
+        out = spawnSync('git', ['diff', '--relative', '--name-only', 'HEAD'], {
             encoding: 'utf8',
         });
     }

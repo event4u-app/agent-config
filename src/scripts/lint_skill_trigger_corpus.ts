@@ -378,7 +378,7 @@ export function changedUnits(root: string, base: string): ChangedScope {
     }
     let out = '';
     try {
-        out = execFileSync('git', ['diff', '--name-only', `${base}...HEAD`], {
+        out = execFileSync('git', ['diff', '--relative', '--name-only', `${base}...HEAD`], {
             cwd: root,
             encoding: 'utf-8',
             stdio: ['ignore', 'pipe', 'ignore'],

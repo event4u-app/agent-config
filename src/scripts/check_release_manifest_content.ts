@@ -218,20 +218,20 @@ export function main(argv: readonly string[] = process.argv.slice(2)): number {
     const findings: string[] = [];
     let scanned = 0;
     for (const file of Object.keys(VERSION_FIELDS)) {
-        const shown = _git(['show', `${base}:${file}`], root);
+        const shown = _git(['show', `${base}:./${file}`], root);
         const before = shown.status === 0 ? shown.stdout : null;
         const after = _readHead(root, file);
         if (before !== null || after !== null) scanned += 1;
         findings.push(...manifestDifferences(file, before, after));
     }
     for (const dir of WORKFLOW_TEMPLATE_DIRS) {
-        const listed = _git(['ls-tree', '--name-only', `${base}:${dir}`], root);
+        const listed = _git(['ls-tree', '--full-tree', '--name-only', `${base}:./${dir}`], root);
         const atBase = listed.status === 0 ? listed.stdout.split('\n').filter((n) => n.endsWith('.yml')) : [];
         const headDir = path.join(root, dir);
         const atHead = fs.existsSync(headDir) ? fs.readdirSync(headDir).filter((n) => n.endsWith('.yml')) : [];
         for (const name of new Set([...atBase, ...atHead])) {
             const file = `${dir}/${name}`;
-            const shown = _git(['show', `${base}:${file}`], root);
+            const shown = _git(['show', `${base}:./${file}`], root);
             scanned += 1;
             findings.push(...workflowTemplateDifferences(file, shown.status === 0 ? shown.stdout : null, _readHead(root, file)));
         }

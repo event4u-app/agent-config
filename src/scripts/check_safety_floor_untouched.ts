@@ -94,7 +94,7 @@ function _run_git(args: string[]): [number, string] {
 
 /** File content at `ref`, or null when the path does not exist there. */
 function _git_show(ref: string, path: string): string | null {
-    const [code, out] = _run_git(["show", `${ref}:${path}`]);
+    const [code, out] = _run_git(["show", `${ref}:./${path}`]);
     return code === 0 ? out : null;
 }
 
@@ -111,7 +111,7 @@ function _baseline_exists(ref: string): boolean {
  * manufacture a commit, which is why this gate shipped untested for months.
  */
 function _changed_files(baseline: string, head = 'HEAD'): string[] {
-    const [code, output] = _run_git(['diff', '--name-only', `${baseline}...${head}`]);
+    const [code, output] = _run_git(['diff', '--relative', '--name-only', `${baseline}...${head}`]);
     if (code !== 0) {
         throw new Error(`git diff failed: ${output}`);
     }

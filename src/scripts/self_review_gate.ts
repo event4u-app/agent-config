@@ -159,7 +159,7 @@ function allChangedFiles(baseRef: string, cwd: string = REPO_ROOT): string[] {
     // `perFileDiffs` AND counted as reviewed by the coverage arithmetic — an
     // unreviewed file reported as read, which is the failure this whole change
     // exists to prevent.
-    const r = spawnSync('git', ['-c', 'core.quotePath=false', 'diff', '--name-only', `${baseRef}...HEAD`], {
+    const r = spawnSync('git', ['-c', 'core.quotePath=false', 'diff', '--relative', '--name-only', `${baseRef}...HEAD`], {
         cwd,
         encoding: 'utf8',
     });
@@ -205,7 +205,7 @@ export function rangeModifications(baseRef: string, cwd: string = REPO_ROOT): Se
 
 /** One `--name-status` read, shared by both parses so the range is read once. */
 function nameStatusText(baseRef: string, cwd: string = REPO_ROOT): string {
-    const r = spawnSync('git', ['-c', 'core.quotePath=false', 'diff', '--name-status', `${baseRef}...HEAD`], {
+    const r = spawnSync('git', ['-c', 'core.quotePath=false', 'diff', '--relative', '--name-status', `${baseRef}...HEAD`], {
         cwd,
         encoding: 'utf8',
     });
@@ -465,7 +465,7 @@ export function annotateContradicted(
 
 function diffText(baseRef: string, files: string[], cwd: string = REPO_ROOT): string {
     if (files.length === 0) return '';
-    const r = spawnSync('git', ['diff', `${baseRef}...HEAD`, '--', ...files], {
+    const r = spawnSync('git', ['diff', '--relative', `${baseRef}...HEAD`, '--', ...files], {
         cwd,
         encoding: 'utf8',
         maxBuffer: 32 * 1024 * 1024,
@@ -502,7 +502,7 @@ function perFileDiffs(baseRef: string, files: readonly string[], cwd: string = R
 /** Sum of added+deleted lines across `files` (binary files count 0). */
 function changedLineCount(baseRef: string, files: string[], cwd: string = REPO_ROOT): number {
     if (files.length === 0) return 0;
-    const r = spawnSync('git', ['diff', '--numstat', `${baseRef}...HEAD`, '--', ...files], {
+    const r = spawnSync('git', ['diff', '--relative', '--numstat', `${baseRef}...HEAD`, '--', ...files], {
         cwd,
         encoding: 'utf8',
         maxBuffer: 32 * 1024 * 1024,

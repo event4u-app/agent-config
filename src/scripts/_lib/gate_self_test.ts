@@ -27,6 +27,7 @@
 import { spawnSync } from 'node:child_process';
 import * as path from 'node:path';
 import process from 'node:process';
+import { nodeBin } from './node_bin.js';
 
 /**
  * Invoke a gate's real CLI against a fixture.
@@ -42,12 +43,7 @@ export function runGateCli(
     args: readonly string[],
     cwd: string,
 ): number {
-    const tsx = path.join(
-        repoRoot,
-        'node_modules',
-        '.bin',
-        process.platform === 'win32' ? 'tsx.cmd' : 'tsx',
-    );
+    const tsx = nodeBin('tsx', repoRoot);
     const res = spawnSync(tsx, [path.join(repoRoot, scriptRelPath), ...args], {
         cwd,
         encoding: 'utf-8',

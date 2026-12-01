@@ -214,7 +214,7 @@ export function readCommitFacts(repoRoot: string, ref: string, from: string, to:
             else if (TICK_REMOVED.test(l)) f.ticked -= 1;
         }
     }
-    const status = git(['log', '--first-parent', '-m', ref, ...range, '--format=%x00%H', '--name-status', '-M', '--', 'agents/roadmaps/archive']);
+    const status = git(['log', '--relative', '--first-parent', '-m', ref, ...range, '--format=%x00%H', '--name-status', '-M', '--', 'agents/roadmaps/archive']);
     for (const chunk of status.split('\0').slice(1)) {
         const [head, ...lines] = chunk.split('\n');
         const f = facts.get((head ?? '').trim());
@@ -319,7 +319,7 @@ export function readEstateAtRef(repoRoot: string, ref: string): EstateFigures {
     const names = git(['ls-tree', '--name-only', ref, 'agents/roadmaps/'])
         .split('\n')
         .filter((n) => /^agents\/roadmaps\/[^/]+\.md$/.test(n));
-    return estateOf(names.map((n) => git(['show', `${ref}:${n}`])));
+    return estateOf(names.map((n) => git(['show', `${ref}:./${n}`])));
 }
 
 /**

@@ -250,9 +250,9 @@ export function span_surfaces(
     read_index: () => string = read_breaking_index,
 ): Set<MajorSurface> {
     if (!tag) return new Set();
-    const entries = parse_name_status(git(['diff', '--name-status', `${tag}..HEAD`]));
+    const entries = parse_name_status(git(['diff', '--relative', '--name-status', `${tag}..HEAD`]));
     const paths = settings_key_paths(entries);
-    const patch = paths.length > 0 ? git(['diff', `${tag}..HEAD`, '--', ...paths]) : '';
+    const patch = paths.length > 0 ? git(['diff', '--relative', `${tag}..HEAD`, '--', ...paths]) : '';
     const index = read_index();
     const shas = pendingRows(index).length > 0 ? git(['log', '--format=%H', `${tag}..HEAD`]).split('\n') : [];
     return classify_surfaces(entries, removed_setting_keys(patch), unshipped_pending_rows(index, shas));

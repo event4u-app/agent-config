@@ -128,7 +128,7 @@ function repoRootFrom(start: string): string {
 }
 
 function gitShow(repoRoot: string, ref: string, rel: string): string | null {
-    const res = spawnSync('git', ['show', `${ref}:${rel}`], {
+    const res = spawnSync('git', ['show', `${ref}:./${rel}`], {
         cwd: repoRoot,
         encoding: 'utf-8',
         maxBuffer: 64 * 1024 * 1024,

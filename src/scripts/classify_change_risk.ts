@@ -165,7 +165,7 @@ export function classifyPaths(paths: readonly string[]): Classification {
 
 /** `git diff --name-only <range>` — the only git call this script makes. */
 export function changedPaths(range: string, cwd = REPO_ROOT): string[] {
-    const r = spawnSync('git', ['diff', '--name-only', range], {
+    const r = spawnSync('git', ['diff', '--relative', '--name-only', range], {
         cwd,
         encoding: 'utf-8',
         maxBuffer: 64 * 1024 * 1024,

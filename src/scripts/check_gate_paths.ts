@@ -31,6 +31,7 @@ import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { assertScanned, DeadScopeError } from './_lib/scan_scope.js';
+import { nodeBin } from './_lib/node_bin.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(_HERE), '..', '..');
@@ -123,12 +124,7 @@ function collect_gate_paths(gate_modules: readonly string[]): Map<string, string
         '    process.exit(1);',
         '});',
     ];
-    const tsxBin = path.join(
-        REPO_ROOT,
-        'node_modules',
-        '.bin',
-        process.platform === 'win32' ? 'tsx.cmd' : 'tsx',
-    );
+    const tsxBin = nodeBin('tsx', REPO_ROOT);
     const proc = spawnSync(
         tsxBin,
         [

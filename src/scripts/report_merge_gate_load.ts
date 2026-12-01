@@ -121,12 +121,12 @@ export function replay(root: string, pin: string, since: string): Row[] {
 /** The clearance records committed at the pin, by derived outcome. */
 export function tallyClearances(root: string, pin: string): ClearanceTally {
     const tally: ClearanceTally = { cleared: 0, 'not-cleared': 0, dangerous: 0, split: 0, unreadable: 0 };
-    const listed = git(root, ['ls-tree', '--name-only', `${pin}:${CLEARANCE_DIR}`]);
+    const listed = git(root, ['ls-tree', '--full-tree', '--name-only', `${pin}:./${CLEARANCE_DIR}`]);
     if (!listed.ok) return tally;
-    const policy = git(root, ['show', `${pin}:${POLICY_PATH}`]);
+    const policy = git(root, ['show', `${pin}:./${POLICY_PATH}`]);
     const required = policy.ok ? readRequiredProviders(policy.out) : null;
     for (const name of listed.out.split('\n').filter((n) => n.endsWith('.md')).sort()) {
-        const text = git(root, ['show', `${pin}:${CLEARANCE_DIR}/${name}`]);
+        const text = git(root, ['show', `${pin}:./${CLEARANCE_DIR}/${name}`]);
         const parsed = text.ok && required !== null ? parseClearance(text.out, required) : ['unreadable'];
         if (Array.isArray(parsed)) {
             tally.unreadable += 1;

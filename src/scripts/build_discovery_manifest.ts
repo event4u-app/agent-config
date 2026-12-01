@@ -1000,7 +1000,7 @@ function _dormancy_probe(root: string, now: Date = new Date()): DormancyProbe {
             };
         }
     }
-    const out = _git(root, ['log', `--since=${since}`, '--name-only', '--format=']);
+    const out = _git(root, ['log', '--relative', `--since=${since}`, '--name-only', '--format=']);
     if (out === null) {
         return { ok: false, reason: 'git log failed', touched: new Set() };
     }

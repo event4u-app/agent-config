@@ -492,7 +492,7 @@ export function decide(opts: DecideOptions = {}): Decision {
         const mb = git(['merge-base', 'HEAD', baseRef], repoRoot);
         const mergeBase = mb.ok ? mb.stdout.trim() : '';
         if (mergeBase !== '') {
-            const existsAtBase = (p: string): boolean => git(['cat-file', '-e', `${mergeBase}:${p}`], repoRoot).ok;
+            const existsAtBase = (p: string): boolean => git(['cat-file', '-e', `${mergeBase}:./${p}`], repoRoot).ok;
             verifiedApprovals.push(...approvalsAtBase(ex.exceptions, today, existsAtBase).verified);
         }
     }

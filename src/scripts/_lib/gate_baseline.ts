@@ -186,7 +186,7 @@ export function loadBaselinesAt(
     }
     let raw: string;
     try {
-        raw = run(['show', `${sha}:${relPath}`]);
+        raw = run(['show', `${sha}:./${relPath}`]);
     } catch {
         throw new BaselineResolutionError(
             `${relPath} does not exist at ${sha.slice(0, 9)} ("${targetRef}") — this is a ` +

@@ -65,7 +65,7 @@ function _git_changed_files(base_ref: string): string[] | null {
     // Bounded read: a truncated diff would shrink the change set and let the
     // bundle guard pass on files it never saw. Rename detection off: a rename
     // reported under its destination alone hides the kernel rule it moved.
-    const res = runCountedProbe('git', ['diff', '--no-renames', '--name-only', `${base_ref}...HEAD`]);
+    const res = runCountedProbe('git', ['diff', '--relative', '--no-renames', '--name-only', `${base_ref}...HEAD`]);
     if (!res.ok) {
         const combined = `${res.stdout ?? ''}${res.stderr ?? ''}`;
         process.stderr.write(`❌  git diff failed: ${combined.trim()}\n`);

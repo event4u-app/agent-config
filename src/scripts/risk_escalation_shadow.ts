@@ -75,7 +75,7 @@ export function main(argv: string[] = process.argv.slice(2)): number {
         const [sha, subject] = line.split('\0');
         if (!sha) continue;
         // First-parent diff: what this merge brought to the trunk.
-        const files = git(['show', '--first-parent', '--name-only', '--format=', sha])
+        const files = git(['show', '--relative', '--first-parent', '--name-only', '--format=', sha])
             .split('\n')
             .map((s) => s.trim())
             .filter((s) => s.length > 0);

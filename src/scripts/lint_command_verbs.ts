@@ -159,6 +159,7 @@ function changed_command_files(baseline: string): Record<string, string> {
     for (const kind of ['A', 'M'] as const) {
         const diff = _git([
             'diff',
+            '--relative',
             '--name-only',
             `--diff-filter=${kind}`,
             `${baseline}...HEAD`,
@@ -261,7 +262,7 @@ function check(
     }
     if (kind === 'M') {
         // Only a PROMOTION into visibility counts as a new visible surface.
-        const prev = _git(['show', `${baseline}:${relpath}`], true);
+        const prev = _git(['show', `${baseline}:./${relpath}`], true);
         if (prev) {
             const { visible: prev_visible } = _parse(prev);
             if (prev_visible === true) {

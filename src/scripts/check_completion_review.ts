@@ -1060,7 +1060,7 @@ export function recordedReviewPasses(repo: string, rel: string): RecordedPasses 
     const shas = log.stdout.split('\n').map((l) => l.trim()).filter(Boolean);
     return countReviewPasses(
         shas.map((sha) => {
-            const shown = gitTry(repo, ['show', `${sha}:${rel}`]);
+            const shown = gitTry(repo, ['show', `${sha}:./${rel}`]);
             return shown.ok ? parseArtifact(shown.stdout).marker : null;
         }),
     );

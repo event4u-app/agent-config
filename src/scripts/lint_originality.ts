@@ -377,7 +377,7 @@ function _writeReport(byClass: Map<ArtifactClass, Artifact[]>, pairs: Pair[], di
  * can only make the gate stricter, never blinder.
  */
 function _textAtRef(ref: string, relpath: string): string | null {
-    const r = spawnSync('git', ['show', `${ref}:${relpath}`], {
+    const r = spawnSync('git', ['show', `${ref}:./${relpath}`], {
         cwd: ROOT,
         encoding: 'utf-8',
         maxBuffer: 32 * 1024 * 1024,

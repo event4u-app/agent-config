@@ -224,7 +224,7 @@ export function main(argv: string[] = process.argv.slice(2)): number {
         diffText = readStdinText();
     } else {
         const base = baseRef(argv);
-        const proc = spawnSync('git', ['diff', base, '--', ...SCAN_ROOTS], {
+        const proc = spawnSync('git', ['diff', '--relative', base, '--', ...SCAN_ROOTS], {
             cwd: REPO_ROOT,
             encoding: 'utf-8',
             maxBuffer: 64 * 1024 * 1024,

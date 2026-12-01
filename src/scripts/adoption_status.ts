@@ -51,6 +51,7 @@ import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { sanitize_text } from './_lib/retrieval_sanitize.js';
+import { nodeBin } from './_lib/node_bin.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 // src/scripts/adoption_status.ts → parents[2] is the repo root (mirrors
@@ -156,12 +157,7 @@ export function ci_status_color(branch: string): [string, string] {
         return ['unknown', 'gh CLI not on PATH — cannot probe required-check set'];
     }
     // Run the `.ts` twin through the repo-local `tsx` binary — no python3.
-    const tsxBin = path.join(
-        REPO_ROOT,
-        'node_modules',
-        '.bin',
-        process.platform === 'win32' ? 'tsx.cmd' : 'tsx',
-    );
+    const tsxBin = nodeBin('tsx', REPO_ROOT);
     let proc;
     try {
         proc = spawnSync(

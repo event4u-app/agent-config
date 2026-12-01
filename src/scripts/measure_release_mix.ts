@@ -201,7 +201,7 @@ export function measureRange(from: string, to: string, tax: Taxonomy, label = ''
     let commits_with_unclassified = 0;
 
     for (const sha of shas) {
-        const paths = git(['show', '--name-only', '--format=', sha], cwd)
+        const paths = git(['show', '--relative', '--name-only', '--format=', sha], cwd)
             .split('\n').map((s) => s.trim()).filter(Boolean);
         const v = classifyCommit(paths, tax);
         if (v.bucket === 'generated_only') { generated_only_commits += 1; continue; }
@@ -226,7 +226,7 @@ export function measureRange(from: string, to: string, tax: Taxonomy, label = ''
         consumer: {}, governance: {}, maintenance: {}, unclassified: {},
     };
 
-    for (const line of git(['diff', '--numstat', `${from}..${to}`], cwd).split('\n')) {
+    for (const line of git(['diff', '--relative', '--numstat', `${from}..${to}`], cwd).split('\n')) {
         const parts = line.split('\t');
         if (parts.length < 3) continue;
         const [addRaw, delRaw, pathRaw] = parts as [string, string, string];

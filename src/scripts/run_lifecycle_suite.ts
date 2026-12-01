@@ -36,6 +36,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { nodeBin } from './_lib/node_bin.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -124,7 +125,7 @@ export function main(argv: readonly string[] = process.argv.slice(2)): number {
     delete env.AGENT_CONFIG_COLLECTOR_ABSENT;
 
     const result = spawnSync(
-        path.join(REPO, 'node_modules', '.bin', 'vitest'),
+        nodeBin('vitest', REPO),
         ['run', SUITE_REL, '--reporter=json', `--outputFile=${report}`],
         { cwd: REPO, encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] },
     );
