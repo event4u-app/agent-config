@@ -34,6 +34,7 @@ import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { GateLedger } from './_lib/gate_ledger.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 import { runGateCli, runSelfTest } from './_lib/gate_self_test.js';
 import { reportScanned } from './_lib/scan_scope.js';
 import {
@@ -76,7 +77,7 @@ export function renderSignal(s: WeakeningSignal): string {
 }
 
 function git(args: readonly string[], root: string): string | null {
-    const r = spawnSync('git', [...args], { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    const r = spawnSync('git', [...args], { cwd: root, encoding: 'utf8', maxBuffer: GIT_MAX_BUFFER });
     return r.status === 0 ? r.stdout : null;
 }
 
