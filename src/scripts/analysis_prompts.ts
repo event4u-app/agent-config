@@ -19,10 +19,12 @@ import { RESEARCH_BRIEF } from './network_sources.js';
 import { resolveAnalysisTarget, scopeLine } from './analysis_target.js';
 
 export const LENS_QUESTIONS = {
-    coverage: 'What is actually there? Read the code, not the README, and name everything your draft wrongly marks as missing.',
+    coverage:
+        'What is actually there? Read the code, not the README, and name everything your draft wrongly marks as missing. Name the scope terms of the area and list every existing artefact and open roadmap they match, and every near-identical copy between sibling apps, packages or modules.',
     adversary:
-        'For every item you kept: is it already present, does it contradict a recorded decision, is it only different, what does it cost, what is its license? Record each test, including the ones that kill nothing.',
-    'overbuild-sequencing': 'What is the smallest rung that delivers each item, which items are duplicates to fold, and in what order must they land?',
+        'For every item you kept: is it already present, does it contradict a recorded decision, is it only different, what does it cost, what is its license? Record each test, including the ones that kill nothing. For every existing artefact: why does it exist, and who uses it?',
+    'overbuild-sequencing':
+        'What is the smallest rung that delivers each item, which items are duplicates to fold, and in what order must they land? Which existing artefact does each new item replace, or why nothing; which existing artefacts and roadmaps are kept, optimized, merged, replaced in stages or removed; and does code two consumers need go into a shared unit from the start?',
 } as const;
 
 export interface Lane {
