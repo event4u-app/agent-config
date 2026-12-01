@@ -65,12 +65,21 @@ describe('pr-comments-loop keeps its prod-trunk refusal verbatim', () => {
     });
 });
 
-describe('pr-comments-loop prefers external reviewers over Copilot', () => {
-    it('states Copilot is only the fallback when no external reviewer exists', () => {
-        const text = fs.readFileSync(path.join(ROOT, COMMANDS[0] as string), 'utf-8');
-        expect(text).toContain('AN EXTERNAL REVIEWER BACKED BY CLAUDE OR CODEX IS ALWAYS PREFERRED.');
-        expect(text).toContain('GITHUB COPILOT IS REQUESTED ONLY WHEN NO EXTERNAL REVIEWER IS AVAILABLE ON THE PR.');
-        expect(text).toContain('`@claude review`');
-        expect(text).toContain('`@codex review`');
+describe('pr-comments-loop prefers the human reviewers over Copilot', () => {
+    const text = (): string => fs.readFileSync(path.join(ROOT, COMMANDS[0] as string), 'utf-8');
+
+    it('re-requests a human reviewer through a review request, never a mention comment', () => {
+        expect(text()).toContain('A HUMAN REVIEWER WHO ALREADY REVIEWED THE PR IS ALWAYS PREFERRED.');
+        expect(text()).toContain('RE-REQUEST THEM THROUGH GITHUB\'S REVIEW REQUEST — NEVER THROUGH A MENTION COMMENT.');
+        expect(text()).toContain('GITHUB COPILOT IS REQUESTED ONLY WHEN THE PR HAS NO HUMAN REVIEWER.');
+        expect(text()).toContain('`{"reviewers": ["<login>"]}`');
+        expect(text()).not.toMatch(/post its trigger comment/i);
+    });
+
+    it('spends Copilot reviews on a budget and at most once on a large PR', () => {
+        expect(text()).toContain('**At most 2 re-requested Copilot reviews per invocation.**');
+        expect(text()).toContain('**Large PR — at most one Copilot review over the PR\'s lifetime.**');
+        expect(text()).toContain('exceed **1500 lines** is large');
+        expect(text()).toContain('no re-request without a change');
     });
 });

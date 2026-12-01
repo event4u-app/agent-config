@@ -60,7 +60,7 @@ Artefacts that maintain this package (agent-config itself).
 - **`fix-commit-messages`** — Measure the repo's commit convention, ask which style to standardise on, then rewrite past commit subjects to it — own commits and full history by default
 - **`fix-portability`** — Find and fix project-specific references in shared .augment/ package files
 - **`fix-pr-comments`** — Fix, commit+push, reply to, then resolve all open review comments (bots + human reviewers) on a GitHub PR, incl. minimizing resolved bot review summaries
-- **`fix-pr-comments-loop`** — Loop /fix pr-comments on a PR — fix, commit+push, re-request review from external Claude/Codex reviewers (Copilot only as fallback), repeat until no new comments
+- **`fix-pr-comments-loop`** — Loop /fix pr-comments on a PR — fix, commit+push, re-request review from the human reviewers (Copilot only as fallback, on a budget), repeat until no new comments
 - **`fix-quality`** — Run quality pipeline (PHP and/or JS/TS) and fix all errors — auto-detects language from changed files
 - **`fix-refs`** — Find and fix broken cross-references in .augment/ and agents/ files
 - **`fix-route`** — Classify a vaguely-described problem and dispatch to the right fix sub-command (or name the specialist skill when it is not a fix task)
