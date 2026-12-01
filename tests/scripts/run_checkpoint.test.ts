@@ -402,6 +402,19 @@ describe('buildCheckpoint — head is resolved, not left null', () => {
         expect(buildCheckpoint(repoRoot, 'r1', 'road-to-thing')?.head).toBe('a'.repeat(40));
     });
 
+    it('resolves HEAD for a package in a SUBDIRECTORY of the repository', () => {
+        // Nested at apps/<name>/ of a larger repository, `.git` is not beside
+        // the package; the ancestor that carries it is the checkout.
+        const top = root();
+        const repoRoot = path.join(top, 'apps', 'pkg');
+        writeRoadmap(repoRoot, 'road-to-thing', ['## Phase 1', '- [ ] a step']);
+        const git = path.join(top, '.git');
+        fs.mkdirSync(path.join(git, 'refs', 'heads'), { recursive: true });
+        fs.writeFileSync(path.join(git, 'HEAD'), 'ref: refs/heads/main\n', 'utf-8');
+        fs.writeFileSync(path.join(git, 'refs', 'heads', 'main'), `${'b'.repeat(40)}\n`, 'utf-8');
+        expect(buildCheckpoint(repoRoot, 'r1', 'road-to-thing')?.head).toBe('b'.repeat(40));
+    });
+
     it('resolves HEAD in a real LINKED WORKTREE layout', () => {
         // The layout `git worktree add` actually produces, and the round-2
         // version of this test did not: HEAD is per-worktree, refs are NOT.
