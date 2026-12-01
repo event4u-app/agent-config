@@ -651,7 +651,9 @@ function _isCliEntry(): boolean {
 
 if (_isCliEntry() || process.argv[1] === _HERE) {
     try {
-        process.exit(main());
+        // exitCode, not exit(): the report runs to tens of KB, and exit() can drop
+        // what an async stdout pipe has not flushed yet (check_source_size_budget).
+        process.exitCode = main();
     } catch (exc) {
         const msg = exc instanceof Error ? exc.message : String(exc);
         process.stderr.write(`internal error: ${msg}\n`);

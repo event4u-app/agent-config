@@ -129,6 +129,7 @@
     { "prefix": "scripts-run", "category": "maintenance" },
     { "prefix": "setup.sh", "category": "maintenance" },
     { "prefix": "package.json", "category": "maintenance" },
+    { "prefix": "project.json", "category": "maintenance" },
     { "prefix": "eslint.config.js", "category": "maintenance" },
     { "prefix": "tsconfig", "category": "maintenance" },
     { "prefix": "vite.config.ts", "category": "maintenance" },

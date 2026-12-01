@@ -185,6 +185,11 @@ describe('readHistory on this repository', () => {
         if (shallow) {
             expect(out.relations).toEqual([]);
             expect(out.skipped.map((s) => s.reason)).toContain('shallow clone');
+        } else if (out.relations.length === 0) {
+            // A history made only of bulk commits — the package nested in a monorepo, whose earlier
+            // history sits at other paths, or a fresh repository — has no pair to find, and the
+            // reader must name the commits it skipped rather than report an empty history as no coupling.
+            expect(out.skipped.map((s) => s.reason).some((r) => /commit\(s\) over \d+ files skipped/.test(r))).toBe(true);
         } else {
             expect(out.relations.length).toBeGreaterThanOrEqual(1);
         }

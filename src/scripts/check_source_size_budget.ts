@@ -426,5 +426,8 @@ function _isCliEntry(): boolean {
 }
 
 if (_isCliEntry() || process.argv[1] === _HERE) {
-    process.exit(exitOnDeadScope(() => main()));
+    // exitCode, not exit(): the verdict line quotes the whole baseline note
+    // chain (over 100 KB), and exit() drops what an async stdout pipe has not
+    // flushed yet, so the captured output ended mid-sentence.
+    process.exitCode = exitOnDeadScope(() => main());
 }
