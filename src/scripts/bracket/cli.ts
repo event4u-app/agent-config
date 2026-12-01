@@ -18,7 +18,10 @@
  *   correct --run ID --match M --reason misread-check|unsupported-fatal
  *   card    --run ID --line L --seat-id X --seat-family F --seat-billing B [--new-evidence] [--jury FILE]
  *   decline --run ID --line L [--jury FILE]
- *           card/decline without --jury: pass --no-jury "<reason>" (e.g. "one paid family"); it is logged
+ *           card/decline without --jury: pass --no-jury "<reason>"; it is logged with the family probe.
+ *           Refused when the probe finds two paid families available — run the jury, or --jury-mode off.
+ *   seats   [--json]           which paid model families are available, with the evidence
+ *           (agent-nexus → agent-switch → CLI login → host; unknown is never "unavailable")
  *   jury    --run ID --line L --jury FILE [--new-evidence] [--jury-mode binding]
  *           FILE: JSON array of juror votes `{ seat: {id,family,billing}, ab, ba }`,
  *           ab/ba ∈ readmit|deny (the eliminated line shown first / second).
@@ -58,6 +61,7 @@ import {
     type Billing,
     type NextAction,
 } from './engine.js';
+import { availableFamilies, describeReadings, probeFamilies, type FamilyReading } from '../_lib/model_family_probe.js';
 import { resolveJuryMode, tallyAppealJury, type JurorVote, type JuryRecord } from './appeal_jury.js';
 import { dealAngles, type Angle } from './deck.js';
 import { applyAgentWrite, readRunName, writeRunName, type RunName } from './name.js';
@@ -90,11 +94,32 @@ function shadowJury(args: string[]): JuryRecord | null {
  * corpus can tell an intentional opt-out from a missing paid family from a
  * skipped jury.
  */
-function noteMissingJury(s: BracketState, args: string[]): void {
+function noteMissingJury(s: BracketState, args: string[], readings: readonly FamilyReading[] | null): void {
     if (flag(args, 'jury') !== undefined) return;
     const mode = resolveJuryMode(flag(args, 'jury-mode'));
     const why = mode === 'off' ? 'jury-mode off' : (flag(args, 'no-jury') ?? 'no reason given');
-    s.log.push(`${need(args, 'line')} appeal decided without a shadow jury (${why})`);
+    const probe = readings === null ? '' : `; probe: ${describeReadings(readings)}`;
+    s.log.push(`${need(args, 'line')} appeal decided without a shadow jury (${why}${probe})`);
+}
+
+/**
+ * A jury may be waived only when the probe agrees it cannot sit. "Only one
+ * family" typed by an agent is a claim; two families the probe found
+ * available make it false, and the waiver is refused with the evidence.
+ */
+export function juryWaiverRefusal(args: string[], readings: readonly FamilyReading[]): string | null {
+    if (flag(args, 'jury') !== undefined || resolveJuryMode(flag(args, 'jury-mode')) === 'off') return null;
+    const paid = availableFamilies(readings);
+    if (paid.length < 2) return null;
+    return `a shadow jury can sit — ${paid.join(', ')} are available (${describeReadings(readings.filter((r) => r.state === 'available'))}). Run the jurors and pass --jury FILE, or opt out explicitly with --jury-mode off.`;
+}
+
+function guardJuryWaiver(args: string[]): readonly FamilyReading[] | null {
+    if (flag(args, 'jury') !== undefined || resolveJuryMode(flag(args, 'jury-mode')) === 'off') return null;
+    const readings = probeFamilies();
+    const refusal = juryWaiverRefusal(args, readings);
+    if (refusal !== null) throw new BracketError('jury-available', refusal);
+    return readings;
 }
 
 function asTier(v: string | undefined): TierId | undefined {
@@ -315,22 +340,30 @@ export function main(argv: string[]): number {
             out(describe(next(s), s.runId));
             return 0;
         }
+        case 'seats': {
+            const readings = probeFamilies();
+            if (args.includes('--json')) out(JSON.stringify(readings, null, 2));
+            else for (const r of readings) out(`${r.family}: ${r.state} — ${r.evidence}`);
+            return 0;
+        }
         case 'card': {
+            const readings = guardJuryWaiver(args);
             const s = load(need(args, 'run'));
             playCard(s, need(args, 'line'), {
                 seat: { id: need(args, 'seat-id'), family: need(args, 'seat-family'), billing: need(args, 'seat-billing') as Billing },
                 newEvidence: args.includes('--new-evidence'),
                 jury: shadowJury(args),
             });
-            noteMissingJury(s, args);
+            noteMissingJury(s, args, readings);
             save(s);
             out(describe(next(s), s.runId));
             return 0;
         }
         case 'decline': {
+            const readings = guardJuryWaiver(args);
             const s = load(need(args, 'run'));
             declineAppeal(s, need(args, 'line'), shadowJury(args));
-            noteMissingJury(s, args);
+            noteMissingJury(s, args, readings);
             save(s);
             out(describe(next(s), s.runId));
             return 0;

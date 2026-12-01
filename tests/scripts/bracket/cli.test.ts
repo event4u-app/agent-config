@@ -92,3 +92,29 @@ describe('collect', () => {
         expect(() => run('briefs', '--run', 'r1', '--match', 'R1M1', ...seat)).toThrow(/already has a winner/);
     });
 });
+
+describe('jury waiver', () => {
+    const readings = (fams: string[]) =>
+        (['anthropic', 'openai', 'google'] as const).map((family) => ({
+            family,
+            state: fams.includes(family) ? ('available' as const) : ('unknown' as const),
+            source: fams.includes(family) ? ('agent-switch' as const) : ('none' as const),
+            evidence: fams.includes(family) ? 'agent-switch: 1 enabled profile' : 'no probe answered',
+        }));
+
+    it('refuses --no-jury when two paid families are probed available', async () => {
+        const { juryWaiverRefusal } = await import('../../../src/scripts/bracket/cli.js');
+        expect(juryWaiverRefusal(['--no-jury', 'only one paid family'], readings(['anthropic', 'openai']))).toMatch(/anthropic.*openai/);
+    });
+
+    it('accepts the waiver when the probe finds fewer than two families', async () => {
+        const { juryWaiverRefusal } = await import('../../../src/scripts/bracket/cli.js');
+        expect(juryWaiverRefusal(['--no-jury', 'one family'], readings(['anthropic']))).toBeNull();
+    });
+
+    it('never asks for a jury that was passed or switched off', async () => {
+        const { juryWaiverRefusal } = await import('../../../src/scripts/bracket/cli.js');
+        expect(juryWaiverRefusal(['--jury', 'votes.json'], readings(['anthropic', 'openai']))).toBeNull();
+        expect(juryWaiverRefusal(['--jury-mode', 'off'], readings(['anthropic', 'openai']))).toBeNull();
+    });
+});
