@@ -15,6 +15,9 @@
         "gate-self-tests": "Runs every gate's own self-test fixtures in temp repositories it creates itself; a nested copy re-runs the same fixtures."
     },
     "exit_only": {
-        "check-pack-size": "Prints the sizes and digests of the bundles it builds, and esbuild embeds module paths relative to the checkout (with node_modules hoisted they read ../../node_modules/…), so the printed bytes differ by layout while the verdict — the size budget — is compared by exit code."
+        "check-pack-size": "Prints the sizes and digests of the bundles it builds, and esbuild embeds module paths relative to the checkout (with node_modules hoisted they read ../../node_modules/…), so the printed bytes differ by layout while the verdict — the size budget — is compared by exit code.",
+        "check-session-start-budget": "Builds dist/hooks/dispatch.js when its staleness check says so and prints the build, so whether the build lines appear depends on the build state of each copy, not on the layout; the budget verdict is the exit code.",
+        "check-publish-surface": "Scans the packed payload, whose shadowed set depends on what earlier gates in the same copy happened to build (it says so: 'a different build state, not drift in what ships'); the drift verdict is the exit code.",
+        "check-gate-coverage": "Re-runs every registered gate and prints each one's scanned count and run time; check-session-start-budget's count follows the build state above and the timing list its order, so the lines differ run to run in one layout too. The coverage verdict is the exit code, and every gate it re-runs is also compared on its own."
     }
 }
