@@ -61,6 +61,7 @@
         "!src/scripts/llm_propose.ts",
         "!src/scripts/release.ts",
         "!src/scripts/release_drill.ts",
+        "!src/scripts/check_nested_layout.ts",
         "!src/scripts/_lib/release_showcase.ts",
         "src/server/schemas/",
         "src/server/io/yamlIO.ts",
