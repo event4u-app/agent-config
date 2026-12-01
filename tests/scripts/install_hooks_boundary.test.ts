@@ -44,6 +44,26 @@ describe('install-hooks.sh installs only into this package’s own checkout', ()
         expect(written).toEqual([]);
     });
 
+    it('installs nothing from a subfolder of a larger repository, says so, and succeeds', () => {
+        tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hooks-boundary-')));
+        spawnSync('git', ['-C', tmp, 'init', '-q']);
+        const pkg = path.join(tmp, 'apps', 'agent-config');
+        fs.mkdirSync(path.join(pkg, 'src', 'scripts'), { recursive: true });
+        fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: '@event4u/agent-config' }));
+        const installer = path.join(pkg, 'src', 'scripts', 'install-hooks.sh');
+        fs.copyFileSync(INSTALLER, installer);
+        const env = { ...process.env };
+        delete env.AGENT_CONFIG_HOOKS_DIR;
+        const r = spawnSync('bash', [installer], { cwd: pkg, encoding: 'utf-8', env });
+        expect(r.status, r.stderr).toBe(0);
+        expect(r.stderr).toMatch(/subfolder of the repository at/);
+        expect(r.stderr).toMatch(/none are installed/);
+        const hooks = path.join(tmp, '.git', 'hooks');
+        const written = fs.readdirSync(hooks).filter((f) => !f.endsWith('.sample'));
+        expect(written).toEqual([]);
+        expect(spawnSync('git', ['-C', tmp, 'config', '--get', 'core.hooksPath']).status).not.toBe(0);
+    });
+
     it('refuses a checkout that is not this package', () => {
         tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hooks-boundary-')));
         spawnSync('git', ['-C', tmp, 'init', '-q']);

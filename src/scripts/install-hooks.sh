@@ -25,7 +25,28 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 TOPLEVEL="$(git -C "$PROJECT_ROOT" rev-parse --show-toplevel 2>/dev/null || true)"
-if [ -z "$TOPLEVEL" ] \
+# A checkout of this package in a SUBFOLDER of a larger repository (a monorepo
+# that carries it as `apps/agent-config/`). Git hooks are repository-wide: from
+# here they would run this package's checks on every change in that repository,
+# its other products included. So nothing is installed, and the run says so and
+# succeeds — it is not an error to develop the package there. A consumer's
+# `node_modules` copy is not this case and still meets the refusal below. The
+# inspection seam (AGENT_CONFIG_HOOKS_DIR) writes nowhere repository-wide, so it
+# still renders.
+if [ -n "$TOPLEVEL" ] \
+    && [ "$(cd "$TOPLEVEL" && pwd -P)" != "$(cd "$PROJECT_ROOT" && pwd -P)" ] \
+    && case "$(cd "$PROJECT_ROOT" && pwd -P)/" in */node_modules/*) false ;; *) true ;; esac \
+    && grep -Eq '"name"[[:space:]]*:[[:space:]]*"@event4u/agent-config"' "$PROJECT_ROOT/package.json" 2>/dev/null; then
+    if [ -z "${AGENT_CONFIG_HOOKS_DIR+set}" ]; then
+        echo "ℹ️  install-hooks: $PROJECT_ROOT is a subfolder of the repository at $TOPLEVEL." >&2
+        echo "    Git hooks are repository-wide, so none are installed from here; run the package's checks with \`task\` in this folder." >&2
+        exit 0
+    fi
+    NESTED_INSPECTION=1
+fi
+if [ -n "${NESTED_INSPECTION:-}" ]; then
+    :
+elif [ -z "$TOPLEVEL" ] \
     || [ "$(cd "$TOPLEVEL" && pwd -P)" != "$(cd "$PROJECT_ROOT" && pwd -P)" ] \
     || ! grep -Eq '"name"[[:space:]]*:[[:space:]]*"@event4u/agent-config"' "$PROJECT_ROOT/package.json" 2>/dev/null; then
     echo "❌  refusing to install the development git hooks: $PROJECT_ROOT is not the top level of an" >&2

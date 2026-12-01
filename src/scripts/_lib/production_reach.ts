@@ -51,7 +51,7 @@ export function commitTreeOf(root: string, ref: string): ReachTree {
         list: () => files,
         read(rel) {
             if (!present.has(rel)) return null;
-            const res = spawnSync('git', ['show', `${ref}:${rel}`], { cwd: root, encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 });
+            const res = spawnSync('git', ['show', `${ref}:./${rel}`], { cwd: root, encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 });
             return res.status === 0 ? res.stdout : null;
         },
     };

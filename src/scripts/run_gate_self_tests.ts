@@ -15,6 +15,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
+import { nodeBin } from './_lib/node_bin.js';
 
 const REPO_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const SCRIPTS_DIR = path.join(REPO_ROOT, 'src', 'scripts');
@@ -40,7 +41,7 @@ export function discoverSelfTestGates(scriptsDir: string = SCRIPTS_DIR): string[
 }
 
 export function runOne(gate: string, root: string = REPO_ROOT): Promise<SelfTestRun> {
-    const tsx = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx');
+    const tsx = nodeBin('tsx', root);
     const started = Date.now();
     return new Promise((resolve) => {
         const child = spawn(tsx, [path.join(root, 'src', 'scripts', `${gate}.ts`), '--self-test'], {

@@ -370,6 +370,16 @@ ci_only:
       where an age-based red is the signal rather than a blocker, and it stays
       reachable on demand.
 
+  # road-to-agent-config-in-the-platform 3.1. Reachable on demand as
+  # `task check-nested-layout`; CI runs it in nested-layout.yml over four shards.
+  - id: check_nested_layout
+    class: recursive-chain
+    reason: >
+      It runs every gate of `task ci` twice — once with the package at the
+      repository root and once nested at apps/agent-config/ — so wiring it into
+      `task ci` would make the chain run itself. Its cost (the whole chain per
+      layout) is also why CI splits it over four runners instead of one step.
+
 # Gates a local chain runs that no workflow does — each needs a reason it is not
 # worth remote enforcement, OR it should simply be added to a workflow. Prefer
 # adding it: a local-only gate is the direction that let real defects merge.

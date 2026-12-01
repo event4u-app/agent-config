@@ -17,6 +17,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { newestReleaseTag } from './release_tag_scope.js';
+
 const _HERE = path.dirname(fileURLToPath(import.meta.url));
 
 // src/scripts/_lib/ -> repo root (mirrors Path(__file__).parent x4 in Python).
@@ -555,8 +557,6 @@ export function perform_split(plan: SplitPlan): void {
     fs.writeFileSync(CHANGELOG, new_text, 'utf-8');
 }
 
-/** A released tag of this repository, bare `N.Y.Z`. */
-const RELEASE_TAG_RE = /^\d+\.\d+\.\d+$/u;
 
 /**
  * The headline of every `- **…` entry staged under `## [Unreleased]`.
@@ -605,8 +605,7 @@ export function newest_release_tag(cwd: string = REPO_ROOT): string | null {
     if (out === null) {
         return null;
     }
-    const tags = out.split('\n').map((t) => t.trim()).filter((t) => RELEASE_TAG_RE.test(t));
-    return tags[0] ?? null;
+    return newestReleaseTag(out.split('\n'));
 }
 
 /**

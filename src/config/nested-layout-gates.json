@@ -1,0 +1,23 @@
+{
+    "_doc": "Gate list of src/scripts/check_nested_layout.ts: the leaf tasks of `root_task`, minus `exclude`. `exit_only` gates are compared on exit code only. Every entry carries its reason; an entry naming a task that is no longer in the chain fails the check as stale.",
+    "root_task": "ci",
+    "exclude": {
+        "test": "Runs the whole test surface (bash install suites plus test-ts); the suite runs in its own jobs at the package root, and copied into apps/agent-config/ it measured identical (3,661 tests).",
+        "test-ts": "The TypeScript suite runs in its own job at the package root; copied into apps/agent-config/ it measured identical (3,661 tests), and a nested copy costs a full suite per layout.",
+        "test-ai-video": "An offline smoke of the video pipeline against a fixture project; it reads no git state of this package.",
+        "typecheck-ts": "Compiler configuration is package-relative (tsconfig.json); measured identical in both layouts.",
+        "lint-ts": "ESLint resolves from the package's own config; runs in its own job.",
+        "build-ts": "Build output is package-relative; the packed file list is compared by the release jobs.",
+        "runtime-e2e": "Starts processes and ports; covered by its own job, not by layout.",
+        "smoke-quickstart": "Installs into a scratch project; layout of this package is not its subject.",
+        "bench-hook-injection": "A timing benchmark: two layouts on one runner measure load, not layout.",
+        "ci-cloud-bundle": "Builds the cloud bundle into dist/; build output, compared by its own drift gate.",
+        "gate-self-tests": "Runs every gate's own self-test fixtures in temp repositories it creates itself; a nested copy re-runs the same fixtures."
+    },
+    "exit_only": {
+        "check-pack-size": "Prints the sizes and digests of the bundles it builds, and esbuild embeds module paths relative to the checkout (with node_modules hoisted they read ../../node_modules/…), so the printed bytes differ by layout while the verdict — the size budget — is compared by exit code.",
+        "check-session-start-budget": "Builds dist/hooks/dispatch.js when its staleness check says so and prints the build, so whether the build lines appear depends on the build state of each copy, not on the layout; the budget verdict is the exit code.",
+        "check-publish-surface": "Scans the packed payload, whose shadowed set depends on what earlier gates in the same copy happened to build (it says so: 'a different build state, not drift in what ships'); the drift verdict is the exit code.",
+        "check-gate-coverage": "Re-runs every registered gate and prints each one's scanned count and run time; check-session-start-budget's count follows the build state above and the timing list its order, so the lines differ run to run in one layout too. The coverage verdict is the exit code, and every gate it re-runs is also compared on its own."
+    }
+}

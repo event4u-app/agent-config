@@ -133,7 +133,7 @@ function blobReader(root: string, commit: string): LineReader {
     const cache = new Map<string, string[] | null>();
     return (file, line) => {
         if (!cache.has(file)) {
-            const text = git(root, ['show', `${commit}:${file}`]);
+            const text = git(root, ['show', `${commit}:./${file}`]);
             cache.set(file, text === null ? null : text.split('\n'));
         }
         return cache.get(file)?.[line - 1];

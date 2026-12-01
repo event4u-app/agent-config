@@ -38,6 +38,7 @@ import { compareOutcomes, type ChannelDiff, type NormalizeMode, type RunOutcome 
 
 export type { ChannelDiff, NormalizeMode, RunOutcome } from "./compare.js";
 export { compareOutcomes, deepEqual } from "./compare.js";
+import { nodeBin } from "../_lib/node_bin.js";
 
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 
@@ -95,7 +96,7 @@ function listTree(root: string): Map<string, Buffer> {
 function resolveTsxCommand(cwd: string): string {
     let dir = cwd;
     for (;;) {
-        const candidate = path.join(dir, "node_modules", ".bin", "tsx");
+        const candidate = nodeBin("tsx", dir);
         if (existsSync(candidate)) {
             return candidate;
         }

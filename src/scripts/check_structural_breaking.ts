@@ -76,7 +76,7 @@ function _base(): string {
 }
 
 function _schema_version_at(ref: string, p: string): string | null {
-    const blob = _git('show', `${ref}:${p}`);
+    const blob = _git('show', `${ref}:./${p}`);
     const m = SCHEMA_VERSION_RE.exec(blob);
     return m ? m[1]! : null;
 }
@@ -98,7 +98,7 @@ function main(): number {
     if (!base) {
         return 0; // no trunk to diff against (e.g. shallow CI) → no-op
     }
-    const names = _git('diff', '--name-status', `${base}...HEAD`);
+    const names = _git('diff', '--relative', '--name-status', `${base}...HEAD`);
     const changed = _splitlines(names);
     // Replaces the bare `names.trim() === ''` early return: a branch identical
     // to trunk genuinely changes nothing, so zero is allowed — but it now says

@@ -65,6 +65,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { resolvePackageRoot } from './package_root.js';
+import { nodeBin } from './node_bin.js';
 
 /** Which rung of the resolution order answered. */
 export type AsOfRung = 'argv' | 'env' | 'commit' | 'wall-clock';
@@ -242,12 +243,7 @@ export function _resetAsOfCacheForTests(): void {
  * ------------------------------------------------------------------ */
 
 function tsxBin(): string {
-    return path.join(
-        REPO_ROOT,
-        'node_modules',
-        '.bin',
-        process.platform === 'win32' ? 'tsx.cmd' : 'tsx',
-    );
+    return nodeBin('tsx', REPO_ROOT);
 }
 
 interface ChildRun {

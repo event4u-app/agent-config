@@ -58,7 +58,7 @@ function commitReachable(cwd: string, commit: string): boolean {
 
 function resolvePresence(cwd: string, e: PresenceExhibit): { verdict: ExhibitVerdict; reason: string } {
     if (!commitReachable(cwd, e.commit)) return { verdict: 'unverifiable', reason: `commit ${e.commit} unreachable` };
-    const blob = git(cwd, ['show', `${e.commit}:${e.path}`]);
+    const blob = git(cwd, ['show', `${e.commit}:./${e.path}`]);
     if (!blob.ok) return { verdict: 'inadmissible', reason: `${e.path} absent at ${e.commit}` };
     const lines = blob.out.split('\n');
     const from = Math.max(0, e.line - 1 - PRESENCE_WINDOW);

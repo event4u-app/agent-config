@@ -225,9 +225,9 @@ export function fetch_remote_tags(): void {
     );
 }
 
-function git(args: readonly string[], opts: { capture?: boolean } = {}): string {
+function git(args: readonly string[], opts: { capture?: boolean; cwd?: string } = {}): string {
     const capture = opts.capture ?? false;
-    const r = run(['git', ...args], { capture });
+    const r = run(['git', ...args], { capture, ...(opts.cwd === undefined ? {} : { cwd: opts.cwd }) });
     return capture ? r.stdout.trim() : '';
 }
 

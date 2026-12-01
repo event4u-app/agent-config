@@ -254,13 +254,13 @@ describe('span_surfaces — the span release.ts numbers by (ADR-300)', () => {
         const calls: string[][] = [];
         const git = (args: string[]): string => {
             calls.push(args);
-            if (args[1] === '--name-status') return 'M\tsrc/config/agent-settings.template.yml\nD\tsrc/domains/meta/gone/command.md\n';
+            if (args.includes('--name-status')) return 'M\tsrc/config/agent-settings.template.yml\nD\tsrc/domains/meta/gone/command.md\n';
             return '--- a/x\n+++ b/x\n-  memory_cadence: weekly\n';
         };
         expect([...span_surfaces('16.5.0', git, () => '')].sort()).toEqual(['command-removal', 'settings-keys']);
         expect(calls).toEqual([
-            ['diff', '--name-status', '16.5.0..HEAD'],
-            ['diff', '16.5.0..HEAD', '--', 'src/config/agent-settings.template.yml'],
+            ['diff', '--relative', '--name-status', '16.5.0..HEAD'],
+            ['diff', '--relative', '16.5.0..HEAD', '--', 'src/config/agent-settings.template.yml'],
         ]);
     });
 

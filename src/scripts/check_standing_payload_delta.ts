@@ -108,7 +108,7 @@ export function measureBuckets(root: string): Bucket[] {
 /** Raw bytes of one tracked path at `ref`, or `null` when it does not exist there. */
 function catBlob(repoRoot: string, ref: string, rel: string): Buffer | null {
     try {
-        return execFileSync('git', ['show', `${ref}:${rel}`], {
+        return execFileSync('git', ['show', `${ref}:./${rel}`], {
             cwd: repoRoot,
             maxBuffer: 1 << 28,
             encoding: 'buffer',

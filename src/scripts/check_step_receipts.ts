@@ -101,14 +101,14 @@ export function loweredClaimAllowed(table: DepthTable, diffPaths: readonly strin
 function roadmapDiff(root: string, base: string): string | null {
     const res = spawnSync(
         'git',
-        ['diff', '-U0', '--find-renames', '--no-color', `${base}...HEAD`, '--', `${ROADMAP_ROOT}/`],
+        ['diff', '--relative', '-U0', '--find-renames', '--no-color', `${base}...HEAD`, '--', `${ROADMAP_ROOT}/`],
         { cwd: root, encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024 },
     );
     return res.status === 0 ? res.stdout : null;
 }
 
 function diffPaths(root: string, base: string): string[] {
-    const res = spawnSync('git', ['diff', '--name-only', `${base}...HEAD`], { cwd: root, encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 });
+    const res = spawnSync('git', ['diff', '--relative', '--name-only', `${base}...HEAD`], { cwd: root, encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 });
     return res.status === 0 ? res.stdout.split('\n').filter((p) => p !== '') : [];
 }
 

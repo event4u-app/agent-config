@@ -248,7 +248,7 @@ export function replay(repoRoot: string, n: number, ref = 'origin/main'): Replay
     let withExpectation = 0;
     let pointers = 0;
     for (const m of merges) {
-        const patch = git(['diff', '--unified=0', `${m}^1`, m, '--', ROADMAPS_REL], repoRoot);
+        const patch = git(['diff', '--relative', '--unified=0', `${m}^1`, m, '--', ROADMAPS_REL], repoRoot);
         // One parsed pass feeds both halves, so the denominator describes the
         // same set the verdict is drawn from.
         const clauses = addedClausesIn(patch);
@@ -453,7 +453,7 @@ export function main(argv: string[] = process.argv.slice(2)): number {
 
     let clauses: AddedClause[];
     try {
-        clauses = addedClausesIn(git(['diff', '--unified=0', '--find-renames', `${ref}...HEAD`, '--', ROADMAPS_REL], repoRoot));
+        clauses = addedClausesIn(git(['diff', '--relative', '--unified=0', '--find-renames', `${ref}...HEAD`, '--', ROADMAPS_REL], repoRoot));
     } catch (err) {
         if (err instanceof GitReadError) {
             process.stderr.write(`❌  ${GATE}: ${err.message}\n    The change could not be read, so nothing was checked.\n`);

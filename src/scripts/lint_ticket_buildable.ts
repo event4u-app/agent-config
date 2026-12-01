@@ -528,7 +528,7 @@ function _parse_ticket(p: string): [JsonObject | null, string] {
 
 /** git rev-parse HEAD:{rel}; None (null) on a non-zero exit (CalledProcessError). */
 function _git_blob_sha(rel: string): string | null {
-    const res = spawnSync('git', ['rev-parse', `HEAD:${rel}`], {
+    const res = spawnSync('git', ['rev-parse', `HEAD:./${rel}`], {
         cwd: REPO,
         encoding: 'utf8',
     });

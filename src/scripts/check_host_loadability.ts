@@ -23,6 +23,7 @@ import { GateLedger } from './_lib/gate_ledger.js';
 import { runGateCli, runSelfTest } from './_lib/gate_self_test.js';
 import { HOST_SURFACES, measureReach } from './_lib/host_projection_reach.js';
 import { assertScanned, DeadScopeError } from './_lib/scan_scope.js';
+import { nodeBin } from './_lib/node_bin.js';
 
 const REPO_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 
@@ -185,7 +186,7 @@ function reachSelfTest(): number {
                     expect: 'reject',
                     run: () => {
                         const res = spawnSync(
-                            path.join(REPO_ROOT, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx'),
+                            nodeBin('tsx', REPO_ROOT),
                             [path.join(REPO_ROOT, 'src/scripts/check_host_loadability.ts'), '--reach', '--root', tmp],
                             { cwd: REPO_ROOT, encoding: 'utf-8', env: { ...process.env, HOME: home, USERPROFILE: home, PATH: '' } },
                         );

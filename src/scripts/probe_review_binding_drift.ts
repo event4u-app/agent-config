@@ -206,7 +206,7 @@ function transitions(findingsRel: string): Attribution[] {
         // next; without the cache every blob is fetched twice.
         const cached = hashCache.get(commit);
         if (cached !== undefined) return cached;
-        const blob = gitOrNull('show', `${commit}:${findingsRel}`);
+        const blob = gitOrNull('show', `${commit}:./${findingsRel}`);
         const hash = blob === null ? null : (scopeHashOf(blob)?.hash ?? null);
         hashCache.set(commit, hash);
         return hash;

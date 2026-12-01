@@ -136,7 +136,7 @@ export function boundsFrom(budget: unknown, exceptions: unknown): BoundSet | nul
 }
 
 function showAtRef(git: GitRunner, repoRoot: string, ref: string, relPath: string): string | null {
-    const r = git(['show', `${ref}:${relPath}`], repoRoot);
+    const r = git(['show', `${ref}:./${relPath}`], repoRoot);
     return r.ok ? r.stdout : null;
 }
 

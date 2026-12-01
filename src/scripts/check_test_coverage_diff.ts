@@ -125,7 +125,7 @@ function _resolve_base_ref(explicit: string | null): string {
 }
 
 function _git_name_status(base_ref: string): Array<[string, string]> {
-    const res = spawnSync('git', ['diff', '--name-status', `${base_ref}...HEAD`], {
+    const res = spawnSync('git', ['diff', '--relative', '--name-status', `${base_ref}...HEAD`], {
         encoding: 'utf-8',
     });
     if (res.status !== 0) {

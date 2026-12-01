@@ -23,6 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { ArtifactTask, GraderRef } from './bench_artifact_corpus.js';
 import { grade_hidden_tests, grade_login, SEC_CHECKS, type LoginContract } from './bench_artifact_php.js';
 import { svg_render_gate, type GateCheck, type GateStatus } from './bench_artifact_svg_gate.js';
+import { nodeBin } from '../../../../src/scripts/_lib/node_bin.js';
 
 const HERE = fileURLToPath(import.meta.url);
 export const REPO_ROOT = path.resolve(path.dirname(HERE), '..', '..', '..', '..');
@@ -211,7 +212,7 @@ export function grade_ui_fidelity(workspace: string, task: ArtifactTask, args: R
     const config = { ...base, truth, candidates: [candidate], breakpoints: FROZEN_RENDER.breakpoints, interactions: args['interactions'] ?? [] };
     fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify(config));
     const r = spawnSync(
-        path.join(REPO_ROOT, 'node_modules', '.bin', 'tsx'),
+        nodeBin('tsx', REPO_ROOT),
         ['internal/bench/ui/run.ts', '--json', '--update-lock', '--config', path.join(tmp, 'config.json'), '--lock', path.join(tmp, 'lock.json'), '--report', path.join(tmp, 'report.json')],
         { cwd: REPO_ROOT, encoding: 'utf-8', timeout: opts.timeout_ms ?? 180_000 },
     );
@@ -239,7 +240,7 @@ export function grade_secondary(workspace: string, task: ArtifactTask, ref: Grad
     };
     const cmd = argv[ref.id];
     if (cmd === undefined) return fold(ref.id, 'secondary', [{ id: ref.id, status: 'unknown', detail: 'unknown secondary grader' }]);
-    const r = spawnSync(path.join(REPO_ROOT, 'node_modules', '.bin', 'tsx'), cmd, { cwd: REPO_ROOT, encoding: 'utf-8', timeout: 60_000 });
+    const r = spawnSync(nodeBin('tsx', REPO_ROOT), cmd, { cwd: REPO_ROOT, encoding: 'utf-8', timeout: 60_000 });
     const status: GateStatus = r.status === 0 ? 'pass' : r.status === 2 || r.status === 1 ? 'fail' : 'unknown';
     return { ...fold(ref.id, 'secondary', [{ id: ref.id, status, detail: `exit ${r.status}` }]), columns: { label: 'secondary — agent-config own linter, not a primary grader' } };
 }

@@ -412,7 +412,7 @@ function readIfPresent(file: string): string | null {
  * turns `null` into a floor-skip, which this gate already treats as a failure.
  */
 function concernCountAt(repoRoot: string, ref: string): number | null {
-    const res = git(['show', `${ref}:${CONCERN_MANIFEST_POSIX}`], repoRoot);
+    const res = git(['show', `${ref}:./${CONCERN_MANIFEST_POSIX}`], repoRoot);
     return res.ok ? countConcerns(res.stdout) : null;
 }
 
@@ -699,7 +699,7 @@ export function evaluate(
         offsetSkipReason = 'no base ref resolved (no origin/main, no merge-commit parent) — one-in-one-out not evaluated';
     } else {
         const diff = git(
-            ['diff', '--name-status', '--find-renames', `${baseRef}...HEAD`, '--', ROADMAPS_REL],
+            ['diff', '--relative', '--name-status', '--find-renames', `${baseRef}...HEAD`, '--', ROADMAPS_REL],
             repoRoot,
         );
         if (!diff.ok) {
@@ -714,7 +714,7 @@ export function evaluate(
             });
         }
         const patch = git(
-            ['diff', '--unified=0', '--find-renames', `${baseRef}...HEAD`, '--', ROADMAPS_REL],
+            ['diff', '--relative', '--unified=0', '--find-renames', `${baseRef}...HEAD`, '--', ROADMAPS_REL],
             repoRoot,
         );
         if (patch.ok) claims.push(...growthClaims(patch.stdout));

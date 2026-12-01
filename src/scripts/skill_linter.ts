@@ -2626,9 +2626,9 @@ export function gather_changed_candidate_files(root: string, since?: string | nu
     last_changed_scope_reason = scope.reason;
     last_changed_base_diff_ok = false;
     const diffCommands = [
-        ['git', 'diff', '--name-only', `${scope.base}...HEAD`],
-        ['git', 'diff', '--name-only', '--cached', 'HEAD'],
-        ['git', 'diff', '--name-only', 'HEAD'],
+        ['git', 'diff', '--relative', '--name-only', `${scope.base}...HEAD`],
+        ['git', 'diff', '--relative', '--name-only', '--cached', 'HEAD'],
+        ['git', 'diff', '--relative', '--name-only', 'HEAD'],
     ];
     try {
         let rawLines: string[] = [];

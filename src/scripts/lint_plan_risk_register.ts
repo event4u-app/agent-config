@@ -586,7 +586,7 @@ function _blobAt(absPath: string, sha: string): string | null {
     const root = _repoRootOf(dir);
     if (root === null) return null;
     const rel = path.relative(root, absPath).split(path.sep).join('/');
-    return _git(root, ['show', `${sha}:${rel}`]);
+    return _git(root, ['show', `${sha}:./${rel}`]);
 }
 
 /** The `reviewed:` value carried by `text`, or null when it has no valid marker. */

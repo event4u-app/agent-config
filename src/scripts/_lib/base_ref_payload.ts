@@ -105,7 +105,7 @@ function normalise(p: string): string {
  * a quoted path silently names a file that does not exist.
  */
 function listTree(git: GitBufferRunner, repoRoot: string, ref: string, paths: readonly string[]): TreeEntry[] | null {
-    const r = git(['ls-tree', '-r', '-z', '--full-tree', ref, '--', ...paths], repoRoot);
+    const r = git(['ls-tree', '-r', '-z', ref, '--', ...paths], repoRoot);
     if (!r.ok) return null;
     const out: TreeEntry[] = [];
     for (const record of r.stdout.toString('utf-8').split('\0')) {

@@ -344,7 +344,7 @@ export function buildCensus(root: string): Census {
     }
 
     const addDates = parseAddDates(
-        git(['log', '--diff-filter=A', '--name-only', '--date=short', '--format=@%ad', '--', EVIDENCE_ROOT], root),
+        git(['log', '--relative', '--diff-filter=A', '--name-only', '--date=short', '--format=@%ad', '--', EVIDENCE_ROOT], root),
     );
 
     const files: EvidenceFile[] = [];

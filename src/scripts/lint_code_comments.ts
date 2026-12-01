@@ -338,7 +338,7 @@ export function isScannable(rel: string): boolean {
 }
 
 function changedFiles(root: string, base: string): string[] {
-    const r = spawnSync('git', ['diff', '--name-only', '--diff-filter=ACMR', `${base}...HEAD`], {
+    const r = spawnSync('git', ['diff', '--relative', '--name-only', '--diff-filter=ACMR', `${base}...HEAD`], {
         cwd: root, encoding: 'utf-8',
     });
     const tracked = r.status === 0 ? r.stdout.split('\n') : [];
@@ -346,7 +346,7 @@ function changedFiles(root: string, base: string): string[] {
         cwd: root, encoding: 'utf-8',
     });
     const untracked = u.status === 0 ? u.stdout.split('\n') : [];
-    const m = spawnSync('git', ['diff', '--name-only', '--diff-filter=ACMR'], {
+    const m = spawnSync('git', ['diff', '--relative', '--name-only', '--diff-filter=ACMR'], {
         cwd: root, encoding: 'utf-8',
     });
     const dirty = m.status === 0 ? m.stdout.split('\n') : [];
@@ -386,8 +386,8 @@ export function addedLineMap(root: string, base: string): Map<string, Set<number
         }
     }
     for (const argv of [
-        ['diff', '--unified=0', '--diff-filter=ACMR', `${base}...HEAD`],
-        ['diff', '--unified=0', '--diff-filter=ACMR'],
+        ['diff', '--relative', '--unified=0', '--diff-filter=ACMR', `${base}...HEAD`],
+        ['diff', '--relative', '--unified=0', '--diff-filter=ACMR'],
     ]) {
         const r = spawnSync('git', argv, { cwd: root, encoding: 'utf-8' });
         if (r.status !== 0) continue;

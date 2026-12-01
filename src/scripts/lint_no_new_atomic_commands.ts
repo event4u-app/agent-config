@@ -120,6 +120,7 @@ function added_command_files(baseline: string): string[] {
         'git',
         [
             'diff',
+            '--relative',
             '--name-only',
             '--diff-filter=A',
             `${baseline}...HEAD`,

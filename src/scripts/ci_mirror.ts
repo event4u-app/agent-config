@@ -63,6 +63,7 @@ import {
     hasStatusFunction,
     interpolate,
 } from './_lib/gha_expr.js';
+import { resolveRepoRoot } from './_lib/repo_root.js';
 import { sanitize_text } from './_lib/retrieval_sanitize.js';
 
 const _HERE = fileURLToPath(import.meta.url);
@@ -640,8 +641,12 @@ export function cloneNodeModules(from: string, to: string): void {
 export async function main(argv: string[]): Promise<number> {
     const args = parseArgs(argv);
     if (typeof args === 'string') { process.stderr.write(`ci_mirror: ${args}\n`); return 2; }
-    const root = tryGit(['rev-parse', '--show-toplevel'], process.cwd());
-    if (!root) { process.stderr.write('ci_mirror: not inside a git checkout\n'); return 2; }
+    if (!tryGit(['rev-parse', '--git-dir'], process.cwd())) { process.stderr.write('ci_mirror: not inside a git checkout\n'); return 2; }
+    // The package root, not the git toplevel: the two differ once this package
+    // sits in a subfolder of a larger repository, and the config and workflows
+    // the mirror reads belong to the package.
+    let root: string;
+    try { root = resolveRepoRoot(process.cwd()); } catch (e) { process.stderr.write(`ci_mirror: ${(e as Error).message}\n`); return 2; }
     const config = loadConfig(root);
     const plans = planJobs(root, config, args.jobs);
     if (plans.length === 0) { process.stderr.write('ci_mirror: no job matched\n'); return 2; }

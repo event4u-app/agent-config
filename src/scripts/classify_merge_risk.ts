@@ -628,7 +628,7 @@ export function readSide(
     if (listed.out.trim() === '') {
         return undefined;
     }
-    const shown = run(['show', `${rev}:${p}`]);
+    const shown = run(['show', `${rev}:./${p}`]);
     return shown.ok ? shown.out : null;
 }
 
@@ -661,7 +661,7 @@ export function classifyTarget(root: string, target: { pr?: string | undefined; 
     if (resolved === null) {
         return failClosed('could not resolve base and head');
     }
-    const diff = git(root, ['diff', '--name-status', '-M', '-z', `${resolved.base}...${resolved.head}`]);
+    const diff = git(root, ['diff', '--relative', '--name-status', '-M', '-z', `${resolved.base}...${resolved.head}`]);
     if (!diff.ok) {
         return failClosed(`git diff ${resolved.base}...${resolved.head} failed`);
     }
@@ -671,7 +671,7 @@ export function classifyTarget(root: string, target: { pr?: string | undefined; 
     } catch (e) {
         return failClosed((e as Error).message);
     }
-    const exists = (rev: string, p: string): boolean => git(root, ['cat-file', '-e', `${rev}:${p}`]).ok;
+    const exists = (rev: string, p: string): boolean => git(root, ['cat-file', '-e', `${rev}:./${p}`]).ok;
     const side = (rev: string, p: string): string | null | undefined => readSide((args) => git(root, args), rev, p);
     return classifyChanges(entries, {
         dirExistsInHead: (dir) => exists(resolved.head, dir),

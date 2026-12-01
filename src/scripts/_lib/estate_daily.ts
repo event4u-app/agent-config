@@ -66,8 +66,8 @@ function firstAdded(repoRoot: string, ref: string, rel: string): number | null {
  * let an answer cancel an addition.
  */
 function ownerQuestionsAdded(repoRoot: string, ref: string, base: string | null): number {
-    const now = tryGit(repoRoot, ['show', `${ref}:${OWNER_SHEET_REL}`]) ?? '';
-    const before = base === null ? '' : (tryGit(repoRoot, ['show', `${base}:${OWNER_SHEET_REL}`]) ?? '');
+    const now = tryGit(repoRoot, ['show', `${ref}:./${OWNER_SHEET_REL}`]) ?? '';
+    const before = base === null ? '' : (tryGit(repoRoot, ['show', `${base}:./${OWNER_SHEET_REL}`]) ?? '');
     return [...now.matchAll(OQ_HEADING)].filter((m) => !new RegExp(`\\b${m[1] ?? ''}\\b`).test(before)).length;
 }
 
@@ -80,7 +80,7 @@ export function readDaily(repoRoot: string, ref = 'HEAD', now = new Date(), hour
 
     let closed = 0;
     let closedOld = 0;
-    const patch = git(repoRoot, ['diff', '-M', '-U0', '--no-color', from, ref, '--', 'agents/roadmaps']);
+    const patch = git(repoRoot, ['diff', '--relative', '-M', '-U0', '--no-color', from, ref, '--', 'agents/roadmaps']);
     for (const chunk of patch.split(/^diff --git /m).slice(1)) {
         // A file created in the window is authoring; a deleted one closed nothing.
         if (/^(?:new|deleted) file mode/m.test(chunk)) continue;
@@ -98,7 +98,7 @@ export function readDaily(repoRoot: string, ref = 'HEAD', now = new Date(), hour
     }
 
     const lines = { evidence: 0, src: 0, tests: 0 };
-    for (const row of git(repoRoot, ['diff', '--numstat', from, ref, '--', 'agents/evidence', 'src', 'tests']).split('\n')) {
+    for (const row of git(repoRoot, ['diff', '--relative', '--numstat', from, ref, '--', 'agents/evidence', 'src', 'tests']).split('\n')) {
         const [add, , file] = row.split('\t');
         const n = Number(add);
         if (file === undefined || !Number.isFinite(n)) continue;

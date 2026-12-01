@@ -245,7 +245,7 @@ function _git(args: string[]): string {
 /** Mirror `added_skill_files(baseline)`. */
 function added_skill_files(baseline: string): string[] {
     const out = new Set<string>();
-    for (const p of _git(['diff', '--name-only', '--diff-filter=A', `${baseline}...HEAD`]).split(
+    for (const p of _git(['diff', '--relative', '--name-only', '--diff-filter=A', `${baseline}...HEAD`]).split(
         '\n',
     )) {
         if (p.trim().endsWith('/SKILL.md')) {

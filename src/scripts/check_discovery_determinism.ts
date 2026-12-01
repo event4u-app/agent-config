@@ -20,16 +20,12 @@ import * as fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { assertScanned, DeadScopeError } from './_lib/scan_scope.js';
+import { nodeBin } from './_lib/node_bin.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(_HERE), '..', '..');
 const SCANNER = path.join(ROOT, 'src', 'scripts', 'build_discovery_manifest.ts');
-const TSX_BIN = path.join(
-    ROOT,
-    'node_modules',
-    '.bin',
-    process.platform === 'win32' ? 'tsx.cmd' : 'tsx',
-);
+const TSX_BIN = nodeBin('tsx', ROOT);
 
 type Json = unknown;
 
