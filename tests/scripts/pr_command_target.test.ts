@@ -64,3 +64,13 @@ describe('pr-comments-loop keeps its prod-trunk refusal verbatim', () => {
         );
     });
 });
+
+describe('pr-comments-loop prefers external reviewers over Copilot', () => {
+    it('states Copilot is only the fallback when no external reviewer exists', () => {
+        const text = fs.readFileSync(path.join(ROOT, COMMANDS[0] as string), 'utf-8');
+        expect(text).toContain('AN EXTERNAL REVIEWER BACKED BY CLAUDE OR CODEX IS ALWAYS PREFERRED.');
+        expect(text).toContain('GITHUB COPILOT IS REQUESTED ONLY WHEN NO EXTERNAL REVIEWER IS AVAILABLE ON THE PR.');
+        expect(text).toContain('`@claude review`');
+        expect(text).toContain('`@codex review`');
+    });
+});
