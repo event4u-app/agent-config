@@ -135,17 +135,13 @@ function fixtureRepo(): { root: string; ts: string } {
     fs.mkdirSync(path.join(root, 'src', 'scripts'), { recursive: true });
     const ts = path.join(root, 'src', 'scripts', 'lint_breaking_changes_index.ts');
     fs.copyFileSync(TS_SCRIPT, ts);
-    // The gate imports ./_lib/scan_scope.js and ./_lib/breaking_pending.js — the fixture tree needs them too, or
-    // every CLI run in this file dies on an unresolved import.
+    // The gate imports ./_lib/scan_scope.js, ./_lib/breaking_pending.js and ./_lib/git_env.js (which
+    // re-exports from spawn_env.js) — the fixture tree needs them too, or every CLI run in this file
+    // dies on an unresolved import.
     fs.mkdirSync(path.join(root, 'src', 'scripts', '_lib'), { recursive: true });
-    fs.copyFileSync(
-        path.join(REPO_ROOT, 'src', 'scripts', '_lib', 'scan_scope.ts'),
-        path.join(root, 'src', 'scripts', '_lib', 'scan_scope.ts'),
-    );
-    fs.copyFileSync(
-        path.join(REPO_ROOT, 'src', 'scripts', '_lib', 'breaking_pending.ts'),
-        path.join(root, 'src', 'scripts', '_lib', 'breaking_pending.ts'),
-    );
+    for (const lib of ['scan_scope.ts', 'breaking_pending.ts', 'git_env.ts', 'spawn_env.ts']) {
+        fs.copyFileSync(path.join(REPO_ROOT, 'src', 'scripts', '_lib', lib), path.join(root, 'src', 'scripts', '_lib', lib));
+    }
     fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(root, 'node_modules'));
     return { root, ts };
 }

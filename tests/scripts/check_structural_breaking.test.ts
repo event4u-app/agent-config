@@ -71,6 +71,10 @@ function fixtureRepo(): { root: string; ts: string } {
     fs.copyFileSync(TS_SCRIPT, ts);
     fs.mkdirSync(path.join(root, 'src', 'scripts', '_lib'), { recursive: true });
     fs.copyFileSync(SCAN_SCOPE_SRC, path.join(root, 'src', 'scripts', '_lib', 'scan_scope.ts'));
+    // The gate reads git through GIT_MAX_BUFFER: git_env.ts, which re-exports it from spawn_env.ts.
+    for (const lib of ['git_env.ts', 'spawn_env.ts']) {
+        fs.copyFileSync(path.join(REPO_ROOT, 'src', 'scripts', '_lib', lib), path.join(root, 'src', 'scripts', '_lib', lib));
+    }
     fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(root, 'node_modules'));
     return { root, ts };
 }

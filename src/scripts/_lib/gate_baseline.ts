@@ -36,7 +36,6 @@ import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import process from 'node:process';
-import { GIT_MAX_BUFFER } from './git_env.js';
 
 /** Days a baseline may sit unchanged before it must be fixed or reaffirmed. */
 export const STALE_AFTER_DAYS = 56;
@@ -174,7 +173,7 @@ export function loadBaselinesAt(
     targetRef: string,
     relPath: string = BASELINE_REL,
     run: (args: string[]) => string = (args) =>
-        execFileSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),
+        execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),
 ): BaselineFile {
     let sha: string;
     try {
