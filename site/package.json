@@ -16,9 +16,9 @@
   },
   "dependencies": {
     "astro": "7.4.13",
-    "@astrojs/starlight": "0.43.1",
+    "@astrojs/starlight": "0.43.2",
     "starlight-theme-rapide": "^0.7.0",
-    "astro-mermaid": "^2.2.0",
+    "astro-mermaid": "^2.2.1",
     "mermaid": "^11.17.2",
     "sharp": "^0.35.5"
   }
