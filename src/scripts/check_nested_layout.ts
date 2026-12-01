@@ -229,7 +229,12 @@ function copyTree(repoRoot: string, files: string[], dest: string): void {
         fs.mkdirSync(path.dirname(to), { recursive: true });
         const st = fs.lstatSync(from);
         if (st.isSymbolicLink()) fs.symlinkSync(fs.readlinkSync(from), to);
-        else if (st.isFile()) fs.copyFileSync(from, to);
+        else if (st.isFile()) {
+            fs.copyFileSync(from, to);
+            // The source's mtime, not the copy's: gates that compare a projection's
+            // age with its source's would otherwise read the order of this loop.
+            fs.utimesSync(to, st.atime, st.mtime);
+        }
     }
 }
 
@@ -302,10 +307,19 @@ export function buildLayout(
 // Running and comparing
 // ---------------------------------------------------------------------------
 
-/** The environment every gate runs in: pinned clock, no inherited git or CI event. */
-export function gateEnv(asOf: string, base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+/**
+ * The environment every gate runs in: pinned clock, no inherited git or CI
+ * event, and no forge. The two `origin`s name different repositories — one of
+ * them real — so a gate that asks GitHub about "this repository" would get two
+ * different answers for a reason that is not the layout. With no token and an
+ * empty gh configuration both layouts get the same "gh could not answer".
+ */
+export function gateEnv(asOf: string, base: NodeJS.ProcessEnv = process.env, ghConfigDir?: string): NodeJS.ProcessEnv {
     const env = gitEnv(base);
-    for (const k of Object.keys(env)) if (k.startsWith('GITHUB_') && k !== 'GITHUB_TOKEN') delete env[k];
+    for (const k of Object.keys(env)) if (k.startsWith('GITHUB_')) delete env[k];
+    for (const k of ['GH_TOKEN', 'GH_ENTERPRISE_TOKEN', 'GITHUB_ENTERPRISE_TOKEN']) delete env[k];
+    if (ghConfigDir !== undefined) env.GH_CONFIG_DIR = ghConfigDir;
+    env.GH_PROMPT_DISABLED = '1';
     env.AC_AS_OF = asOf;
     env.LINT_BASE = 'origin/main';
     env.NO_COLOR = '1';
@@ -537,7 +551,9 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
         ? buildLayout(repoRoot, files, path.join(scratch, 'root2'), false, false)
         : buildLayout(repoRoot, files, path.join(scratch, 'nested'), true, args.hoist);
     // Both layouts read one pinned clock, so a dated verdict cannot differ between them.
-    const env = gateEnv(asOf().toISOString());
+    const ghConfig = path.join(scratch, 'gh-config');
+    fs.mkdirSync(ghConfig);
+    const env = gateEnv(asOf().toISOString(), process.env, ghConfig);
     process.stdout.write(
         `check_nested_layout: ${gates.length} gate(s), ${files.length} tracked file(s), ` +
             `${args.calibrate ? 'calibrate (root twice)' : `nested at ${NESTED_PREFIX}${args.hoist ? ', node_modules hoisted' : ''}`}\n`,

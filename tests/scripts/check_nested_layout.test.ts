@@ -20,6 +20,7 @@ import {
     packageOrigin,
     buildLayout,
     compareRuns,
+    gateEnv,
     leafTasks,
     loadConfig,
     loadTasks,
@@ -155,6 +156,18 @@ describe('layouts', () => {
         const layout = buildLayout(src, ['package.json'], path.join(tmp, 'root'), false, false);
         const r = spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: layout.pkg, encoding: 'utf-8' });
         expect(r.stdout.trim()).toBe('https://github.com/acme/pkg.git');
+    });
+});
+
+describe('gateEnv', () => {
+    it('gives no gate a forge to ask: no token, an empty gh configuration, no prompt', () => {
+        const env = gateEnv('2026-12-01T00:00:00Z', { GITHUB_TOKEN: 't', GH_TOKEN: 't', GITHUB_EVENT_NAME: 'pull_request', PATH: '/bin' }, '/tmp/gh');
+        expect(env.GITHUB_TOKEN).toBeUndefined();
+        expect(env.GH_TOKEN).toBeUndefined();
+        expect(env.GITHUB_EVENT_NAME).toBeUndefined();
+        expect(env.GH_CONFIG_DIR).toBe('/tmp/gh');
+        expect(env.GH_PROMPT_DISABLED).toBe('1');
+        expect(env.PATH).toBe('/bin');
     });
 });
 
