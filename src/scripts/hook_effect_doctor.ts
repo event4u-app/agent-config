@@ -71,6 +71,7 @@ import {
     stateFor,
     type InjectionState,
 } from './_lib/injection_effect.js';
+import { nodeBin } from './_lib/node_bin.js';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const REPO_ROOT = path.resolve(HERE, '..', '..');
@@ -146,7 +147,7 @@ export function probeConcern(
     try {
         fs.mkdirSync(path.join(sandbox, 'agents', 'runtime', 'state'), { recursive: true });
         const before = treeHash(sandbox);
-        const tsx = path.join(REPO_ROOT, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx');
+        const tsx = nodeBin('tsx', REPO_ROOT);
         const res = spawnSync(tsx, [abs, ...args, '--project-dir', sandbox], {
             input: SYNTHETIC_EVENT,
             encoding: 'utf-8',

@@ -236,7 +236,7 @@ function renameMap(
     git: NonNullable<RatchetBaseRefOptions['git']>,
 ): Map<string, string> {
     const out = new Map<string, string>();
-    const res = git(['diff', '--name-status', '-M', `${baseRef}...HEAD`], repoRoot);
+    const res = git(['diff', '--relative', '--name-status', '-M', `${baseRef}...HEAD`], repoRoot);
     if (!res.ok) {
         return out;
     }
@@ -283,7 +283,7 @@ export function compareToBaseRef(opts: RatchetBaseRefOptions): RatchetComparison
     // while comparing against nothing — the dead-scan-root shape, one level up.
     // So it is fail-closed, and introducing a new baseline is an explicit
     // opt-in the reviewer sees at the call site.
-    const show = git(['show', `${opts.baseRef}:${opts.baselinePath}`], opts.repoRoot);
+    const show = git(['show', `${opts.baseRef}:./${opts.baselinePath}`], opts.repoRoot);
     if (!show.ok && opts.allowNewBaseline !== true) {
         throw new BaseRefUnavailableError(
             opts.baseRef,

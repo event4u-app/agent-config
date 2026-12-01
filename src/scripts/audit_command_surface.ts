@@ -929,7 +929,7 @@ export function visible_in_frontmatter(text: string): boolean {
 }
 
 function _visible_at_ref(ref: string, relpath: string): boolean {
-    const r = spawnSync('git', ['show', `${ref}:${relpath}`], {
+    const r = spawnSync('git', ['show', `${ref}:./${relpath}`], {
         cwd: REPO_ROOT,
         encoding: 'utf-8',
         timeout: 15000,
@@ -946,10 +946,10 @@ export function grown_packs(baseline: string, commands: Command[]): Map<string, 
         byRelpath.set(c.relpath, c);
     }
     const added = new Set(
-        _git_lines(['diff', '--name-only', '--diff-filter=A', `${baseline}...HEAD`]),
+        _git_lines(['diff', '--relative', '--name-only', '--diff-filter=A', `${baseline}...HEAD`]),
     );
     const modified = new Set(
-        _git_lines(['diff', '--name-only', '--diff-filter=M', `${baseline}...HEAD`]),
+        _git_lines(['diff', '--relative', '--name-only', '--diff-filter=M', `${baseline}...HEAD`]),
     );
     for (const line of _git_lines(['status', '--porcelain', '-uall'])) {
         const status = line.slice(0, 2);

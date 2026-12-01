@@ -148,7 +148,7 @@ function blob_at(sha: string, skill: string): string | null {
         run('git', ['fetch', '--quiet', 'origin', sha]);
     }
     try {
-        return run('git', ['rev-parse', `${sha}:src/skills/${skill}/evals/triggers.json`]).trim();
+        return run('git', ['rev-parse', `${sha}:./src/skills/${skill}/evals/triggers.json`]).trim();
     } catch {
         return null;
     }
@@ -175,7 +175,7 @@ function local_blob(skill: string, startedAt: string): string | null {
     let headBlob: string;
     let committedAt: string;
     try {
-        headBlob = run('git', ['rev-parse', `HEAD:${rel}`]).trim();
+        headBlob = run('git', ['rev-parse', `HEAD:./${rel}`]).trim();
         committedAt = run('git', ['log', '-1', '--format=%cI', 'HEAD', '--', rel]).trim();
     } catch {
         return null;

@@ -127,6 +127,7 @@ import { GateLedger } from './_lib/gate_ledger.js';
 import { runGateCli, runSelfTest, type SelfTestCase } from './_lib/gate_self_test.js';
 import { resolveBaseRef } from './_lib/ratchet_base_ref.js';
 import { reportScanned } from './_lib/scan_scope.js';
+import { nodeBin } from './_lib/node_bin.js';
 
 const GATE = 'check_generator_sync';
 const _HERE = fileURLToPath(import.meta.url);
@@ -216,9 +217,9 @@ export function changedPaths(root: string, baseRef: string): string[] {
             if (p !== '') out.add(p);
         }
     };
-    add(_git(root, ['diff', '--name-only', `${baseRef}...HEAD`]));
-    add(_git(root, ['diff', '--name-only', 'HEAD']));
-    add(_git(root, ['diff', '--name-only', '--cached']));
+    add(_git(root, ['diff', '--relative', '--name-only', `${baseRef}...HEAD`]));
+    add(_git(root, ['diff', '--relative', '--name-only', 'HEAD']));
+    add(_git(root, ['diff', '--relative', '--name-only', '--cached']));
     add(_git(root, ['ls-files', '--others', '--exclude-standard']));
     return [...out].sort();
 }
@@ -307,12 +308,7 @@ const INSTALL_BUNDLE_TRIPLE: Triple = {
     },
     regenerate(root, workDir) {
         const outFile = path.join(workDir, 'install.mjs');
-        const esbuild = path.join(
-            root,
-            'node_modules',
-            '.bin',
-            process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild',
-        );
+        const esbuild = nodeBin('esbuild', root);
         if (!fs.existsSync(esbuild)) {
             return {
                 ok: false,
@@ -376,12 +372,7 @@ const CENSUS_TRIPLE: Triple = {
     },
     regenerate(root, workDir) {
         const outFile = path.join(workDir, 'census.md');
-        const tsx = path.join(
-            root,
-            'node_modules',
-            '.bin',
-            process.platform === 'win32' ? 'tsx.cmd' : 'tsx',
-        );
+        const tsx = nodeBin('tsx', root);
         if (!fs.existsSync(tsx)) {
             return {
                 ok: false,
@@ -437,12 +428,7 @@ const HOOK_MANIFEST_TRIPLE: Triple = {
     },
     regenerate(root, workDir) {
         const outFile = path.join(workDir, 'hook_manifest.json');
-        const tsx = path.join(
-            root,
-            'node_modules',
-            '.bin',
-            process.platform === 'win32' ? 'tsx.cmd' : 'tsx',
-        );
+        const tsx = nodeBin('tsx', root);
         if (!fs.existsSync(tsx)) {
             return {
                 ok: false,
@@ -504,12 +490,7 @@ const HOST_LOWERING_TRIPLE: Triple = {
     },
     regenerate(root, workDir) {
         const outFile = path.join(workDir, 'host_lowering.json');
-        const tsx = path.join(
-            root,
-            'node_modules',
-            '.bin',
-            process.platform === 'win32' ? 'tsx.cmd' : 'tsx',
-        );
+        const tsx = nodeBin('tsx', root);
         if (!fs.existsSync(tsx)) {
             return {
                 ok: false,
@@ -573,7 +554,7 @@ const GIT_CONVENTION_GRAMMAR_TRIPLE: Triple = {
     },
     regenerate(root, workDir) {
         const outFile = path.join(workDir, 'commit-subject.md');
-        const tsx = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx');
+        const tsx = nodeBin('tsx', root);
         if (!fs.existsSync(tsx)) {
             return { ok: false, reason: `no tsx at ${path.relative(root, tsx)} — run \`npm ci\` before this gate` };
         }
@@ -618,7 +599,7 @@ const OWNED_DIGEST_TRIPLE: Triple = {
     },
     regenerate(root, workDir) {
         const outFile = path.join(workDir, 'roadmaps-owned.md');
-        const tsx = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx');
+        const tsx = nodeBin('tsx', root);
         if (!fs.existsSync(tsx)) {
             return { ok: false, reason: `no tsx at ${path.relative(root, tsx)} — run \`npm ci\` before this gate` };
         }

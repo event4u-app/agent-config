@@ -32,16 +32,12 @@ import * as os from "node:os";
 import * as path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { nodeBin } from "./_lib/node_bin.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, "..", "..");
 const ENTRY = path.join(REPO_ROOT, "src", "scripts", "hooks", "dispatch_entry.ts");
-const TSX_BIN = path.join(
-    REPO_ROOT,
-    "node_modules",
-    ".bin",
-    process.platform === "win32" ? "tsx.cmd" : "tsx",
-);
+const TSX_BIN = nodeBin("tsx", REPO_ROOT);
 
 /** One payload class, with the confirmations it is expected to cost. */
 export interface FrictionCase {

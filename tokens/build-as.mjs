@@ -24,12 +24,18 @@ const OUT_DIR = path.join(REPO_ROOT, 'tokens', 'generated');
 const OUT_FILE = path.join(OUT_DIR, 'as-index-css-block.css');
 const OUT_LABEL = 'tokens/generated/as-index-css-block.css';
 
-// agent-switch is a sibling repo, not a subtree of this package — locate it
-// via env override first (CI / alternate layouts), else the conventional
-// sibling path on this machine. Missing repo is a WARN, not a failure: a
-// clone of agent-config alone (no agent-switch checked out) must still be
-// able to generate the block.
-const AS_REPO = process.env.AGENT_SWITCH_REPO || path.join(os.homedir(), 'projects', 'private', 'agent-switch');
+// agent-switch is not a subtree of this package — locate it via env override
+// first (CI / alternate layouts), then beside this package when both live in
+// the agent platform repository (`apps/agent-config/` next to
+// `apps/agent-switch/`), else the conventional sibling checkout on this
+// machine. Missing repo is a WARN, not a failure: a clone of agent-config
+// alone (no agent-switch checked out) must still be able to generate the block.
+const IN_PLATFORM = path.resolve(REPO_ROOT, '..', '..', 'apps', 'agent-switch');
+const AS_REPO =
+    process.env.AGENT_SWITCH_REPO ||
+    (fs.existsSync(path.join(IN_PLATFORM, 'gui', 'src', 'index.css'))
+        ? IN_PLATFORM
+        : path.join(os.homedir(), 'projects', 'private', 'agent-switch'));
 const AS_INDEX_CSS = path.join(AS_REPO, 'gui', 'src', 'index.css');
 
 const CHECK_MODE = process.argv.includes('--check');

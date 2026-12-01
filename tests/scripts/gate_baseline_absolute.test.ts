@@ -38,7 +38,7 @@ function runner(map: Record<string, string>): (args: string[]) => string {
 
 const OK = runner({
     'rev-parse --verify origin/main^{commit}': 'abc123def456\n',
-    'show abc123def456:src/config/gate-violation-baselines.json': TARGET,
+    'show abc123def456:./src/config/gate-violation-baselines.json': TARGET,
 });
 
 describe('the governing baseline comes from the TARGET commit', () => {
@@ -67,7 +67,7 @@ describe('the governing baseline comes from the TARGET commit', () => {
     it('unparseable JSON at the target is a hard error, not a permissive read', () => {
         const run = runner({
             'rev-parse --verify origin/main^{commit}': 'abc123def456\n',
-            'show abc123def456:src/config/gate-violation-baselines.json': '{ not json',
+            'show abc123def456:./src/config/gate-violation-baselines.json': '{ not json',
         });
         expect(() => loadBaselinesAt('/repo', 'origin/main', undefined, run)).toThrow(
             /not parseable JSON/,

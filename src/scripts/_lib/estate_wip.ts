@@ -16,7 +16,7 @@ const OWNER_RECORD_RE = /agents\/evidence\/owner-directives\/([A-Za-z0-9._-]+\.m
 export function citesOwnerRecord(reason: string, repoRoot: string, baseRef: string | null, slug: string): boolean {
     if (baseRef === null) return false;
     for (const m of reason.matchAll(OWNER_RECORD_RE)) {
-        const r = spawnSync('git', ['show', `${baseRef}:agents/evidence/owner-directives/${m[1] ?? ''}`], {
+        const r = spawnSync('git', ['show', `${baseRef}:./agents/evidence/owner-directives/${m[1] ?? ''}`], {
             cwd: repoRoot,
             encoding: 'utf-8',
         });

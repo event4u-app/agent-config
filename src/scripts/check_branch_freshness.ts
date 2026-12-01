@@ -74,6 +74,7 @@ import { workspaceIdentity } from "./_lib/git_common_dir.js";
 import { describeRefusal, isRefusal, type GitConventionReading } from "./_lib/git_convention.js";
 import { baseValueError, parseBaseRef } from "./_lib/git_base_ref.js";
 import { makeTargetDeps, parseExactHeadSha, readCommittedConvention } from "./_lib/git_convention_carrier.js";
+import { resolveRepoRoot } from "./_lib/repo_root.js";
 import { reportScanned } from "./_lib/scan_scope.js";
 
 // ledger-exempt: single remote-ref probe — the entire scope is ONE ls-remote answer (0 or 1 refs) resolved to one aggregate ancestor verdict, and every empty path already publishes its reason via reportScanned allowEmpty; there is no per-target collection to account.
@@ -565,7 +566,14 @@ function scanReport(scanned: number, allowEmpty?: string): void {
 
 /** Whether this checkout's task runner defines `push-ready`, the remedy only this package ships. */
 function definesPushReady(): boolean {
-  const root = git(["rev-parse", "--show-toplevel"]);
+  // The package root when this checkout is the package (possibly nested in a
+  // larger repository); the git toplevel in any other project.
+  let root: string | null;
+  try {
+    root = resolveRepoRoot(process.cwd());
+  } catch {
+    root = git(["rev-parse", "--show-toplevel"]);
+  }
   if (root === null || root === "") return false;
   try {
     return /^ {2}push-ready:/m.test(fs.readFileSync(path.join(root, "taskfiles", "dev.yml"), "utf8"));

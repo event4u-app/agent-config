@@ -180,6 +180,7 @@ function _git(root: string, args: readonly string[]): string {
 export function addedEvidenceFiles(root: string, baseRef: string): string[] {
     const out = _git(root, [
         'diff',
+        '--relative',
         '--name-only',
         '--diff-filter=A',
         `${baseRef}...HEAD`,

@@ -119,11 +119,11 @@ function run(args: string[]): { ok: boolean; out: string } {
 
 const realGit: RemovalGit = {
     head: (p) => {
-        const r = run(['show', `HEAD:${p}`]);
+        const r = run(['show', `HEAD:./${p}`]);
         return r.ok ? r.out : null;
     },
     at: (ref, p) => {
-        const r = run(['show', `${ref}:${p}`]);
+        const r = run(['show', `${ref}:./${p}`]);
         return r.ok ? r.out : null;
     },
     commitTime: (ref) => {
@@ -152,7 +152,7 @@ export function main(argv: readonly string[] = process.argv.slice(2)): number {
         process.stderr.write('check_default_asset_removal: cannot resolve the base ref\n');
         return 2;
     }
-    const diff = run(['diff', '--name-status', '-M', `${base}...HEAD`]);
+    const diff = run(['diff', '--relative', '--name-status', '-M', `${base}...HEAD`]);
     const entries = diff.out.split('\n').filter((l) => l.trim() !== '');
     const removed = removedDefaultAssets(entries);
     reportScanned({

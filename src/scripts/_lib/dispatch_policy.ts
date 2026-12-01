@@ -284,7 +284,7 @@ export function renderMeasuredSection(
  * the release.
  */
 export function measuredSection(cwd: string, prev: string | null, today: string): string[] {
-    const show = (ref: string) => spawnSync('git', ['show', `${ref}:${POLICY_REL}`], { cwd, encoding: 'utf8' });
+    const show = (ref: string) => spawnSync('git', ['show', `${ref}:./${POLICY_REL}`], { cwd, encoding: 'utf8' });
     try {
         const head = show('HEAD');
         if (head.status !== 0) {

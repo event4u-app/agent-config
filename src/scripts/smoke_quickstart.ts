@@ -43,6 +43,7 @@ import {
     DecisionEngineSettings,
     parse as parseDecisionEngine,
 } from '../agent-src/templates/scripts/work_engine/scoring/decision_engine.js';
+import { nodeBin } from './_lib/node_bin.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 
@@ -52,12 +53,7 @@ const INSTALLER = path.join(ROOT, 'src', 'scripts', 'install.ts');
 const TEMPLATE = path.join(ROOT, 'src', 'config', 'agent-settings.template.yml');
 
 // Repo-local tsx binary — run the installer's `.ts` twin without npx.
-const TSX_BIN = path.join(
-    ROOT,
-    'node_modules',
-    '.bin',
-    process.platform === 'win32' ? 'tsx.cmd' : 'tsx',
-);
+const TSX_BIN = nodeBin('tsx', ROOT);
 
 const EXPECTED_DEFAULT_PROFILE = 'balanced';
 

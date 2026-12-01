@@ -74,7 +74,7 @@ export function findingFor(v: DeltaVerdict): string | null {
 }
 
 function gitChangedFiles(baseRef: string, root: string): string[] | null {
-    const r = spawnSync('git', ['diff', '--name-only', `${baseRef}...HEAD`], {
+    const r = spawnSync('git', ['diff', '--relative', '--name-only', `${baseRef}...HEAD`], {
         cwd: root,
         encoding: 'utf8',
     });

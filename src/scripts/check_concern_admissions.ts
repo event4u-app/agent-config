@@ -132,7 +132,7 @@ export function readLedger(root = REPO_ROOT): AdmissionRow[] {
 
 /** Concern ids declared at a git ref, or `null` when the manifest is unreadable there. */
 export function concernsAt(root: string, ref: string): Set<string> | null {
-    const res = spawnSync('git', ['show', `${ref}:${CONCERN_MANIFEST_POSIX}`], {
+    const res = spawnSync('git', ['show', `${ref}:./${CONCERN_MANIFEST_POSIX}`], {
         cwd: root,
         encoding: 'utf-8',
         maxBuffer: 32 * 1024 * 1024,

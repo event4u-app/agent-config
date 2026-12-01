@@ -332,7 +332,7 @@ function main(): number {
         try {
             // A branch diff passes Node's 1 MiB default output cap long before it
             // is unreasonable to scan; the default turned a large PR into ENOBUFS.
-            proc = spawnSync('git', ['diff', base, '--', 'src/', 'tests/'], {
+            proc = spawnSync('git', ['diff', '--relative', base, '--', 'src/', 'tests/'], {
                 encoding: 'utf-8',
                 maxBuffer: 256 * 1024 * 1024,
             });

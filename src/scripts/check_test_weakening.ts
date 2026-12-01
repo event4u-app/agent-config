@@ -123,8 +123,8 @@ export function main(argv: readonly string[] = process.argv.slice(2)): number {
         changed = fi >= 0 ? argv.slice(fi + 1).filter((a) => !a.startsWith('--')) : [];
     } else {
         const base = resolveBaseRef(at('--base-ref'), root);
-        const d = git(['diff', '--unified=0', `${base}...HEAD`], root);
-        const names = git(['diff', '--name-only', `${base}...HEAD`], root);
+        const d = git(['diff', '--relative', '--unified=0', `${base}...HEAD`], root);
+        const names = git(['diff', '--relative', '--name-only', `${base}...HEAD`], root);
         if (d === null || names === null) {
             process.stderr.write('check_test_weakening: git diff failed\n');
             return 2;

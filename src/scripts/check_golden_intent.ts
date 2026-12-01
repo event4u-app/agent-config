@@ -104,7 +104,7 @@ export function main(argv: readonly string[] = process.argv.slice(2)): number {
         }
     }
 
-    const diff = git(['diff', '--name-only', '--no-renames', `${base}...${head}`, '--', BASELINE_PREFIX], cwd);
+    const diff = git(['diff', '--relative', '--name-only', '--no-renames', `${base}...${head}`, '--', BASELINE_PREFIX], cwd);
     if (!diff.ok) {
         process.stderr.write(`❌  ${GATE}: git diff ${base}...${head} failed: ${diff.stderr.trim()}\n`);
         return 2;

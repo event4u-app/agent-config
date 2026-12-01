@@ -248,7 +248,7 @@ export function run(
     ledger: GateLedger = new GateLedger('check_step_production_reach'),
 ): { scanned: number; findings: Finding[] } | null {
     const range = head === null ? `${base}...HEAD` : `${base}...${head}`;
-    const diff = git(root, ['diff', '-U0', '--find-renames', '--no-color', range, '--', `${ROADMAP_ROOT}/`]);
+    const diff = git(root, ['diff', '--relative', '-U0', '--find-renames', '--no-color', range, '--', `${ROADMAP_ROOT}/`]);
     if (diff === null) return null;
     const ticks = newTicks(diff);
     // A replayed commit predates the entries config, so the checkout's copy is read over it.

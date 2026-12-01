@@ -59,6 +59,7 @@ import { buildScript } from './check_hook_bundle_content.js';
 import { parseGateArgs, USAGE_EXIT } from './_lib/gate_args.js';
 import { buildChunk, HOOK_CHUNKS } from './hook_chunks.mjs';
 import { rewriteOutfile } from './rebuild_hook_bundle.js';
+import { nodeBinDir } from './_lib/node_bin.js';
 
 const _HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(_HERE, '..', '..');
@@ -259,7 +260,7 @@ export function buildMetafile(root: string): string {
             maxBuffer: 64 * 1024 * 1024,
             env: {
                 ...process.env,
-                PATH: `${path.join(root, 'node_modules', '.bin')}:${process.env['PATH'] ?? ''}`,
+                PATH: `${nodeBinDir('esbuild', root)}:${process.env['PATH'] ?? ''}`,
             },
         });
         if (built.status !== 0 || !fs.existsSync(metaFile)) {

@@ -95,7 +95,7 @@ export function census(
     const counts = new Map<string, number>();
     let conflicted = 0;
     for (const h of merges) {
-        const files = git(root, ['show', '--format=', '--name-only', h])
+        const files = git(root, ['show', '--relative', '--format=', '--name-only', h])
             .split('\n')
             .map((l) => l.trim())
             .filter((l) => l !== '');

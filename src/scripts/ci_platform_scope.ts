@@ -49,7 +49,7 @@ export function scopeFor(changed: readonly string[] | null): MacosScope {
 function changedPaths(base: string): string[] | null {
     const mb = spawnSync('git', ['merge-base', base, 'HEAD'], { encoding: 'utf-8' });
     if (mb.status !== 0 || mb.stdout.trim() === '') return null;
-    const diff = spawnSync('git', ['diff', '--name-only', `${mb.stdout.trim()}...HEAD`], { encoding: 'utf-8' });
+    const diff = spawnSync('git', ['diff', '--relative', '--name-only', `${mb.stdout.trim()}...HEAD`], { encoding: 'utf-8' });
     if (diff.status !== 0) return null;
     return diff.stdout.split('\n').filter((l) => l.trim() !== '');
 }

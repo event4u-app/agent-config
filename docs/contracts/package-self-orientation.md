@@ -17,10 +17,12 @@ depth (Wing 1) and senior cross-department cognition (Wings 2–4).
 Iron-Law floor** (`commit-policy`, `non-destructive-by-default`,
 `language-and-tone`, `skill-quality`, `direct-answers`).
 
-`type: library` distribution package — published to Composer and npm
-as `event4u/agent-config` / `@event4u/agent-config`. No application
-runtime. Installed via `scripts/install.sh` (Bash) and
-`scripts/install.py` (Python bridge).
+`type: library` distribution package — published to npm as
+`@event4u/agent-config`. No application runtime. Installed with
+`npx @event4u/agent-config init`, which runs the bundled
+`dist/install/install.mjs` built from `src/scripts/install.ts`; the
+`setup.sh` one-liner runs the same installer from a GitHub tarball, and
+`src/scripts/install.sh` is its payload-sync stage.
 
 **Vocabulary first, if a term reads oddly.** Several words here mean something
 narrower than their general technical sense — `tier` is an activation class and
@@ -39,11 +41,11 @@ per proposal.
 
 - **Authoring-time (in scope).** Code that runs during prompt
   construction or in response to an explicit user command, assembling
-  context / skills for the agent to *review* — e.g. `compile_router.py`
+  context / skills for the agent to *review* — e.g. `compile_router.ts`
   (deploy-time routing table) and `work_engine` (assembles directives
   when the user types `/work`; the **agent**, not the engine, decides
   whether to execute the next step — there is no `while not
-  task_complete:` LLM loop in `dispatcher.py`).
+  task_complete:` LLM loop in `dispatcher.ts`).
 - **Runtime (out of scope).** Code that executes autonomously *during
   agent operation*, making decisions or LLM calls without per-step human
   approval — auto-retry loops, autonomous tool-calling, self-modifying
@@ -68,13 +70,13 @@ Four wings compose via [`cross-wing-handoff.md`](cross-wing-handoff.md)
 
 ## Tech stack
 
-Bash (install scripts) · Python 3.10+ (linters, condensation, pytest) ·
+Bash (install scripts) · TypeScript on Node 22.6+ (linters, condensation, vitest) ·
 Markdown (all content) · Taskfile (`task ci/sync/test`) · GitHub
 Actions (`.github/workflows/`). Non-text inputs (PDF, DOCX, XLSX,
 images, audio) route through the
 [`markitdown`](../../dist/agent-src/skills/markitdown/SKILL.md) skill.
 Wings 2–4 enforce a cognition-only floor (no SaaS auth, no vendor
-SDKs) — `skill_linter.py` enforces it mechanically. Distribution
+SDKs) — `skill_linter.ts` enforces it mechanically. Distribution
 mechanics deep-dive: [`agents-md-tech-stack.md`](agents-md-tech-stack.md) (beta).
 
 ## Source of truth
@@ -108,8 +110,8 @@ docs/decisions/             (ADRs — kernel overrides, scope decisions)
 dist/agent-src/                 ← condensed output shipped in the package
 dist/agent-src/router.json      ← compiled router manifest (consumed at runtime)
 .augment/                   ← local projection for Augment Code (gitignored)
-scripts/                    ← install.sh, install.py, condense.py, linters
-tests/                      ← pytest (324 tests) + test_install.sh
+src/scripts/                ← install.ts, install.sh, condensation, linters
+tests/                      ← vitest + test_install.sh
 agents/                     ← this package's own roadmaps / sessions / contexts
 .github/workflows/          ← CI
 ```
@@ -139,7 +141,7 @@ floor + pipeline:
 
 When a free-form prompt matches a command's purpose, the agent
 surfaces matches as numbered options with a "run as-is" escape;
-**nothing auto-executes**. Engine: `scripts/command_suggester/`.
+**nothing auto-executes**. Engine: `src/scripts/command_suggester/`.
 Rule: [`command-suggestion-policy`](../../dist/agent-src/rules/command-suggestion-policy.md).
 Eligibility + scoring + hardening:
 [`adr-command-suggestion.md`](adr-command-suggestion.md) and

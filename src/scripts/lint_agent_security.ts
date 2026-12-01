@@ -30,17 +30,13 @@ import { runCountedProbe, type ProbeResult } from "./_lib/counted_probe.js";
 import { assertWatchlistResolves, DeadScopeError, reportScanned } from "./_lib/scan_scope.js";
 import { runGateCli, runSelfTest } from "./_lib/gate_self_test.js";
 import os from "node:os";
+import { nodeBin } from "./_lib/node_bin.js";
 
 const _HERE = path.dirname(fileURLToPath(import.meta.url));
 
 // src/scripts → repo root is two levels up (src/scripts/<file>).
 const REPO_ROOT = path.resolve(_HERE, "..", "..");
-const tsxBin = path.join(
-  REPO_ROOT,
-  "node_modules",
-  ".bin",
-  process.platform === "win32" ? "tsx.cmd" : "tsx",
-);
+const tsxBin = nodeBin("tsx", REPO_ROOT);
 
 type Finding = Record<string, unknown>;
 

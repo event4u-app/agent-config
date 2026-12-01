@@ -27,6 +27,7 @@ import { checkRatchet } from './_lib/gate_baseline.js';
 import { runGateCli, runSelfTest } from './_lib/gate_self_test.js';
 import { reportScanned } from './_lib/scan_scope.js';
 import { exitOnDeadScope } from './_lib/dead_scope_exit.js';
+import { nodeBin } from './_lib/node_bin.js';
 
 const REPO_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const GATE = 'check_gate_contracts';
@@ -69,7 +70,7 @@ function git(root: string, args: string[]): { ok: boolean; out: string } {
 /** Gates added or modified in base...HEAD. */
 function touchedGates(root: string, base: string): string[] | null {
     if (!git(root, ['rev-parse', '--verify', '--quiet', base]).ok) return null;
-    const d = git(root, ['diff', '--name-only', '--diff-filter=AM', `${base}...HEAD`, '--', 'src/scripts']);
+    const d = git(root, ['diff', '--relative', '--name-only', '--diff-filter=AM', `${base}...HEAD`, '--', 'src/scripts']);
     if (!d.ok) return null;
     return d.out
         .split('\n')
@@ -182,7 +183,7 @@ export function main(argv: readonly string[]): number {
     }
     if (parsed.values['self-test']) return selfTest();
     const root = path.resolve(parsed.values.root ?? REPO_ROOT);
-    const tsx = path.join(REPO_ROOT, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx');
+    const tsx = nodeBin('tsx', REPO_ROOT);
 
     let permissive: string[];
     try {

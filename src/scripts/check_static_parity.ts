@@ -66,6 +66,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { reportScanned } from './_lib/scan_scope.js';
+import { nodeBin } from './_lib/node_bin.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
@@ -179,7 +180,7 @@ function runSuite(tag: string, files: string[], aliasStub: boolean, home: string
     env.HOME = home;
 
     const result = spawnSync(
-        path.join(REPO, 'node_modules', '.bin', 'vitest'),
+        nodeBin('vitest', REPO),
         [
             'run',
             ...files,

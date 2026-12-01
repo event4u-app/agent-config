@@ -131,6 +131,7 @@ import type { CommitRecord, ImpactTrailers } from './_lib/consumer_impact.js';
 import { COMMIT_LOG_FORMAT, NO_IMPACT_TRAILERS, is_breaking_commit, parse_commit_log, parse_impact_trailers, release_impact_entry, span_touches_consumer_surface, write_impact_map } from './_lib/consumer_impact.js';
 import { span_bump } from './_lib/impact_bump.js';
 import { span_surfaces, type MajorSurface } from './_lib/major_surface.js';
+import { RELEASE_TAG_GLOBS, packageLogScope } from './_lib/release_tag_scope.js';
 import { preflightPosition } from './_lib/release_position.js';
 import { changelog_has_version, effective_resume } from './_lib/release_resume.js';
 import { TAG_TRIGGERED_WORKFLOWS, dispatchTagWorkflows, tagPushProbe } from './_lib/release_tag_dispatch.js';
@@ -447,9 +448,9 @@ function bump_version(current: string, kind: string): string {
 // ─── commit parsing + changelog rendering ────────────────────────────────────
 
 /** Return non-merge commits after `tag` (or all of history if tag is null). */
-function commits_since(tag: string | null): Commit[] {
+function commits_since(tag: string | null, cwd: string = REPO_ROOT): Commit[] {
     const rev = tag ? `${tag}..HEAD` : 'HEAD';
-    const raw = git(['log', rev, '--no-merges', `--format=${COMMIT_LOG_FORMAT}`], { capture: true });
+    const raw = git(['log', rev, '--no-merges', `--format=${COMMIT_LOG_FORMAT}`, ...packageLogScope(cwd)], { capture: true, cwd });
     return parse_commit_log(raw).map(commit_from_record);
 }
 
@@ -469,17 +470,10 @@ function infer_bump(commits: readonly Commit[], surfaces: ReadonlySet<MajorSurfa
     return span_bump({ commits, surfaces, has_minor_type: commits.some((c) => minor_types.includes(c.type)) });
 }
 
-function latest_tag(): string | null {
+function latest_tag(cwd: string = REPO_ROOT): string | null {
     const r = run(
-        [
-            'git',
-            'describe',
-            '--tags',
-            '--abbrev=0',
-            '--match',
-            '[0-9]*.[0-9]*.[0-9]*',
-        ],
-        { check: false, capture: true },
+        ['git', 'describe', '--tags', '--abbrev=0', ...RELEASE_TAG_GLOBS.flatMap((glob) => ['--match', glob])],
+        { check: false, capture: true, cwd },
     );
     const tag = r.stdout.trim();
     return tag || null;
@@ -971,7 +965,7 @@ function execute(
             // equals "release: X" and the skip guard misses). If nothing is
             // staged, the release content is already in history — skipping
             // beats failing `git commit` on an empty index.
-            if (git(['diff', '--cached', '--name-only'], { capture: true }).trim()) {
+            if (git(['diff', '--relative', '--cached', '--name-only'], { capture: true }).trim()) {
                 _step(3, total, `Commit \`release: ${plan.target}\``);
                 run(['git', 'commit', '-m', `release: ${plan.target}`]);
             } else {
@@ -1081,7 +1075,7 @@ function execute(
         // One final source: the notes come from the CHANGELOG as recorded AT
         // THE TAG — never from the plan-time render (whose scope can differ
         // from the merged content; that was the 9.14.0 desync).
-        const tagged_changelog = git(['show', `${plan.target}:CHANGELOG.md`], { capture: true });
+        const tagged_changelog = git(['show', `${plan.target}:./CHANGELOG.md`], { capture: true });
         const tagged_section = extract_changelog_section(tagged_changelog, plan.target);
         if (!tagged_section) {
             die(

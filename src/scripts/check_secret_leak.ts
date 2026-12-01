@@ -245,7 +245,7 @@ export function resolveFiles(
                 `pass --base <ref>, or use --all to scan the whole tracked tree.`,
         );
     }
-    const changed = gitLines(root, ['diff', '--name-only', '--diff-filter=ACMR', base]);
+    const changed = gitLines(root, ['diff', '--relative', '--name-only', '--diff-filter=ACMR', base]);
     const untracked = gitLines(root, ['ls-files', '--others', '--exclude-standard']);
     return Array.from(new Set([...changed, ...untracked]));
 }

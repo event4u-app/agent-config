@@ -601,7 +601,7 @@ function git(args: readonly string[]): string | null {
 export function changedPaths(base: string): string[] | null {
     const mb = git(['merge-base', base, 'HEAD'])?.trim();
     if (mb === undefined || mb === '') return null;
-    const diff = git(['diff', '--name-only', '--no-renames', `${mb}...HEAD`]);
+    const diff = git(['diff', '--relative', '--name-only', '--no-renames', `${mb}...HEAD`]);
     return diff === null ? null : diff.split('\n').filter((l) => l.trim() !== '');
 }
 

@@ -65,7 +65,7 @@ export function commitsInWindow(days: number, cwd = REPO_ROOT): { sha: string; p
         // rather than nothing at all — a merge-heavy history would otherwise read
         // as a stream of empty diffs, and an empty diff classifies R3 by the
         // upward rule, which would invent an R3 rate of 1.0 out of bookkeeping.
-        const d = spawnSync('git', ['show', '--pretty=', '--name-only', '-m', '--first-parent', sha], {
+        const d = spawnSync('git', ['show', '--relative', '--pretty=', '--name-only', '-m', '--first-parent', sha], {
             cwd,
             encoding: 'utf-8',
             maxBuffer: 64 * 1024 * 1024,

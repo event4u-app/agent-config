@@ -156,6 +156,7 @@ function _git(root: string, args: readonly string[]): string {
 export function addedAdrRecords(root: string, baseRef: string): string[] {
     const out = _git(root, [
         'diff',
+        '--relative',
         '--name-only',
         '--diff-filter=A',
         `${baseRef}...HEAD`,
@@ -171,7 +172,7 @@ export function addedAdrRecords(root: string, baseRef: string): string[] {
 
 /** Decision records MODIFIED relative to `baseRef`, where an amendment lands. */
 export function amendedAdrRecords(root: string, baseRef: string): string[] {
-    const out = _git(root, ['diff', '--name-only', '--diff-filter=M', `${baseRef}...HEAD`, '--', ...ADR_PATHSPECS]);
+    const out = _git(root, ['diff', '--relative', '--name-only', '--diff-filter=M', `${baseRef}...HEAD`, '--', ...ADR_PATHSPECS]);
     return out
         .split('\n')
         .map((s) => s.trim())
@@ -383,7 +384,7 @@ export function main(argv: readonly string[] = process.argv.slice(2)): number {
     }
     const amendmentFindings: Finding[] = [];
     for (const rel of amended) {
-        const diff = _git(root, ['diff', `${baseRef}...HEAD`, '--', rel]);
+        const diff = _git(root, ['diff', '--relative', `${baseRef}...HEAD`, '--', rel]);
         for (const section of addedAmendments(diff)) {
             const reason = checkAmendment(root, section);
             if (reason !== null) amendmentFindings.push({ file: rel, reason });

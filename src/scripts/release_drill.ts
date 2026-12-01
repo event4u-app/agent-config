@@ -455,7 +455,7 @@ class FakeWorld {
             this.tag_local = true;
             return OK;
         }
-        if (cmd === `git show ${this.target}:CHANGELOG.md`) {
+        if (cmd === `git show ${this.target}:./CHANGELOG.md`) {
             // A FIXTURE, not the live file. See `WorldConfig.changelog` for why:
             // returning the repository's own changelog made every sequencing
             // scenario depend on its current content, and that dependency is what
@@ -483,7 +483,7 @@ class FakeWorld {
         if (cmd === 'git status --porcelain') {
             return OK; // clean tree — resume mode, everything committed
         }
-        if (cmd === 'git diff --cached --name-only') {
+        if (cmd === 'git diff --relative --cached --name-only') {
             return OK;
         }
         if (args[0] === 'git' && ['fetch', 'merge', 'pull', 'add', 'branch', 'push'].includes(args[1] as string)) {

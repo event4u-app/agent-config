@@ -172,7 +172,9 @@ export const REVIEW_SCOPE_GIT_CONFIG: readonly string[] = [
  *   `--inter-hunk-context=0` ← `diff.interHunkContext`
  *   `--src-prefix=a/`,
  *   `--dst-prefix=b/`        ← `diff.noprefix`, `diff.mnemonicPrefix`
- *   `--no-relative`          ← `diff.relative` (+ the caller's cwd)
+ *   `--relative`             ← `diff.relative`: paths relative to the package
+ *                              root (the caller's cwd), so a package nested in a
+ *                              larger repository reviews only its own files
  *   `--full-index`,
  *   `--abbrev=40`            ← `core.abbrev` / `diff.abbrev`: `--full-index`
  *                              pins the `index <old>..<new>` line, `--abbrev`
@@ -201,7 +203,7 @@ export const REVIEW_SCOPE_DIFF_FLAGS: readonly string[] = [
     '--inter-hunk-context=0',
     '--src-prefix=a/',
     '--dst-prefix=b/',
-    '--no-relative',
+    '--relative',
     '--no-renames',
     '--full-index',
     '--abbrev=40',
@@ -220,7 +222,7 @@ export const REVIEW_SCOPE_NAME_ONLY_FLAGS: readonly string[] = [
     '--name-only',
     '--no-ext-diff',
     '--no-color',
-    '--no-relative',
+    '--relative',
     '--no-renames',
     '-O/dev/null',
 ];

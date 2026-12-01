@@ -407,7 +407,7 @@ export function addedArtefacts(repo: string, baseRef: string, corpus: readonly s
             throw new GitScopeError(args.join(' '), exc);
         }
     };
-    for (const f of run(['diff', '--name-only', '--diff-filter=A', `${baseRef}...HEAD`])) {
+    for (const f of run(['diff', '--relative', '--name-only', '--diff-filter=A', `${baseRef}...HEAD`])) {
         if (inCorpus.has(f)) added.add(f);
     }
     for (const f of run(['ls-files', '--others', '--exclude-standard'])) {

@@ -245,7 +245,7 @@ function gitLines(root: string, args: string[]): GitRead {
  * a deletion as an uncovered touch would make removing a skill impossible.
  */
 export function branchPaths(root: string, base: string): GitRead {
-    return gitLines(root, ['diff', '--name-only', '--diff-filter=ACMR', `${base}...HEAD`]);
+    return gitLines(root, ['diff', '--relative', '--name-only', '--diff-filter=ACMR', `${base}...HEAD`]);
 }
 
 /**
@@ -260,8 +260,8 @@ export function branchPaths(root: string, base: string): GitRead {
 export function localPaths(root: string): string[] {
     return [
         ...new Set([
-            ...gitLines(root, ['diff', '--name-only', '--diff-filter=ACMR']).lines,
-            ...gitLines(root, ['diff', '--name-only', '--diff-filter=ACMR', '--cached']).lines,
+            ...gitLines(root, ['diff', '--relative', '--name-only', '--diff-filter=ACMR']).lines,
+            ...gitLines(root, ['diff', '--relative', '--name-only', '--diff-filter=ACMR', '--cached']).lines,
             ...gitLines(root, ['ls-files', '--others', '--exclude-standard']).lines,
         ]),
     ].filter((f) => f.trim().length > 0);
