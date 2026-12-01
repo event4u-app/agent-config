@@ -9,12 +9,15 @@ import {
     declaresProducer,
     endsInClosure,
     listCommands,
+    reconcilesEstate,
 } from '../../src/scripts/lint_roadmap_producers.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const PRODUCER = '---\nname: x\nproduces_roadmap: true\n---\n\nRun `/challenge-me closure`.\n';
-const NO_CLOSURE = '---\nname: x\nproduces_roadmap: true\n---\n\nHand the plan back.\n';
+const ESTATE = 'Reconcile per [`estate-reconciliation`](../../contexts/execution/estate-reconciliation.md).';
+const PRODUCER = `---\nname: x\nproduces_roadmap: true\n---\n\n${ESTATE}\n\nRun \`/challenge-me closure\`.\n`;
+const NO_CLOSURE = `---\nname: x\nproduces_roadmap: true\n---\n\n${ESTATE}\n\nHand the plan back.\n`;
+const NO_ESTATE = '---\nname: x\nproduces_roadmap: true\n---\n\nRun `/challenge-me closure`.\n';
 
 describe('lint_roadmap_producers — the declaration', () => {
     it('reads `produces_roadmap: true` only from the frontmatter', () => {
@@ -49,17 +52,43 @@ describe('lint_roadmap_producers — ending in closure', () => {
     });
 });
 
+describe('lint_roadmap_producers — reconciling the estate', () => {
+    it.each(['contexts/execution/estate-reconciliation.md', 'analysis_validate --estate --root . <roadmap>'])('accepts the reference %s', (ref) => {
+        expect(reconcilesEstate(`body\n${ref}\n`)).toBe(true);
+    });
+
+    it('reds a declared producer that does not reference the estate pass', () => {
+        const v = checkFile('c.md', NO_ESTATE);
+        expect(v).toHaveLength(1);
+        expect(v[0]?.reason).toMatch(/does not reconcile the estate/);
+    });
+
+    it('names both obligations when a producer meets neither', () => {
+        const v = checkFile('c.md', '---\nname: x\nproduces_roadmap: true\n---\n\nHand the plan back.\n');
+        expect(v.map((x) => x.reason)).toEqual([expect.stringMatching(/closure pass/), expect.stringMatching(/estate/)]);
+    });
+
+    it('the words "estate" or "reconcile" alone are not a reference', () => {
+        expect(reconcilesEstate('We reconcile the estate later.\n')).toBe(false);
+    });
+
+    it('accepts a producer that meets both', () => {
+        expect(checkFile('c.md', PRODUCER)).toEqual([]);
+    });
+});
+
 describe('lint_roadmap_producers — the live tree', () => {
     const files = listCommands(path.join(REPO, 'src', 'domains'));
     const producers = files.filter((f) => declaresProducer(fs.readFileSync(f, 'utf-8')));
 
     it('finds the declared roadmap producers', () => {
         // The Linear derivation the plan also named does not exist as a command
-        // in this tree; `/challenge-me founder` (OQ-61) joined as the ninth.
-        expect(producers.length).toBe(9);
+        // in this tree; `/challenge-me founder` (OQ-61) joined as the ninth, and
+        // the three analysis doors that draft roadmaps by hand made it twelve.
+        expect(producers.length).toBe(12);
     });
 
-    it('every declared producer ends in closure', () => {
+    it('every declared producer reconciles the estate and ends in closure', () => {
         const bad = producers.flatMap((f) =>
             checkFile(path.relative(REPO, f), fs.readFileSync(f, 'utf-8')),
         );
@@ -77,6 +106,9 @@ describe('lint_roadmap_producers — the live tree', () => {
             'jira-ticket',
             'analyze/inbox',
             'analyze/roadmap-repos',
+            'analyze/reference',
+            'analyze/and-optimize',
+            'analyze/conformance',
         ]) {
             expect(rel.some((r) => r.includes(name))).toBe(true);
         }

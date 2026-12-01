@@ -65,6 +65,11 @@ THIS COMMAND PRODUCES A ROADMAP, SO IT ENDS IN CLOSURE.
 NEVER HAND BACK A PLAN CARRYING A DECISION PLANNING COULD HAVE CLOSED.
 ```
 
+Before the closure pass, the roadmap reconciles its estate per [`estate-reconciliation`](../../contexts/execution/estate-reconciliation.md):
+`origin: challenge-me:founder` in its frontmatter, the `## Estate reconciliation` section
+and the foresight checks, verified with
+`./scripts-run src/scripts/analysis_validate --estate --root . <roadmap-path>`.
+
 Declared by `produces_roadmap: true` in the frontmatter and enforced by
 `lint_roadmap_producers`. Read `planning.closure_pass` (missing = `true`). When
 active, run `/challenge-me closure` on the roadmap before the follow-up asks:
