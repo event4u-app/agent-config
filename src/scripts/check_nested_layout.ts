@@ -283,6 +283,10 @@ export function buildLayout(
         ['commit.gpgsign', 'false'],
         ['tag.gpgsign', 'false'],
         ['core.hooksPath', '/dev/null'],
+        // No detached auto-gc after the 20,000-file commit: it keeps writing into
+        // .git while the scratch tree is being removed (ENOTEMPTY on macOS).
+        ['gc.auto', '0'],
+        ['maintenance.auto', 'false'],
         // The remote below is a name, never a place: no gate may reach the network.
         ['protocol.allow', 'never'],
         ['protocol.file.allow', 'always'],
@@ -334,9 +338,13 @@ export function runGate(layout: Layout, gate: string, env: NodeJS.ProcessEnv, ti
             ? ['npx', ['--no-install', 'vitest', 'run', gate.slice(TEST_GATE_PREFIX.length)]]
             : ['task', [gate]];
         const child = spawn(cmd, args, { cwd: layout.pkg, env, stdio: ['ignore', 'pipe', 'pipe'] });
-        let output = '';
-        child.stdout.on('data', (d: Buffer) => (output += d.toString('utf8')));
-        child.stderr.on('data', (d: Buffer) => (output += d.toString('utf8')));
+        // Each stream on its own: interleaved as they arrive, a chunk of one could
+        // land inside a line of the other, and where it landed was the race, not
+        // the gate (check-source-size-budget, one long stderr line split in CI).
+        let stdout = '';
+        let stderr = '';
+        child.stdout.on('data', (d: Buffer) => (stdout += d.toString('utf8')));
+        child.stderr.on('data', (d: Buffer) => (stderr += d.toString('utf8')));
         let timedOut = false;
         const timer = setTimeout(() => {
             timedOut = true;
@@ -344,7 +352,7 @@ export function runGate(layout: Layout, gate: string, env: NodeJS.ProcessEnv, ti
         }, timeoutS * 1000);
         child.on('close', (code) => {
             clearTimeout(timer);
-            resolve({ code, timedOut, output });
+            resolve({ code, timedOut, output: stderr === '' ? stdout : `${stdout}\n${stderr}` });
         });
         child.on('error', (err) => {
             clearTimeout(timer);
