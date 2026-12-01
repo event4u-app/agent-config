@@ -22,7 +22,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import type { MechanismRecord } from '../lint_harvest_provenance.js';
-import { gitEnv } from './git_env.js';
+import { gitEnv, GIT_MAX_BUFFER } from './git_env.js';
 import { assertOutsideWorkTree, LineageError, PIN_UNKNOWN, readLedger, type SourceRow } from './lineage_ledger.js';
 import { latestDecisions } from './lineage_query.js';
 import { decrypt, encrypt } from './link_crypto.js';
@@ -34,6 +34,7 @@ const GIT_TIMEOUT_MS = 120_000;
 
 export const systemGit: GitRunner = (args, cwd) =>
     execFileSync('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'protocol.ext.allow=never', '-c', 'http.followRedirects=false', ...args], {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd,
         encoding: 'utf-8',
         stdio: ['ignore', 'pipe', 'pipe'],

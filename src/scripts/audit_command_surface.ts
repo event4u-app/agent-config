@@ -28,6 +28,7 @@ import { parse as parseYaml } from 'yaml';
 
 import { SRC_DOMAINS } from './_lib/agent_src.js';
 import { assertScanned, DeadScopeError } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 
@@ -325,7 +326,7 @@ export function git_last_modified(p: string): [string, number | null] {
     const r = spawnSync(
         'git',
         ['log', '--follow', '-1', '--format=%cI', '--', p],
-        { cwd: REPO_ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] },
+        { maxBuffer: GIT_MAX_BUFFER, cwd: REPO_ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] },
     );
     if ((r.status ?? 1) !== 0) {
         return ['', null];
@@ -345,7 +346,7 @@ export function git_history(p: string): [number, string, number | null] {
     const r = spawnSync(
         'git',
         ['log', '--follow', '--format=%cI', '--', p],
-        { cwd: REPO_ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] },
+        { maxBuffer: GIT_MAX_BUFFER, cwd: REPO_ROOT, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] },
     );
     if ((r.status ?? 1) !== 0) {
         return [0, '', null];
@@ -889,6 +890,7 @@ function _git_lines(args: string[]): string[] {
     let r: SpawnSyncReturns<string>;
     try {
         r = spawnSync('git', args, {
+            maxBuffer: GIT_MAX_BUFFER,
             cwd: REPO_ROOT,
             encoding: 'utf-8',
             timeout: 15000,
@@ -930,6 +932,7 @@ export function visible_in_frontmatter(text: string): boolean {
 
 function _visible_at_ref(ref: string, relpath: string): boolean {
     const r = spawnSync('git', ['show', `${ref}:./${relpath}`], {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd: REPO_ROOT,
         encoding: 'utf-8',
         timeout: 15000,

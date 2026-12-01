@@ -65,7 +65,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { load_agent_settings } from './_lib/agent_settings.js';
-import { gitEnv } from './_lib/git_env.js';
+import { gitEnv, GIT_MAX_BUFFER } from './_lib/git_env.js';
 import { WIP_CAP } from './_lib/estate_wip.js';
 import { holder_is_live, read_holders, read_locks } from './_lib/roadmap_slug_lock.js';
 import { freshness, type RoadmapVerdict } from './_lib/roadmap_revalidation.js';
@@ -649,6 +649,7 @@ function readRegisterClaims(repoRoot: string, now: Date): ClaimView {
 function git(cwd: string, args: string[]): string | null {
     try {
         return execFileSync('git', ['-C', cwd, ...args], {
+            maxBuffer: GIT_MAX_BUFFER,
             encoding: 'utf-8',
             env: gitEnv(),
             stdio: ['ignore', 'pipe', 'ignore'],

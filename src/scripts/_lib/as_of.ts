@@ -66,6 +66,7 @@ import { fileURLToPath } from 'node:url';
 
 import { resolvePackageRoot } from './package_root.js';
 import { nodeBin } from './node_bin.js';
+import { GIT_MAX_BUFFER } from './git_env.js';
 
 /** Which rung of the resolution order answered. */
 export type AsOfRung = 'argv' | 'env' | 'commit' | 'wall-clock';
@@ -137,6 +138,7 @@ function inCi(env: Record<string, string | undefined>): boolean {
 /** Commit date of `HEAD` as an ISO instant, or `null` when git cannot answer. */
 export function headCommitDate(cwd: string = REPO_ROOT): Date | null {
     const res = spawnSync('git', ['log', '-1', '--format=%cI', 'HEAD'], {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd,
         encoding: 'utf-8',
     });

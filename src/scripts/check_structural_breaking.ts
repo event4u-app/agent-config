@@ -31,6 +31,7 @@ import * as fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { assertScanned, DeadScopeError } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const QUIET = process.argv.includes('--quiet');
 // src/scripts/check_structural_breaking.ts → three levels up is the repo root
@@ -64,7 +65,7 @@ const BREAKING_FOOTER_RE = /^BREAKING[ -]CHANGE:/m;
 const OVERRIDE_RE = /^ci-override:\s*structural-breaking-ok\s*$/m;
 
 function _git(...args: string[]): string {
-    const proc = spawnSync('git', args, { cwd: REPO_ROOT, encoding: 'utf-8' });
+    const proc = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: REPO_ROOT, encoding: 'utf-8' });
     // Python uses `.stdout` from subprocess.run without check=True — a missing
     // git / non-zero exit yields whatever stdout was captured (often empty).
     return (proc.stdout as string | null) ?? '';

@@ -62,6 +62,7 @@ import { assetDeltas, renderAssetDeltas, type AssetDelta } from './_lib/standing
 import { gpt_tokens, method_note } from './_lib/token_count.js';
 import { measureDeterministicPayload } from './check_preamble_payload_budget.js';
 import { censusRuleDir } from './preamble_byte_census.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const PROG = 'check_standing_payload_delta';
 const _HERE = fileURLToPath(import.meta.url);
@@ -123,6 +124,7 @@ function catBlob(repoRoot: string, ref: string, rel: string): Buffer | null {
 function blobMode(repoRoot: string, ref: string, rel: string): string | null {
     try {
         const line = execFileSync('git', ['ls-tree', ref, '--', rel], {
+            maxBuffer: GIT_MAX_BUFFER,
             cwd: repoRoot,
             encoding: 'utf-8',
             stdio: ['ignore', 'pipe', 'ignore'],

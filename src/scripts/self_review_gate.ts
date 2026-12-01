@@ -160,6 +160,7 @@ function allChangedFiles(baseRef: string, cwd: string = REPO_ROOT): string[] {
     // unreviewed file reported as read, which is the failure this whole change
     // exists to prevent.
     const r = spawnSync('git', ['-c', 'core.quotePath=false', 'diff', '--relative', '--name-only', `${baseRef}...HEAD`], {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd,
         encoding: 'utf8',
     });
@@ -206,6 +207,7 @@ export function rangeModifications(baseRef: string, cwd: string = REPO_ROOT): Se
 /** One `--name-status` read, shared by both parses so the range is read once. */
 function nameStatusText(baseRef: string, cwd: string = REPO_ROOT): string {
     const r = spawnSync('git', ['-c', 'core.quotePath=false', 'diff', '--relative', '--name-status', `${baseRef}...HEAD`], {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd,
         encoding: 'utf8',
     });
@@ -525,6 +527,7 @@ import {
     detectReleaseVersionFromGit,
     pickPreviousTag,
 } from './_lib/release_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 export {
     detectReleaseVersion,
@@ -533,7 +536,7 @@ export {
 } from './_lib/release_scope.js';
 
 function listGitTags(cwd: string): string[] {
-    const r = spawnSync('git', ['tag'], { cwd, encoding: 'utf8' });
+    const r = spawnSync('git', ['tag'], { maxBuffer: GIT_MAX_BUFFER, cwd, encoding: 'utf8' });
     return (r.stdout ?? '')
         .split('\n')
         .map((s) => s.trim())

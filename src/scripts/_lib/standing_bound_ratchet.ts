@@ -55,6 +55,7 @@
  * prevent the exploit; it makes the exploit auditable."*
  */
 import { spawnSync } from 'node:child_process';
+import { GIT_MAX_BUFFER } from './git_env.js';
 
 /** Repo-relative path of the budget config the bounds live in. */
 export const BUDGET_CONFIG_PATH = 'src/config/preamble-payload-budget.json';
@@ -69,7 +70,7 @@ export type GitRunner = (args: readonly string[], cwd: string) => {
 };
 
 export const realGit: GitRunner = (args, cwd) => {
-    const r = spawnSync('git', [...args], { cwd, encoding: 'utf-8' });
+    const r = spawnSync('git', [...args], { maxBuffer: GIT_MAX_BUFFER, cwd, encoding: 'utf-8' });
     return { ok: r.status === 0, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 };
 

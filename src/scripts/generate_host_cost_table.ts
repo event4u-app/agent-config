@@ -60,6 +60,7 @@ import {
     singleFileChars,
     tokensChars4,
 } from './report_standing_payload_by_host.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 export const REPO_ROOT = path.resolve(path.dirname(_HERE), '..', '..');
@@ -182,6 +183,7 @@ export function deriveLive(root: string): Map<string, { bytes: string; tokens: s
 export function isTracked(root: string, rel: string): boolean {
     try {
         execFileSync('git', ['ls-files', '--error-unmatch', '--', rel], {
+            maxBuffer: GIT_MAX_BUFFER,
             cwd: root,
             stdio: ['ignore', 'ignore', 'ignore'],
         });

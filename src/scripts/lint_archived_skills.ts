@@ -35,6 +35,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { artefact_roots } from './_lib/agent_src.js';
 import { resolveBaseRef } from './_lib/ratchet_base_ref.js';
 import { assertScanned, DeadScopeError } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 
@@ -340,7 +341,7 @@ export function removed_without_note(
     const res = spawnSync(
         'git',
         ['ls-tree', '-r', '--name-only', forkPoint, '--', 'src/skills'],
-        { cwd: repoRoot, encoding: 'utf-8' },
+        { maxBuffer: GIT_MAX_BUFFER, cwd: repoRoot, encoding: 'utf-8' },
     );
     if (res.status !== 0) {
         return { skipped: `git ls-tree ${forkPoint} failed — base ref is not readable here` };

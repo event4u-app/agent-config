@@ -30,6 +30,7 @@ import { pathToFileURL } from 'node:url';
 import { resolveBaseRef } from './_lib/ratchet_base_ref.js';
 import { parseGateArgs, USAGE_EXIT } from './_lib/gate_args.js';
 import { reportScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 const RULE_RE = /^src\/rules\/[^/]+\.md$/;
@@ -113,7 +114,7 @@ export function removalProblems(removed: readonly string[], base: string, git: R
 }
 
 function run(args: string[]): { ok: boolean; out: string } {
-    const r = spawnSync('git', args, { cwd: REPO_ROOT, encoding: 'utf-8' });
+    const r = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: REPO_ROOT, encoding: 'utf-8' });
     return { ok: r.status === 0, out: r.stdout ?? '' };
 }
 

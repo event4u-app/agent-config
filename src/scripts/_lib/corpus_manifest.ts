@@ -45,6 +45,7 @@ import {
 } from '../../install/globalRuleLayers.js';
 import { isExclusivelyPackageOnly } from '../../install/partitionEligibility.js';
 import { dedupableRules } from '../../install/ruleLayerPartition.js';
+import { GIT_MAX_BUFFER } from './git_env.js';
 
 /**
  * Bumped to v2 on 2026-09-07 with the `partition_active` -> `host_layer_verified`
@@ -231,7 +232,7 @@ function byteCompare(a: string, b: string): number {
 }
 
 function git(root: string, args: readonly string[]): string | null {
-    const r = spawnSync('git', [...args], { cwd: root, encoding: 'utf-8' });
+    const r = spawnSync('git', [...args], { maxBuffer: GIT_MAX_BUFFER, cwd: root, encoding: 'utf-8' });
     if (r.status !== 0 || typeof r.stdout !== 'string') return null;
     return r.stdout.trim();
 }

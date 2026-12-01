@@ -30,6 +30,7 @@ import * as fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { assertScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 
@@ -99,7 +100,7 @@ function fetch_subjects(base: string, head: string): string[] {
     const result = spawnSync(
         'git',
         ['log', `${base}..${head}`, '--format=%s', '--no-merges'],
-        { encoding: 'utf-8' },
+        { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf-8' },
     );
     if (result.status !== 0 || result.error) {
         // CI without a proper base ref (force-push, first commit, weird state).

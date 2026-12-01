@@ -43,6 +43,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { redactIdentifiers } from './_lib/identifier_redaction.js';
 import { scrub } from './_lib/workspace_secrets.js';
 import { collect } from './linked_projects_list.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 
@@ -158,7 +159,7 @@ function _freshness(repo: string, rel: string): string {
         const out = spawnSync(
             'git',
             ['log', '-1', '--format=%ad', '--date=short', '--', rel],
-            { cwd: repo, encoding: 'utf8', timeout: 8000 },
+            { maxBuffer: GIT_MAX_BUFFER, cwd: repo, encoding: 'utf8', timeout: 8000 },
         );
         if (out.status === 0 && (out.stdout ?? '').trim()) {
             return out.stdout.trim();

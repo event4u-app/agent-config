@@ -37,6 +37,7 @@ import { GateLedger } from './_lib/gate_ledger.js';
 import { runGateCli, runSelfTest } from './_lib/gate_self_test.js';
 import { reportScanned } from './_lib/scan_scope.js';
 import { isCodePath, isTestPath } from './_lib/test_delta.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 const REPO = path.resolve(path.dirname(_HERE), '..', '..');
@@ -75,6 +76,7 @@ export function findingFor(v: DeltaVerdict): string | null {
 
 function gitChangedFiles(baseRef: string, root: string): string[] | null {
     const r = spawnSync('git', ['diff', '--relative', '--name-only', `${baseRef}...HEAD`], {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd: root,
         encoding: 'utf8',
     });

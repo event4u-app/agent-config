@@ -17,6 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as path from 'node:path';
 
 import { assertScanned, DeadScopeError } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 export type DriftInput = {
     /** True when origin/main is an ancestor of HEAD (branch contains trunk tip). */
@@ -39,7 +40,7 @@ export function driftVerdict(i: DriftInput): DriftVerdict {
 }
 
 function _git(args: string[]): string {
-    return execFileSync('git', args, { encoding: 'utf-8' }).trim();
+    return execFileSync('git', args, { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf-8' }).trim();
 }
 
 export function main(): number {

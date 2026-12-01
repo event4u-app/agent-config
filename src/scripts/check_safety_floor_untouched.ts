@@ -45,6 +45,7 @@ import {
     verify_migration,
     type Finding,
 } from './_lib/preservation_migration.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(_HERE), '..', '..');
@@ -85,6 +86,7 @@ function _breaches(changed: readonly string[]): string[] {
 
 function _run_git(args: string[]): [number, string] {
     const proc = spawnSync('git', args, {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd: REPO_ROOT,
         encoding: 'utf-8',
     });

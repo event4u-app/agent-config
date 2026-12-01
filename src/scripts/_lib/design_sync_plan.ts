@@ -29,6 +29,7 @@ import {
     type RowClass,
     defaultDisposition,
 } from './design_sync_ledger.js';
+import { GIT_MAX_BUFFER } from './git_env.js';
 
 interface Entry {
     kind: 'token' | 'component';
@@ -169,7 +170,7 @@ export function planCounts(ledger: Pick<Ledger, 'rows'>): { overwrite: number; t
 export function readBaseAtCommit(cwd: string, commit: string, relPath: string): DesignSystem | null {
     if (!/^[0-9a-f]{4,64}$/i.test(commit) || relPath.includes('\0')) return null;
     try {
-        const text = execFileSync('git', ['show', `${commit}:${relPath}`], { cwd, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] });
+        const text = execFileSync('git', ['show', `${commit}:${relPath}`], { maxBuffer: GIT_MAX_BUFFER, cwd, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] });
         return JSON.parse(text) as DesignSystem;
     } catch {
         return null;

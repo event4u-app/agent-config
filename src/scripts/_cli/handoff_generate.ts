@@ -29,6 +29,7 @@ import { redact_low_impact_entry } from '../ai_council/redact_low_impact_entry.j
 import { read_entries } from '../chat_history.js';
 import { HANDOFF_CONTEXT_REL } from '../handoff_context_hook.js';
 import type { HandoffSession } from './handoff_sessions.js';
+import { GIT_MAX_BUFFER } from '../_lib/git_env.js';
 
 export const WORD_CAP = 1200;
 
@@ -272,6 +273,7 @@ function _redact_verbatim(prompts: string[]): { kept: string[]; withheldLines: n
 function _current_head(root: string): string | null {
     try {
         const proc = spawnSync('git', ['log', '--oneline', '-1'], {
+            maxBuffer: GIT_MAX_BUFFER,
             cwd: root,
             encoding: 'utf-8',
             timeout: 5000,

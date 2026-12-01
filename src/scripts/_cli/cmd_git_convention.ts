@@ -86,6 +86,7 @@ import {
     teamFile,
 } from '../_lib/git_convention_measure.js';
 import { main as syncPrBranch } from '../sync_pr_branch.js';
+import { GIT_MAX_BUFFER } from '../_lib/git_env.js';
 
 export interface GitConventionResult {
     code: 0 | 1 | 2 | 3 | 4;
@@ -119,7 +120,7 @@ const COMMITLINT_FILES = [
 ] as const;
 
 function _git(cwd: string, ...args: string[]): string | null {
-    const r = spawnSync('git', args, { cwd, encoding: 'utf8' });
+    const r = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd, encoding: 'utf8' });
     return r.status === 0 ? r.stdout.trim() : null;
 }
 

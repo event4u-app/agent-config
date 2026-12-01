@@ -81,6 +81,7 @@ import { GateLedger } from './_lib/gate_ledger.js';
 import { runGateCli, runSelfTest } from './_lib/gate_self_test.js';
 import { resolveBaseRef } from './_lib/ratchet_base_ref.js';
 import { reportScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(_HERE, '..', '..');
@@ -503,7 +504,7 @@ function _gitQuiet(root: string, args: readonly string[]): void {
             'core.hooksPath=',
             ...args,
         ],
-        { cwd: root, encoding: 'utf8', env, stdio: 'pipe' },
+        { maxBuffer: GIT_MAX_BUFFER, cwd: root, encoding: 'utf8', env, stdio: 'pipe' },
     );
 }
 

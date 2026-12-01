@@ -29,6 +29,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CONSUMER_IMPACT_VALUES } from './_lib/consumer_impact.js';
 import { PINNED_PACKAGE_ARG_RE } from './_lib/listing_manifests.js';
 import { DeadScopeError, reportScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(_HERE), '..', '..');
@@ -182,7 +183,7 @@ export function workflowTemplateDifferences(file: string, base: string | null, h
 }
 
 function _git(args: readonly string[], cwd: string): { status: number; stdout: string } {
-    const r = spawnSync('git', args, { cwd, encoding: 'utf8' });
+    const r = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd, encoding: 'utf8' });
     return { status: r.status ?? 1, stdout: r.stdout ?? '' };
 }
 

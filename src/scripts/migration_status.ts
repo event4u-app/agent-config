@@ -22,6 +22,7 @@ import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { workspaceIdentity } from './_lib/git_common_dir.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 // ---------------------------------------------------------------------------
 // Categories and phase mapping
@@ -156,7 +157,7 @@ export function categorize(path: string): Category {
 // ---------------------------------------------------------------------------
 
 function git(args: readonly string[], cwd: string): string {
-    return execFileSync('git', [...args], { cwd, encoding: 'utf-8' }).trim();
+    return execFileSync('git', [...args], { maxBuffer: GIT_MAX_BUFFER, cwd, encoding: 'utf-8' }).trim();
 }
 
 /**

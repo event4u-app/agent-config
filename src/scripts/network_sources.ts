@@ -27,6 +27,7 @@ import { encrypt } from './_lib/link_crypto.js';
 import { sourceId } from './_lib/source_id.js';
 import { sanitize_text } from './_lib/retrieval_sanitize.js';
 import { SourceError, resolveSource, type SourceRef } from './source_adapters.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 export const DEGRADED_NO_NETWORK = 'degraded: no-network';
 export const DEFAULT_MAX_BYTES = 2 * 1024 * 1024;
@@ -181,6 +182,7 @@ export async function cloneRepoSource(raw: string, workDir: string, opts: Networ
     // git follows the first redirect by default, and only the URL above was validated: refuse every hop.
     const git = (args: string[], cwd?: string): void => {
         execFileSync('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'protocol.ext.allow=never', '-c', 'http.followRedirects=false', ...args], {
+            maxBuffer: GIT_MAX_BUFFER,
             cwd,
             stdio: 'pipe',
             timeout: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS,

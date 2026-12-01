@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import { gitEnv } from './git_env.js';
+import { gitEnv, GIT_MAX_BUFFER } from './git_env.js';
 import { decrypt } from './link_crypto.js';
 import { sourceId } from './source_id.js';
 
@@ -53,7 +53,7 @@ export interface BackfillResult {
 
 function git(root: string, args: string[]): { status: number; stdout: string } {
     try {
-        return { status: 0, stdout: execFileSync('git', ['-C', root, ...args], { encoding: 'utf-8', env: gitEnv(), stdio: ['ignore', 'pipe', 'ignore'] }) };
+        return { status: 0, stdout: execFileSync('git', ['-C', root, ...args], { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf-8', env: gitEnv(), stdio: ['ignore', 'pipe', 'ignore'] }) };
     } catch (e) {
         const err = e as { status?: number; stdout?: string };
         return { status: err.status ?? 1, stdout: err.stdout ?? '' };

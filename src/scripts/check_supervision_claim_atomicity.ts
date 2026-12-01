@@ -71,6 +71,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { GateLedger } from './_lib/gate_ledger.js';
 import { runGateCli, runSelfTest, type SelfTestCase } from './_lib/gate_self_test.js';
 import { reportScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 /** Public surfaces a reader of this project actually lands on. */
 export const PUBLIC_SURFACES = [
@@ -342,7 +343,7 @@ function selfTest(): number {
         const dir = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR ?? '/tmp'), 'supclaim-'));
         fs.writeFileSync(path.join(dir, 'README.md'), line);
         const git = (...a: string[]): void => {
-            execFileSync('git', ['-C', dir, ...a], { stdio: 'ignore' });
+            execFileSync('git', ['-C', dir, ...a], { maxBuffer: GIT_MAX_BUFFER, stdio: 'ignore' });
         };
         git('init', '-q');
         git('config', 'user.email', 'selftest@example.com');

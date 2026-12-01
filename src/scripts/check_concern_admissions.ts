@@ -235,6 +235,7 @@ export function evaluate(root = REPO_ROOT, baseRef: string | null): Finding[] {
 import { reportScanned } from './_lib/scan_scope.js';
 import { runGateCli, runSelfTest, type SelfTestCase } from './_lib/gate_self_test.js';
 import * as os from 'node:os';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 function resolveBase(root: string): string | null {
     for (const ref of ['origin/main', 'main']) {
@@ -269,7 +270,7 @@ function selfTest(): number {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ca-selftest-'));
         roots.push(dir);
         const g = (...a: string[]): void => {
-            spawnSync('git', a, { cwd: dir, encoding: 'utf-8' });
+            spawnSync('git', a, { maxBuffer: GIT_MAX_BUFFER, cwd: dir, encoding: 'utf-8' });
         };
         const put = (rel: string, body: string): void => {
             fs.mkdirSync(path.join(dir, path.dirname(rel)), { recursive: true });

@@ -26,6 +26,7 @@ import { parseArgs } from 'node:util';
 
 import { runGateCli, runSelfTest, type SelfTestCase } from './_lib/gate_self_test.js';
 import { reportScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const GATE = 'check_golden_intent';
 const BASELINE_PREFIX = 'tests/golden/baseline/';
@@ -164,7 +165,7 @@ function selfTest(): number {
             fs.writeFileSync(path.join(dir, rel), body, 'utf-8');
         };
         const g = (...args: string[]): void => {
-            spawnSync('git', args, { cwd: dir, encoding: 'utf-8' });
+            spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: dir, encoding: 'utf-8' });
         };
         g('init', '-q', '-b', 'main');
         g('config', 'user.email', 'selftest@local');

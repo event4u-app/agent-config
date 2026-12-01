@@ -21,6 +21,7 @@
 import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 export type MacosScope = 'full' | 'tier';
 
@@ -49,7 +50,7 @@ export function scopeFor(changed: readonly string[] | null): MacosScope {
 function changedPaths(base: string): string[] | null {
     const mb = spawnSync('git', ['merge-base', base, 'HEAD'], { encoding: 'utf-8' });
     if (mb.status !== 0 || mb.stdout.trim() === '') return null;
-    const diff = spawnSync('git', ['diff', '--relative', '--name-only', `${mb.stdout.trim()}...HEAD`], { encoding: 'utf-8' });
+    const diff = spawnSync('git', ['diff', '--relative', '--name-only', `${mb.stdout.trim()}...HEAD`], { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf-8' });
     if (diff.status !== 0) return null;
     return diff.stdout.split('\n').filter((l) => l.trim() !== '');
 }

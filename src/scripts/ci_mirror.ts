@@ -65,6 +65,7 @@ import {
 } from './_lib/gha_expr.js';
 import { resolveRepoRoot } from './_lib/repo_root.js';
 import { sanitize_text } from './_lib/retrieval_sanitize.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 
@@ -460,7 +461,7 @@ export async function runJob(plan: JobPlan, facts: RunFacts, workdir: string, lo
 
 function git(args: string[], cwd: string): string {
     const env = baseEnv();
-    return execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    return execFileSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
 function tryGit(args: string[], cwd: string): string | null {

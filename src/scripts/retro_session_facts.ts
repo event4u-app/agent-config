@@ -16,6 +16,7 @@ import { listSessionPointers, markerForBranch } from './retro_queue.js';
 import { eolSessionKey, readEolCounters, type StoredEolCounters } from './_lib/session_eol.js';
 import { derive_session_tag } from './_lib/session_tag.js';
 import { listRecords } from './_lib/self_repair_store.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 export type Fact<T> =
     | { status: 'measured'; value: T }
@@ -75,7 +76,7 @@ export const liveGit =
         // An inherited GIT_DIR (a hook runs inside git) would point every call
         // at another repository than the one at `cwd`.
         const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
-        const r = spawnSync('git', [...args], { cwd, env, encoding: 'utf8', timeout });
+        const r = spawnSync('git', [...args], { maxBuffer: GIT_MAX_BUFFER, cwd, env, encoding: 'utf8', timeout });
         return r.status === 0 && typeof r.stdout === 'string' ? r.stdout : null;
     };
 

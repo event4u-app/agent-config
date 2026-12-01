@@ -5,6 +5,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { GIT_MAX_BUFFER } from './git_env.js';
 
 /**
  * An absolute deadline for every git and gh subprocess while a budgeted pass
@@ -35,6 +36,7 @@ export function timeLeftMs(): number | undefined {
 export function git(cwd: string, args: string[], input?: string): string {
     const timeout = timeLeftMs();
     return execFileSync('git', ['-C', cwd, ...args], {
+        maxBuffer: GIT_MAX_BUFFER,
         encoding: 'utf-8',
         stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
         ...(input === undefined ? {} : { input }),

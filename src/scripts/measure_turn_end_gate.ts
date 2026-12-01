@@ -126,6 +126,7 @@ import {
     type ShadowLayer,
     type ShadowRecord,
 } from './_lib/turn_end_refusals.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 // The shadow rollup lives with its one reader. It moved here from
 // `_lib/turn_end_refusals.ts`, where nothing on the gate's own path imported it
@@ -1263,10 +1264,10 @@ const SPLIT_SOURCES = [
 
 function _splitTreeSha(): string {
     try {
-        const sha = execFileSync('git', ['log', '-1', '--format=%H', '--', ...SPLIT_SOURCES], { encoding: 'utf-8' })
+        const sha = execFileSync('git', ['log', '-1', '--format=%H', '--', ...SPLIT_SOURCES], { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf-8' })
             .trim()
             .slice(0, 10);
-        const dirty = execFileSync('git', ['status', '--porcelain', '--', ...SPLIT_SOURCES], { encoding: 'utf-8' }).trim();
+        const dirty = execFileSync('git', ['status', '--porcelain', '--', ...SPLIT_SOURCES], { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf-8' }).trim();
         return dirty === '' ? sha : `${sha}+dirty`;
     } catch {
         return 'unknown';

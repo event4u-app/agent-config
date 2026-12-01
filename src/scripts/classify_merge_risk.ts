@@ -63,6 +63,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { CLASS_CONFIG_REL, readConsequenceClass } from './_lib/rule_consequence_class.js';
 import { classifyPaths, requiresRatification } from './check_kernel_edit_ratified.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 export const DELETION_THRESHOLD = 5;
 
@@ -546,7 +547,7 @@ function parseTabLines(text: string): ChangeEntry[] {
 }
 
 function git(root: string, args: string[]): { ok: boolean; out: string } {
-    const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+    const r = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: root, encoding: 'utf8' });
     return { ok: r.status === 0, out: r.stdout ?? '' };
 }
 

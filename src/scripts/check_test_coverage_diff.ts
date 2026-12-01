@@ -18,6 +18,7 @@ import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { assertScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 
@@ -126,6 +127,7 @@ function _resolve_base_ref(explicit: string | null): string {
 
 function _git_name_status(base_ref: string): Array<[string, string]> {
     const res = spawnSync('git', ['diff', '--relative', '--name-status', `${base_ref}...HEAD`], {
+        maxBuffer: GIT_MAX_BUFFER,
         encoding: 'utf-8',
     });
     if (res.status !== 0) {

@@ -34,6 +34,7 @@ import { GateLedger } from './_lib/gate_ledger.js';
 import { type SelfTestCase, runGateCli, runSelfTest } from './_lib/gate_self_test.js';
 import { DeadScopeError, reportScanned } from './_lib/scan_scope.js';
 import { SKILLS_POSIX } from './_lib/skill_estate.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const HERE = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(HERE), '..', '..');
@@ -141,7 +142,7 @@ export function addedSkills(root: string, baseRef: string): string[] {
     const diff = spawnSync(
         'git',
         ['diff', '--relative', '--name-status', '--diff-filter=A', `${baseRef}...HEAD`, '--', SKILLS_POSIX],
-        { cwd: root, encoding: 'utf-8' },
+        { maxBuffer: GIT_MAX_BUFFER, cwd: root, encoding: 'utf-8' },
     );
     if (diff.status === 0) {
         for (const line of (diff.stdout ?? '').split('\n')) skillOf(line.split('\t')[1] ?? '');
@@ -157,7 +158,7 @@ export function addedSkills(root: string, baseRef: string): string[] {
     const untracked = spawnSync(
         'git',
         ['ls-files', '--others', '--exclude-standard', '--', SKILLS_POSIX],
-        { cwd: root, encoding: 'utf-8' },
+        { maxBuffer: GIT_MAX_BUFFER, cwd: root, encoding: 'utf-8' },
     );
     if (untracked.status === 0) {
         for (const line of (untracked.stdout ?? '').split('\n')) skillOf(line);
@@ -317,7 +318,7 @@ const ANSWERS = {
 function selfTestRepo(tmp: string): string {
     const dir = fs.mkdtempSync(path.join(tmp, 'repo-'));
     const g = (...a: string[]): void => {
-        const r = spawnSync('git', a, { cwd: dir, encoding: 'utf-8' });
+        const r = spawnSync('git', a, { maxBuffer: GIT_MAX_BUFFER, cwd: dir, encoding: 'utf-8' });
         if (r.status !== 0) throw new Error(`git ${a.join(' ')}: ${r.stderr ?? ''}`);
     };
     const w = (rel: string, body: string): void => {

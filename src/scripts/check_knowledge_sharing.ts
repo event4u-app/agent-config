@@ -30,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 
 import { assertScanned, DeadScopeError } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const PROG = 'check_knowledge_sharing.ts';
 const CREATION_BUDGET_WARN = 5;
@@ -118,12 +119,12 @@ export function checkSharing(staged: StagedFile[], readContent: (path: string) =
 }
 
 function gitStagedNameStatus(): string {
-    return execFileSync('git', ['diff', '--relative', '--cached', '--name-status'], { encoding: 'utf8' });
+    return execFileSync('git', ['diff', '--relative', '--cached', '--name-status'], { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf8' });
 }
 
 function gitStagedContent(path: string): string | null {
     try {
-        return execFileSync('git', ['show', `:./${path}`], { encoding: 'utf8' });
+        return execFileSync('git', ['show', `:./${path}`], { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf8' });
     } catch {
         return null;
     }

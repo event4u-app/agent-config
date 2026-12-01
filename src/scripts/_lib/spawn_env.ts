@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { GIT_MAX_BUFFER } from './git_env.js';
 
 /**
  * Hardened environment for spawned subprocesses
@@ -124,12 +125,12 @@ const GIT_SAFE_ARGS: readonly string[] = ['-c', 'core.fsmonitor=false', '-c', 'c
 
 /** `git -C root …` with {@link GIT_SAFE_ARGS}, the hardened env, stdout as text, stderr dropped. */
 export function gitProbe(root: string, args: readonly string[], opts: { maxBuffer?: number; timeout?: number } = {}): string {
-    return execFileSync('git', [...GIT_SAFE_ARGS, '-C', root, ...args], { env: hardenedSpawnEnv(), encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'], ...opts });
+    return execFileSync('git', [...GIT_SAFE_ARGS, '-C', root, ...args], { maxBuffer: GIT_MAX_BUFFER, env: hardenedSpawnEnv(), encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'], ...opts });
 }
 
 /** {@link gitProbe} with env overrides on top of the hardened env. Separate so the hook bundle, which never needs it, tree-shakes it out. */
 export function gitProbeWithEnv(root: string, args: readonly string[], env: Record<string, string>): string {
-    return execFileSync('git', [...GIT_SAFE_ARGS, '-C', root, ...args], { env: hardenedSpawnEnv(env), encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return execFileSync('git', [...GIT_SAFE_ARGS, '-C', root, ...args], { maxBuffer: GIT_MAX_BUFFER, env: hardenedSpawnEnv(env), encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] });
 }
 
 /** {@link gitProbe} fed `input` on stdin, returning the raw bytes (`cat-file --batch`). Separate so the hook bundle tree-shakes it out. */

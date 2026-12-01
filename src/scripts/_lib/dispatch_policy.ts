@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { GIT_MAX_BUFFER } from './git_env.js';
 
 
 export const POLICY_REL = 'src/config/dispatch-policy.json';
@@ -284,7 +285,7 @@ export function renderMeasuredSection(
  * the release.
  */
 export function measuredSection(cwd: string, prev: string | null, today: string): string[] {
-    const show = (ref: string) => spawnSync('git', ['show', `${ref}:./${POLICY_REL}`], { cwd, encoding: 'utf8' });
+    const show = (ref: string) => spawnSync('git', ['show', `${ref}:./${POLICY_REL}`], { maxBuffer: GIT_MAX_BUFFER, cwd, encoding: 'utf8' });
     try {
         const head = show('HEAD');
         if (head.status !== 0) {
