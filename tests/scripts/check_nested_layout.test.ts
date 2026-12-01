@@ -12,6 +12,7 @@ import * as path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+    outputDiffDetail,
     NESTED_PREFIX,
     OUTSIDE_FILE,
     buildLayout,
@@ -119,5 +120,18 @@ describe('layouts', () => {
         const changed = git('diff', '--name-only', 'origin/main...HEAD').split('\n');
         expect(changed).toContain(OUTSIDE_FILE.path);
         expect(git('diff', '--relative', '--name-only', 'origin/main...HEAD').split('\n')).not.toContain(OUTSIDE_FILE.path);
+    });
+});
+
+describe('outputDiffDetail', () => {
+    it('keeps the nested side readable when the root line is longer than any whole-report cut', () => {
+        const long = `⚠️ gate: 5 at baseline. ${'note '.repeat(400)}`;
+        const detail = outputDiffDetail([`${long}A`], [`${long}B`]);
+        expect(detail).toMatch(/nested: .*B/);
+        expect(detail).toMatch(/root: .*A/);
+    });
+
+    it('says so when one side has no differing line at all', () => {
+        expect(outputDiffDetail(['only at root'], [])).toMatch(/nested: \(no line the root lacks\)/);
     });
 });

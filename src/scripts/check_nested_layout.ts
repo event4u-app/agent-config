@@ -302,6 +302,28 @@ function spellings(p: string): string[] {
  * layout's own paths, temp paths, commit ids, durations, timestamps, colour.
  * What remains is what the gate decided.
  */
+/**
+ * Both sides of an output difference, each line cut on its own. A single
+ * whole-string cut let one long root line (a baseline note runs past 1,000
+ * chars) push every `nested:` line out of the report, so the side that
+ * differed was the side nobody could read. A line pair that differs late is
+ * shown from just before its first differing character.
+ */
+export function outputDiffDetail(onlyA: readonly string[], onlyB: readonly string[], width = 300): string {
+    let from = 0;
+    if (onlyA.length === 1 && onlyB.length === 1) {
+        const [a, b] = [onlyA[0]!, onlyB[0]!];
+        let i = 0;
+        while (i < a.length && i < b.length && a[i] === b[i]) i++;
+        from = Math.max(0, i - 60);
+    }
+    const cut = (l: string): string => (from > 0 ? '…' : '') + l.slice(from, from + width) + (l.length > from + width ? '…' : '');
+    const lines = [...onlyA.map((l) => `root:   ${cut(l)}`), ...onlyB.map((l) => `nested: ${cut(l)}`)];
+    if (onlyB.length === 0) lines.push('nested: (no line the root lacks)');
+    if (onlyA.length === 0) lines.push('root:   (no line the nested run lacks)');
+    return lines.join('\n      ');
+}
+
 export function normalise(text: string, layout: Pick<Layout, 'pkg' | 'top'>, repoRoot: string): string {
     let t = text.replace(/\u001b\[[0-9;]*[A-Za-z]/g, '');
     for (const p of spellings(layout.pkg)) t = t.replace(new RegExp(escapeRe(p), 'g'), '<PKG>');
@@ -357,7 +379,7 @@ export function compareRuns(gate: string, a: GateRun, aNorm: string, b: GateRun,
         findings.push({
             gate,
             kind: 'output',
-            detail: [...onlyA.map((l) => `root:   ${l}`), ...onlyB.map((l) => `nested: ${l}`)].join('\n      ').slice(0, 1200),
+            detail: outputDiffDetail(onlyA, onlyB),
         });
     }
     return findings;
