@@ -5,6 +5,7 @@ pack: analysis-workbench
 visibility: internal
 sub: and-optimize
 cluster: analyze
+produces_roadmap: true
 replaces: [optimize-deep, optimize:deep]
 skills: [ai-council, roadmap-writing, subagent-orchestration, decision-review]
 description: "Analyse and improve this project, repository or module — analysts reading code, exchange, council, ready roadmaps, PR, N refinement loops (default 3). E.g. 'run a deep optimization pass'."
@@ -195,12 +196,23 @@ Author ONE central roadmap (goal, verified findings, locks honored,
 sub-roadmap management table, pre-registered success criteria, provenance —
 external sources anonymized + `ENC1:`-encrypted per `source-confidentiality`)
 plus sub-roadmaps cut along the council's topology, through the emit stage
-(`analysis_emit.ts`: `status: ready`, owner-first landing). Foundation-class
+(`analysis_emit.ts`: `status: ready`, owner-first landing). Every emitted
+roadmap declares `origin: analyze:and-optimize` and carries
+`## Estate reconciliation`
+([`estate-reconciliation`](../../contexts/execution/estate-reconciliation.md))
+— a sub-roadmap may point at the central one — and the validate stage
+refuses one without it. Foundation-class
 work (whatever must be true for the rest to be verifiable — typically the
 CI oracle) gates the leverage-class work explicitly. The validate stage
 (`analysis_validate.ts`) runs before anything leaves the machine; a failure
 stops the run in `emitted`. Regenerate the dashboard (`roadmap:progress`) in
 the same response as any roadmap write.
+
+With `planning.closure_pass` active (missing = `true`), run
+`/challenge-me closure` on the central roadmap
+(`./scripts-run src/scripts/closure_scan <roadmap-path>`) before the plan is
+presented: a decision planning could have closed is closed here, not in
+execution.
 
 ### Step 5 — Pull request (execute mode only)
 

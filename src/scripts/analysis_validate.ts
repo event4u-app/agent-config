@@ -1,8 +1,9 @@
 /**
  * analysis_validate.ts — the deterministic gate between `emitted` and
  * `validated`. Every claim carries an anchor and a tier, every step a
- * `verify:` line, a council dissent has its section, and the emitted files
- * pass the roadmap gates. Any failure leaves the run in `emitted`, naming
+ * `verify:` line, a council dissent has its section, every produced roadmap
+ * reconciles the estate it touches (`_lib/estate_reconciliation.ts`), and the
+ * emitted files pass the roadmap gates. Any failure leaves the run in `emitted`, naming
  * each failure; no model judge decides.
  *
  * `lint_roadmap_complexity` and `lint_plan_risk_register` read the emitted
@@ -16,6 +17,7 @@ import * as fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { EVIDENCE_TIERS } from './analysis_ledger.js';
+import { estateFailures, trackedPaths, type EstateOptions } from './_lib/estate_reconciliation.js';
 import { isMediaAnchor } from './_lib/media_anchor.js';
 import { readPin } from './_lib/roadmap_revalidation.js';
 import { RunError, loadRun, transition, type RunRecord } from './analysis_run.js';
@@ -53,7 +55,7 @@ export const scriptGateRunner: GateRunner = (gate, ctx) => {
 };
 
 /** Content failures of one emitted roadmap, in document order. */
-export function contentFailures(body: string, name: string, opts: { councilDissent: boolean }): string[] {
+export function contentFailures(body: string, name: string, opts: { councilDissent: boolean } & EstateOptions): string[] {
     const out: string[] = [];
     if (readPin(body) === null) out.push(`${name}: carries no tree_pin — an emitted roadmap names the HEAD it was verified against`);
     const phases = body.split(/^## /m).slice(1);
@@ -80,6 +82,7 @@ export function contentFailures(body: string, name: string, opts: { councilDisse
             if (!found) out.push(`${name}: step ${m[1] as string} has no verify: line`);
         }
     }
+    out.push(...estateFailures(body, name, opts));
     if (opts.councilDissent && !/^## Dissent\b/m.test(body)) {
         out.push(`${name}: the council recorded dissent and the roadmap carries no "## Dissent" section`);
     }
@@ -99,8 +102,10 @@ export function validateEmitted(input: {
     if (input.record.state !== 'emitted') {
         throw new RunError(`validation runs on an emitted run, not one in ${input.record.state}`);
     }
-    const failures = input.files.flatMap((f) =>
-        contentFailures(fs.readFileSync(f, 'utf8'), path.basename(f), { councilDissent: input.councilDissent }),
+    const bodies = new Map(input.files.map((f) => [path.basename(f), fs.readFileSync(f, 'utf8')] as const));
+    const io = estateIo(input.projectRoot);
+    const failures = [...bodies].flatMap(([name, body]) =>
+        contentFailures(body, name, { councilDissent: input.councilDissent, siblings: bodies, ...io }),
     );
     if (input.recovery !== undefined) {
         const { expected, found } = input.recovery;
@@ -128,16 +133,62 @@ function flag(argv: readonly string[], name: string): string | null {
     return i >= 0 ? (argv[i + 1] ?? null) : null;
 }
 
+/** The file-system side of the estate check, rooted at the project. */
+function estateIo(root: string): EstateOptions {
+    const paths = trackedPaths(root);
+    return {
+        exists: (rel) => fs.existsSync(path.join(root, rel)),
+        read: (rel) => {
+            try {
+                return fs.readFileSync(path.join(root, rel), 'utf8');
+            } catch {
+                return null;
+            }
+        },
+        ...(paths === null ? {} : { paths }),
+    };
+}
+
+const USAGE =
+    'usage: analysis_validate --run <run-dir> --root <project-root> [--content-only] [<file>…]\n' +
+    '       analysis_validate --estate [--root <project-root>] <file>…\n';
+
+/**
+ * `--estate [--root <dir>] <file>…` checks only the estate section, without a
+ * run: for roadmaps a producer drafts outside the emit stage, whose shape the
+ * other content checks were not written for.
+ */
+function estateMain(argv: readonly string[]): number {
+    const root = flag(argv, 'root') ?? process.cwd();
+    const files = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--root');
+    if (files.length === 0) {
+        process.stderr.write(USAGE);
+        return 2;
+    }
+    try {
+        const bodies = new Map(files.map((f) => [path.basename(f), fs.readFileSync(f, 'utf8')] as const));
+        const io = estateIo(root);
+        const failures = [...bodies].flatMap(([name, body]) => estateFailures(body, name, { siblings: bodies, ...io }));
+        for (const f of failures) process.stdout.write(`${f}\n`);
+        process.stdout.write(`analysis_validate --estate: ${failures.length === 0 ? 'clean' : `${String(failures.length)} failure(s)`}\n`);
+        return failures.length === 0 ? 0 : 1;
+    } catch (err) {
+        process.stderr.write(`analysis_validate: ${err instanceof Error ? err.message : String(err)}\n`);
+        return 2;
+    }
+}
+
 /**
  * `analysis_validate --run <run-dir> --root <project-root> [--content-only] [<emitted file>…]`.
  * `--content-only` skips the five tree gates and says so: they read this
  * package's tree, so on another project they check nothing of it.
  */
 export function main(argv: readonly string[] = process.argv.slice(2)): number {
+    if (argv.includes('--estate')) return estateMain(argv);
     const runDir = flag(argv, 'run');
     const root = flag(argv, 'root');
     if (runDir === null || root === null) {
-        process.stderr.write('usage: analysis_validate --run <run-dir> --root <project-root> [--content-only] [<file>…]\n');
+        process.stderr.write(USAGE);
         return 2;
     }
     const valued = new Set([runDir, root]);

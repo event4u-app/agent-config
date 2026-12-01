@@ -7,6 +7,7 @@ import { parse as parseYaml } from 'yaml';
 
 import { extractWorkflowCall, verdict as arenaRouteVerdict } from '../../src/scripts/hooks/arena_route_hook.js';
 import { verdictFor as credentialReadVerdict } from '../../src/scripts/hooks/block_credential_reads.js';
+import { verdictFor as agentArtifactVerdict } from '../../src/scripts/hooks/block_agent_artifact_commits.js';
 import { check_envelope as kernelRuleGuard } from '../../src/scripts/hooks/block_kernel_rule_writes.js';
 import { check_envelope as plumbingGuard } from '../../src/scripts/hooks/block_plumbing_writes.js';
 
@@ -41,6 +42,10 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
  * to `Workflow` by its manifest `tools:`, so an edit of either path never
  * reaches it; the case below also sends the three envelopes through its
  * verdict and asserts no refusal, since its verdict refuses only a Workflow.
+ * `block-agent-artifact-commits` (bound 2026-11-30) can deny, and refuses only a
+ * `git add` / `git commit` that would commit an ignored path with an `agents`
+ * segment; the case below sends the three envelopes through its `verdictFor`
+ * for both paths and asserts no refusal (none of them is a git invocation).
  *
  * When the last case fails because a concern was bound: if it can deny (its
  * manifest `severity` is `blocking`), send an edit of both paths through the
@@ -50,6 +55,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
  */
 const REVIEWED_PRE_TOOL_USE = [
     'arena-route',
+    'block-agent-artifact-commits',
     'block-config-weakening',
     'block-credential-reads',
     'block-kernel-rule-writes',
@@ -128,6 +134,12 @@ describe('the two guards the gate header names', () => {
     it.each(UNGUARDED)('the credential-read guard does not deny an edit of %s', (rel) => {
         for (const env of envelopes(rel)) {
             expect(credentialReadVerdict(env.tool_name, env.tool_input), env.tool_name).toBeNull();
+        }
+    });
+
+    it.each(UNGUARDED)('the agent-artifact commit guard does not deny an edit of %s', (rel) => {
+        for (const env of envelopes(rel)) {
+            expect(agentArtifactVerdict({ payload: env, cwd: REPO }), env.tool_name).toBeNull();
         }
     });
 

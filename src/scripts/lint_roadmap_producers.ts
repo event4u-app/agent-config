@@ -1,6 +1,7 @@
 #!/usr/bin/env tsx
 /**
- * Every roadmap producer ends in closure — mechanically, not by convention.
+ * Every roadmap producer reconciles the estate and ends in closure —
+ * mechanically, not by convention.
  *
  * A command that produces a plan and hands it back with open decisions in it
  * has moved those decisions into execution, where meeting one costs a run.
@@ -16,6 +17,13 @@
  * `closure_scan` detector it runs. Deliberately a reference check rather than
  * a prose check: prose drifts, and a gate that guesses at intent from wording
  * is the detector that gets weakened until it finds nothing.
+ *
+ * The second obligation is the inward half of the plan: before it adds, a
+ * producer reconciles what already exists in the area it touches. It is
+ * discharged the same way — the body references the shared obligation
+ * (`contexts/execution/estate-reconciliation.md`) or the stand-alone check
+ * that enforces it (`analysis_validate --estate`). Both obligations are judged
+ * separately, so a producer missing both is told about both.
  *
  * Exit codes: 0 clean · 1 violations · 2 internal error / bad argv.
  */
@@ -40,6 +48,12 @@ export const CLOSURE_REFS: readonly RegExp[] = [
     /\bclosure_scan\b/,
 ];
 
+/** Either the shared obligation or its stand-alone check discharges the estate pass. */
+export const ESTATE_REFS: readonly RegExp[] = [
+    /contexts\/execution\/estate-reconciliation\.md/,
+    /analysis_validate\s+--estate\b/,
+];
+
 export interface Violation {
     readonly file: string;
     readonly reason: string;
@@ -59,19 +73,34 @@ export function endsInClosure(text: string): boolean {
     return CLOSURE_REFS.some((re) => re.test(text));
 }
 
+export function reconcilesEstate(text: string): boolean {
+    return ESTATE_REFS.some((re) => re.test(text));
+}
+
 export function checkFile(rel: string, text: string): Violation[] {
     if (!declaresProducer(text)) return [];
-    if (endsInClosure(text)) return [];
-    return [
-        {
+    const out: Violation[] = [];
+    if (!endsInClosure(text)) {
+        out.push({
             file: rel,
             reason:
                 'declares `produces_roadmap: true` and does not end in the closure pass — ' +
                 'a producer hands back an execution contract, not a plan with open decisions ' +
                 'in it. Reference `/challenge-me closure` (or the `closure_scan` detector) ' +
                 'as the command’s last step.',
-        },
-    ];
+        });
+    }
+    if (!reconcilesEstate(text)) {
+        out.push({
+            file: rel,
+            reason:
+                'declares `produces_roadmap: true` and does not reconcile the estate — a plan ' +
+                'that only adds grows the area it touches. Link ' +
+                '`contexts/execution/estate-reconciliation.md` (or run `analysis_validate --estate`) ' +
+                'where the command drafts its roadmap.',
+        });
+    }
+    return out;
 }
 
 function _walk(dir: string, out: string[]): void {
@@ -101,7 +130,7 @@ function _repoRoot(): string {
 function _usage(): string {
     return (
         `usage: ${_PROG} [-h] [--quiet] [--json] [--self-test]\n\n` +
-        `Every command declaring \`produces_roadmap: true\` ends in the closure pass.\n`
+        `Every command declaring \`produces_roadmap: true\` reconciles the estate and ends in the closure pass.\n`
     );
 }
 
@@ -159,26 +188,29 @@ export function main(argv?: readonly string[]): number {
         return violations.length ? 1 : 0;
     }
     if (violations.length) {
-        process.stderr.write(`❌  ${_PROG}: ${violations.length} producer(s) do not end in closure\n`);
+        process.stderr.write(`❌  ${_PROG}: ${violations.length} producer obligation(s) unmet\n`);
         for (const v of violations) process.stderr.write(`   ${v.file} — ${v.reason}\n`);
         return 1;
     }
     if (!quiet) {
         process.stdout.write(
-            `✅  ${_PROG}: ${producers.length} roadmap producer(s), all ending in closure\n`,
+            `✅  ${_PROG}: ${producers.length} roadmap producer(s), all reconciling the estate and ending in closure\n`,
         );
     }
     return 0;
 }
 
-/** Both directions in-process: a producer without closure reds, one with it does not. */
+/** Both directions in-process, for each obligation: a producer missing one reds, one meeting both does not. */
 function _selfTest(): number {
-    const withClosure = '---\nname: x\nproduces_roadmap: true\n---\n\nRun `/challenge-me closure`.\n';
-    const without = '---\nname: x\nproduces_roadmap: true\n---\n\nHand the plan back.\n';
+    const estate = 'Reconcile per `contexts/execution/estate-reconciliation.md`.';
+    const both = `---\nname: x\nproduces_roadmap: true\n---\n\n${estate}\n\nRun \`/challenge-me closure\`.\n`;
+    const noClosure = `---\nname: x\nproduces_roadmap: true\n---\n\n${estate}\n\nHand the plan back.\n`;
+    const noEstate = '---\nname: x\nproduces_roadmap: true\n---\n\nRun `/challenge-me closure`.\n';
     const notAProducer = '---\nname: x\n---\n\nHand the plan back.\n';
     const failures: string[] = [];
-    if (checkFile('a.md', without).length === 0) failures.push('a producer without closure did not red');
-    if (checkFile('b.md', withClosure).length !== 0) failures.push('a producer with closure red');
+    if (checkFile('a.md', noClosure).length !== 1) failures.push('a producer without closure did not red once');
+    if (checkFile('d.md', noEstate).length !== 1) failures.push('a producer without the estate pass did not red once');
+    if (checkFile('b.md', both).length !== 0) failures.push('a producer meeting both obligations red');
     if (checkFile('c.md', notAProducer).length !== 0) failures.push('a non-producer was judged');
     if (failures.length) {
         for (const f of failures) process.stderr.write(`❌  ${_PROG} --self-test: ${f}\n`);

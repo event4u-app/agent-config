@@ -5,6 +5,7 @@ pack: analysis-workbench
 visibility: internal
 sub: reference
 cluster: analyze
+produces_roadmap: true
 replaces: [analyze-repo, analyze:repo, analyze-reference-repo, analyze:reference-repo]
 skills: [project-analyzer, learning-to-rule-or-skill]
 description: Analyze an external reference repository (competitor, inspiration, peer) and produce a structured comparison + adoption plan for this project.
@@ -408,7 +409,7 @@ own lens, and the lens is what makes the loop worth its cost:
 |---|---|---|
 | 1 | **Coverage** | What was missed? What was wrongly marked absent? Which rows rest on a weak anchor — no `file:line`, or one that no longer resolves? |
 | 2 | **Adversary** | Was the *form* copied instead of the principle? Is this only *different* rather than *better*? Does this package already solve it elsewhere? What does it cost in tokens, surface and maintenance? |
-| 3 | **Overbuild & sequencing** | Resolve contradictions between the first two. Fold duplicates. Cut the speculative to the smallest rung that delivers each item, and say in what order the survivors land. Bind every remaining line to evidence on **both** sides. |
+| 3 | **Overbuild & sequencing** | Resolve contradictions between the first two. Fold duplicates. Cut the speculative to the smallest rung that delivers each item, and say in what order the survivors land. Bind every remaining line to evidence on **both** sides. Then turn inward: every existing artifact and open roadmap the local scope terms match gets its disposition, and every ADOPT/ADAPT item names what it replaces (`estate-reconciliation`). |
 
 Each loop takes as input **both** the previous analysis **and** the previous
 roadmap draft — a finding that changed the analysis but not the roadmap is a
@@ -557,6 +558,12 @@ keeps its block and records the zero (§ 5b).
 ### ALREADY
 ### UNCLEAR
 
+## Estate reconciliation
+
+{The section `estate-reconciliation` defines, for the local scope. ALREADY
+says the reference adds nothing we lack; this says what of ours is kept,
+merged, replaced in stages or handed to the owner.}
+
 ## Unanchored observations
 
 {Optional — an analysis with zero unanchored observations is a success, not an
@@ -611,6 +618,16 @@ reachable; it does not make it automatic.
 > 4. Deep-dive on one axis — say which
 
 Never create the roadmap without explicit confirmation.
+
+A drafted roadmap declares `origin: analyze:reference`, carries the analysis
+document's `## Estate reconciliation` section
+([`estate-reconciliation`](../../contexts/execution/estate-reconciliation.md)),
+and passes `./scripts-run src/scripts/analysis_validate --estate --root . <roadmap>`
+before it is offered. Option 2 lands the findings as a **new phase** of the
+named roadmap and adds or updates that roadmap's section. Then, with
+`planning.closure_pass` active (missing = `true`), run `/challenge-me closure`
+on it (`./scripts-run src/scripts/closure_scan <roadmap-path>`) before handing
+back. In this repository the CI pipeline refuses either form without the section.
 
 #### The landed roadmap is named after the defect, never after the source
 

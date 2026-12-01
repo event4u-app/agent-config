@@ -55,6 +55,14 @@ Loop N/M — <lens> — <falsifiable goal> — inputs: <…> — must produce: <
    recorded.
 3. **overbuild-sequencing** — the smallest rung, duplicates folded, order.
 
+The lenses also carry the inward half of every plan,
+[`estate-reconciliation`](estate-reconciliation.md): **coverage** names the
+scope terms and lists the existing artifacts, open roadmaps and sibling copies
+they match; **adversary** asks of each why it exists and who uses it;
+**overbuild-sequencing** gives each one disposition. Every roadmap a door emits
+declares `origin: analyze:<door>` and carries the `## Estate reconciliation`
+section.
+
 Loops 4–5 (`--loops`, cap 5) run only while the previous loop added a top-tier
 item. The summary prints the real loop count.
 
@@ -88,6 +96,7 @@ a substitute for it.
 ```bash
 ./scripts-run src/scripts/analysis_target                 # the scope line
 ./scripts-run src/scripts/analysis_validate --run <run-dir> --root <project-root> <emitted file>…
+./scripts-run src/scripts/analysis_validate --estate --root <project-root> <roadmap>…   # estate section only, no run
 ./scripts-run src/scripts/analysis_run_record --run <run-dir>   # checks run.json
 ```
 

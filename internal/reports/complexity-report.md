@@ -25,13 +25,13 @@ This is a soft ratchet, not a gate: no feature carries a per-change declaration 
 
 ## Delta vs previous report
 
-Previous report generated: 2026-11-03.
+Previous report generated: 2026-12-01.
 
 | Metric | Previous | Current | Δ |
 |---|---|---|---|
-| Active settings axes | 139 | 146 | +7 |
+| Active settings axes | 146 | 146 | 0 |
 | Runtime-state surfaces | 75 | 75 | 0 |
-| Cross-subsystem dependency edges | 314 | 292 | -22 |
+| Cross-subsystem dependency edges | 292 | 292 | 0 |
 | Always-loaded rule bytes | 29,425 | 29,425 | 0 |
 | Gate mentions (total) | 86 | 86 | 0 |
 | Rule→skill coupling (backlinks) | 116 | 116 | 0 |

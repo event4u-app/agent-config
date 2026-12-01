@@ -401,6 +401,11 @@ NEVER HAND BACK A PLAN CARRYING A DECISION PLANNING COULD HAVE CLOSED.
 Declared by `produces_roadmap: true` in the frontmatter and enforced by
 `lint_roadmap_producers`: a producer that does not end here reds CI.
 
+Before the closure pass, the roadmap reconciles its estate per [`estate-reconciliation`](../../contexts/execution/estate-reconciliation.md):
+`origin: feature:plan` in its frontmatter, the `## Estate reconciliation` section
+and the foresight checks, verified with
+`./scripts-run src/scripts/analysis_validate --estate --root . <roadmap-path>`.
+
 Read `planning.closure_pass` (missing = `true`). When active, run
 `/challenge-me closure` on the
 roadmap this command just produced, before handing back:
