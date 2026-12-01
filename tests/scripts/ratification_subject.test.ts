@@ -17,6 +17,7 @@ import {
     classifyPaths,
     expectedSubjectFor,
 } from '../../src/scripts/check_kernel_edit_ratified.js';
+import { packageAsToplevel } from '../_lib/package_as_toplevel.js';
 import { commitAll, writeEmptyConsequenceClass } from './ratification_git_fixture.js';
 
 function tmpTree(files: Readonly<Record<string, string>>): string {
@@ -346,14 +347,25 @@ describe('the covered list and the digest come from one classification', () => {
         // reached the classifier.
         // An explicit base: this checkout is the gate's own tree, whose base
         // side is read at a ref, and a shallow CI clone carries no `origin/main`.
-        const reading = expectedSubjectFor([DERIVED_ONLY, 'README.md'], process.cwd(), 'HEAD', 'HEAD');
+        //
+        // The digest refuses a package that is not its repository's top level,
+        // by design (ADR-268/281/282). Where this package sits in a larger
+        // repository, the fixture is its own tree at HEAD as a top level —
+        // the layout the gate accepts — never a relaxed gate.
+        const checkout = packageAsToplevel(process.cwd());
+        let reading: ReturnType<typeof expectedSubjectFor>;
+        try {
+            reading = expectedSubjectFor([DERIVED_ONLY, 'README.md'], checkout.root, 'HEAD', 'HEAD');
+        } finally {
+            checkout.cleanup();
+        }
         expect(reading.gatedFiles).toEqual([DERIVED_ONLY]);
         expect(reading.digest).toMatch(/^[0-9a-f]{64}$/);
 
         // The half that makes the fixture load-bearing: with no derived list
         // the same path is not gated at all.
         expect(gatedFilesOf([DERIVED_ONLY], [])).toEqual([]);
-    });
+    }, 120_000);
 });
 
 describe('the import cycle stays survivable, and a regression reds here', () => {

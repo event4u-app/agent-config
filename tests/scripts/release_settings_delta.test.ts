@@ -327,7 +327,12 @@ describe('release settings delta — the released surface', () => {
             // carry them — and, behind a merge that is TREESAME on the file,
             // every older cut as well. The check would then pass by not
             // looking.
-            log = git(['log', '--full-history', '--format=%H', '--diff-filter=M', '--', SETTINGS_SURFACE_FIXTURE_REL]);
+            //
+            // Two pathspecs: the file where it is now, and — where the package
+            // sits in a subdirectory of a larger repository it was moved into
+            // — where it was while the package WAS the repository. At the
+            // package's own root both name the same path.
+            log = git(['log', '--full-history', '--format=%H', '--diff-filter=M', '--', SETTINGS_SURFACE_FIXTURE_REL, `:(top)${SETTINGS_SURFACE_FIXTURE_REL}`]);
         } catch (e) {
             // History does not reach back that far (an exported tree, a
             // shallow fetch). The writer-set assertion above still holds;
@@ -338,12 +343,18 @@ describe('release settings delta — the released surface', () => {
             t.skip('no git history reachable for the history half');
             return;
         }
+        const prefix = git(['rev-parse', '--show-prefix']);
+        // The file at `rev`: under the package's path, or at the top for a
+        // commit from before the package moved into a subdirectory.
         const blobAt = (rev: string): string => {
-            try {
-                return git(['rev-parse', `${rev}:${SETTINGS_SURFACE_FIXTURE_REL}`]);
-            } catch {
-                return '';
+            for (const p of [`${prefix}${SETTINGS_SURFACE_FIXTURE_REL}`, SETTINGS_SURFACE_FIXTURE_REL]) {
+                try {
+                    return git(['rev-parse', '--verify', '--quiet', `${rev}:${p}`]);
+                } catch {
+                    /* not at this path in `rev` */
+                }
             }
+            return '';
         };
         const wrongBlob = blobAt(offender);
         const restoredBlob = blobAt(`${offender}^`);
@@ -354,7 +365,7 @@ describe('release settings delta — the released surface', () => {
         let repairSeen = 0;
         for (const sha of log.split('\n').filter(Boolean)) {
             const touched = git(['show', '--name-only', '--format=', sha]).split('\n').filter(Boolean);
-            if (touched.includes('package.json')) continue;
+            if (touched.includes('package.json') || touched.includes(`${prefix}package.json`)) continue;
             if (sha === offender) {
                 offenderSeen += 1;
             } else if (blobAt(`${sha}^`) === wrongBlob && blobAt(sha) === restoredBlob) {
