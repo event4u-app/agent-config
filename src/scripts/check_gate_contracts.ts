@@ -28,6 +28,7 @@ import { runGateCli, runSelfTest } from './_lib/gate_self_test.js';
 import { reportScanned } from './_lib/scan_scope.js';
 import { exitOnDeadScope } from './_lib/dead_scope_exit.js';
 import { nodeBin } from './_lib/node_bin.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const REPO_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const GATE = 'check_gate_contracts';
@@ -63,7 +64,7 @@ function readPermissive(root: string): string[] {
 }
 
 function git(root: string, args: string[]): { ok: boolean; out: string } {
-    const r = spawnSync('git', args, { cwd: root, encoding: 'utf-8' });
+    const r = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: root, encoding: 'utf-8' });
     return { ok: r.status === 0, out: r.stdout ?? '' };
 }
 
@@ -96,7 +97,7 @@ function selfTest(): number {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-contracts-'));
         roots.push(dir);
         const sh = (args: string[]): void => {
-            spawnSync('git', args, { cwd: dir });
+            spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: dir });
         };
         fs.mkdirSync(path.join(dir, 'src', 'scripts'), { recursive: true });
         fs.mkdirSync(path.join(dir, 'src', 'config'), { recursive: true });

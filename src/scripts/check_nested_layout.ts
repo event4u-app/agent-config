@@ -23,10 +23,16 @@
  *   - a scan count that is zero in one layout and not in the other.
  *
  * The nested repository also carries a commit outside the package, so a gate
- * that reads the whole repository's diff instead of the package's is visible.
+ * that reads the whole repository's diff instead of the package's is visible;
+ * an `origin` of its own, so a gate that takes "the repository's" name for the
+ * package's is visible; and a host's worth of files beside the package, so a
+ * whole-repository read with Node's default 1 MiB buffer is visible. The root
+ * repository's `origin` is the package's own repository, as at its real root.
+ * Neither remote is reachable: `protocol.allow=never` refuses every fetch.
  *
  * The gate list is the leaf tasks of `task ci` minus the exclusions in
- * `src/config/nested-layout-gates.json`, each with its reason.
+ * `src/config/nested-layout-gates.json`, each with its reason, plus the test
+ * files listed there, each run by vitest in both layouts.
  *
  * Usage:
  *   ./scripts-run src/scripts/check_nested_layout [--gates a,b] [--shard k/n]
@@ -70,10 +76,47 @@ export const PROBE_FILES: Readonly<Record<string, string>> = {
 /** A file the change commit adds OUTSIDE the package (nested layout only). */
 export const OUTSIDE_FILE = { path: 'apps/other/src/outside.ts', body: 'export const outside = 1;\n' };
 
+/**
+ * `origin` of the outer repository. A real host repository has one, and a gate
+ * that reads the identity of "the repository" from it reports the host's name
+ * where it meant the package's — the scratch repository without a remote hid
+ * exactly that (check-portability, 881 findings in the real import).
+ */
+export const OUTER_ORIGIN = 'git@github.com:example/parent-platform.git';
+
+/**
+ * Files the outer repository carries besides the package, so a whole-repository
+ * listing, diff or archive is the size a real host produces: a child `git` read
+ * with the default 1 MiB `maxBuffer` dies with ENOBUFS there, and the scratch
+ * repository with one extra file never showed it.
+ */
+export const OUTER_FILLER = { dir: 'apps/filler/src', count: 20_000 };
+
+/** `origin` of the root layout: the package's own repository, as at its real root. */
+export function packageOrigin(repoRoot: string): string | null {
+    try {
+        const repo = (JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')) as { repository?: unknown }).repository;
+        const url = typeof repo === 'string' ? repo : typeof (repo as { url?: unknown } | undefined)?.url === 'string' ? (repo as { url: string }).url : '';
+        return url === '' ? null : url.replace(/^git\+/, '');
+    } catch {
+        return null;
+    }
+}
+
 export interface GateConfig {
     root_task: string;
     exclude: Record<string, string>;
     exit_only: Record<string, string>;
+    /** Test files run in both layouts as gates of their own (`test:<file>`), compared by exit code. */
+    test_files?: Record<string, string>;
+}
+
+/** Prefix of a gate that is one vitest file, not a task. */
+export const TEST_GATE_PREFIX = 'test:';
+
+/** The gate name of a test file. */
+export function testGate(file: string): string {
+    return `${TEST_GATE_PREFIX}${file}`;
 }
 
 export interface GateRun {
@@ -186,7 +229,12 @@ function copyTree(repoRoot: string, files: string[], dest: string): void {
         fs.mkdirSync(path.dirname(to), { recursive: true });
         const st = fs.lstatSync(from);
         if (st.isSymbolicLink()) fs.symlinkSync(fs.readlinkSync(from), to);
-        else if (st.isFile()) fs.copyFileSync(from, to);
+        else if (st.isFile()) {
+            fs.copyFileSync(from, to);
+            // The source's mtime, not the copy's: gates that compare a projection's
+            // age with its source's would otherwise read the order of this loop.
+            fs.utimesSync(to, st.atime, st.mtime);
+        }
     }
 }
 
@@ -219,6 +267,11 @@ export function buildLayout(
     if (nested) {
         writeFile(path.join(top, 'package.json'), '{ "name": "nested-layout-host", "private": true }\n');
         writeFile(path.join(top, 'README.md'), '# host repository of the nested-layout check\n');
+        const filler = path.join(top, OUTER_FILLER.dir);
+        fs.mkdirSync(filler, { recursive: true });
+        for (let i = 0; i < OUTER_FILLER.count; i++) {
+            fs.writeFileSync(path.join(filler, `host_module_${String(i).padStart(5, '0')}.ts`), `export const m${i} = ${i};\n`);
+        }
     }
     const modules = path.join(repoRoot, 'node_modules');
     if (fs.existsSync(modules)) fs.symlinkSync(modules, path.join(hoist && nested ? top : pkg, 'node_modules'));
@@ -230,9 +283,18 @@ export function buildLayout(
         ['commit.gpgsign', 'false'],
         ['tag.gpgsign', 'false'],
         ['core.hooksPath', '/dev/null'],
+        // No detached auto-gc after the 20,000-file commit: it keeps writing into
+        // .git while the scratch tree is being removed (ENOTEMPTY on macOS).
+        ['gc.auto', '0'],
+        ['maintenance.auto', 'false'],
+        // The remote below is a name, never a place: no gate may reach the network.
+        ['protocol.allow', 'never'],
+        ['protocol.file.allow', 'always'],
     ] as const) {
         git(top, ['config', k, v]);
     }
+    const origin = nested ? OUTER_ORIGIN : packageOrigin(repoRoot);
+    if (origin !== null) git(top, ['remote', 'add', 'origin', origin]);
     git(top, ['add', '-A']);
     git(top, ['commit', '-q', '--no-verify', '-m', 'chore: base']);
     const base = git(top, ['rev-parse', 'HEAD']).trim();
@@ -249,10 +311,19 @@ export function buildLayout(
 // Running and comparing
 // ---------------------------------------------------------------------------
 
-/** The environment every gate runs in: pinned clock, no inherited git or CI event. */
-export function gateEnv(asOf: string, base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+/**
+ * The environment every gate runs in: pinned clock, no inherited git or CI
+ * event, and no forge. The two `origin`s name different repositories — one of
+ * them real — so a gate that asks GitHub about "this repository" would get two
+ * different answers for a reason that is not the layout. With no token and an
+ * empty gh configuration both layouts get the same "gh could not answer".
+ */
+export function gateEnv(asOf: string, base: NodeJS.ProcessEnv = process.env, ghConfigDir?: string): NodeJS.ProcessEnv {
     const env = gitEnv(base);
-    for (const k of Object.keys(env)) if (k.startsWith('GITHUB_') && k !== 'GITHUB_TOKEN') delete env[k];
+    for (const k of Object.keys(env)) if (k.startsWith('GITHUB_')) delete env[k];
+    for (const k of ['GH_TOKEN', 'GH_ENTERPRISE_TOKEN', 'GITHUB_ENTERPRISE_TOKEN']) delete env[k];
+    if (ghConfigDir !== undefined) env.GH_CONFIG_DIR = ghConfigDir;
+    env.GH_PROMPT_DISABLED = '1';
     env.AC_AS_OF = asOf;
     env.LINT_BASE = 'origin/main';
     env.NO_COLOR = '1';
@@ -262,10 +333,18 @@ export function gateEnv(asOf: string, base: NodeJS.ProcessEnv = process.env): No
 
 export function runGate(layout: Layout, gate: string, env: NodeJS.ProcessEnv, timeoutS: number): Promise<GateRun> {
     return new Promise((resolve) => {
-        const child = spawn('task', [gate], { cwd: layout.pkg, env, stdio: ['ignore', 'pipe', 'pipe'] });
-        let output = '';
-        child.stdout.on('data', (d: Buffer) => (output += d.toString('utf8')));
-        child.stderr.on('data', (d: Buffer) => (output += d.toString('utf8')));
+        // A test-file gate runs vitest through npx, which finds the binary in a hoisted node_modules too.
+        const [cmd, args]: [string, string[]] = gate.startsWith(TEST_GATE_PREFIX)
+            ? ['npx', ['--no-install', 'vitest', 'run', gate.slice(TEST_GATE_PREFIX.length)]]
+            : ['task', [gate]];
+        const child = spawn(cmd, args, { cwd: layout.pkg, env, stdio: ['ignore', 'pipe', 'pipe'] });
+        // Each stream on its own: interleaved as they arrive, a chunk of one could
+        // land inside a line of the other, and where it landed was the race, not
+        // the gate (check-source-size-budget, one long stderr line split in CI).
+        let stdout = '';
+        let stderr = '';
+        child.stdout.on('data', (d: Buffer) => (stdout += d.toString('utf8')));
+        child.stderr.on('data', (d: Buffer) => (stderr += d.toString('utf8')));
         let timedOut = false;
         const timer = setTimeout(() => {
             timedOut = true;
@@ -273,7 +352,7 @@ export function runGate(layout: Layout, gate: string, env: NodeJS.ProcessEnv, ti
         }, timeoutS * 1000);
         child.on('close', (code) => {
             clearTimeout(timer);
-            resolve({ code, timedOut, output });
+            resolve({ code, timedOut, output: stderr === '' ? stdout : `${stdout}\n${stderr}` });
         });
         child.on('error', (err) => {
             clearTimeout(timer);
@@ -451,7 +530,14 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
             return 2;
         }
     }
-    const listed = args.gates ?? all.filter((g) => !Object.hasOwn(config.exclude, g));
+    const testFiles = Object.keys(config.test_files ?? {});
+    for (const f of testFiles) {
+        if (!fs.existsSync(path.join(repoRoot, f))) {
+            process.stderr.write(`check_nested_layout: test file '${f}' does not exist — stale config\n`);
+            return 2;
+        }
+    }
+    const listed = args.gates ?? [...all.filter((g) => !Object.hasOwn(config.exclude, g)), ...testFiles.map(testGate)];
     const gates = args.shard === null ? listed : shardOf(listed, args.shard[0], args.shard[1]);
     try {
         assertScanned({ gate: 'check_nested_layout', scanned: gates.length, units: 'gate(s)', roots: [`task ${config.root_task}`] });
@@ -465,14 +551,17 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
         return 0;
     }
 
-    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-nested-layout-'));
+    // Real path: vitest resolves a file filter against its real root, so /var/… (a symlink on macOS) would match no file.
+    const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ac-nested-layout-')));
     const files = trackedFiles(repoRoot);
     const left = buildLayout(repoRoot, files, path.join(scratch, 'root'), false, false);
     const right = args.calibrate
         ? buildLayout(repoRoot, files, path.join(scratch, 'root2'), false, false)
         : buildLayout(repoRoot, files, path.join(scratch, 'nested'), true, args.hoist);
     // Both layouts read one pinned clock, so a dated verdict cannot differ between them.
-    const env = gateEnv(asOf().toISOString());
+    const ghConfig = path.join(scratch, 'gh-config');
+    fs.mkdirSync(ghConfig);
+    const env = gateEnv(asOf().toISOString(), process.env, ghConfig);
     process.stdout.write(
         `check_nested_layout: ${gates.length} gate(s), ${files.length} tracked file(s), ` +
             `${args.calibrate ? 'calibrate (root twice)' : `nested at ${NESTED_PREFIX}${args.hoist ? ', node_modules hoisted' : ''}`}\n`,
@@ -491,7 +580,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
             normalise(a.output, left, repoRoot),
             b,
             normalise(b.output, right, repoRoot),
-            Object.hasOwn(config.exit_only, gate),
+            Object.hasOwn(config.exit_only, gate) || gate.startsWith(TEST_GATE_PREFIX),
         );
         findings.push(...f);
         done++;

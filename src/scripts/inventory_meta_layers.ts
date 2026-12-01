@@ -32,6 +32,7 @@ import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 // src/scripts/inventory_meta_layers.ts → parents[2] is the repo root.
@@ -70,7 +71,7 @@ function _lastTouched(p: string): string {
         const out = spawnSync(
             'git',
             ['log', '-1', '--format=%ad', '--date=short', '--', p],
-            { cwd: REPO_ROOT, encoding: 'utf-8', timeout: 10000 },
+            { maxBuffer: GIT_MAX_BUFFER, cwd: REPO_ROOT, encoding: 'utf-8', timeout: 10000 },
         );
         if (out.error) return 'unknown';
         return (out.stdout ?? '').trim() || 'untracked';

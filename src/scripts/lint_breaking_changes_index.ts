@@ -34,6 +34,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { pendingRowCommits } from './_lib/breaking_pending.js';
 import { assertScanned, DeadScopeError } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 // src/scripts/lint_breaking_changes_index.ts → two levels up is the repo root.
@@ -142,7 +143,7 @@ export function evaluate(
 // ─── git helpers (CLI only) ──────────────────────────────────────────────────
 
 function _git(...args: string[]): string {
-    const proc = spawnSync('git', args, { cwd: REPO_ROOT, encoding: 'utf-8' });
+    const proc = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: REPO_ROOT, encoding: 'utf-8' });
     return (proc.stdout as string | null) ?? '';
 }
 

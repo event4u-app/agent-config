@@ -35,6 +35,7 @@ import YAML from 'yaml';
 
 import { SRC_SKILLS } from './_lib/agent_src.js';
 import { DeadScopeError, assertScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 // Path(__file__).resolve().parent.parent.parent — repo root (three dirs up).
@@ -229,7 +230,7 @@ function _rglobSorted(root: string, name: string): string[] {
 
 /** Mirror `_git(args)` — exit 3 with the same stderr text on failure. */
 function _git(args: string[]): string {
-    const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', timeout: 15000 });
+    const r = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: ROOT, encoding: 'utf8', timeout: 15000 });
     if (r.error) {
         // FileNotFoundError / TimeoutExpired path.
         process.stderr.write(`❌  git ${args.join(' ')} failed: ${r.error.message}\n`);

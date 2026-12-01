@@ -72,6 +72,7 @@ import { parseVerifyClause } from './_lib/verify_clause.js';
 import { resolveBaseRef } from './_lib/ratchet_base_ref.js';
 import { reportScanned, DeadScopeError } from './_lib/scan_scope.js';
 import { runGateCli, runSelfTest, type SelfTestCase } from './_lib/gate_self_test.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = path.resolve(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(path.dirname(_HERE), '..', '..');
@@ -292,7 +293,7 @@ function fixture(opts: { base: string; added: readonly string[] }): number {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-delta-'));
     try {
         const run = (...args: string[]): void => {
-            const r = spawnSync('git', args, { cwd: dir, encoding: 'utf-8' });
+            const r = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: dir, encoding: 'utf-8' });
             if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);
         };
         const write = (rel: string, body: string): void => {

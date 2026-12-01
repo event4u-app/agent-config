@@ -32,6 +32,7 @@ import { reportScanned } from './_lib/scan_scope.js';
 import { classifyPaths } from './classify_change_risk.js';
 import { isStructurallySafe, parseReceipt } from './_lib/depth_flip.js';
 import { DEPTH_TABLE_REL, loadDepthTable, type DepthTable } from './step_receipt.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(_HERE), '..', '..');
@@ -115,7 +116,7 @@ function diffPaths(root: string, base: string): string[] {
 function selfTest(repoRoot: string): number {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'step-receipts-'));
     const git = (...args: string[]): void => {
-        const res = spawnSync('git', args, { cwd: dir, encoding: 'utf-8' });
+        const res = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: dir, encoding: 'utf-8' });
         if (res.status !== 0) {
             throw new Error(`git ${args.join(' ')}: ${res.stderr}`);
         }

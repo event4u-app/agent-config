@@ -27,6 +27,7 @@ import { ARTEFACT_REL, computeUiAudit, gitHead, type UiAuditArtefact } from '../
 import { consistencyFindings, SHADOW_REL, shadowRecord } from './design_consistency_rules.js';
 import { definedComponents, roleOfTag } from './control_roles.js';
 import { isUiPath } from './ui_surface.js';
+import { GIT_MAX_BUFFER } from './git_env.js';
 
 export interface ConsistencyNotice {
     line: number;
@@ -45,6 +46,7 @@ export function dirtyPrimitives(root: string): string[] | null {
     let status: string;
     try {
         status = execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=all'], {
+            maxBuffer: GIT_MAX_BUFFER,
             cwd: root,
             encoding: 'utf8',
             stdio: ['ignore', 'pipe', 'ignore'],

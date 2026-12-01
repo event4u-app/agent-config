@@ -157,11 +157,20 @@ export interface BuildOptions {
  */
 export function readHead(repoRoot: string): string | null {
     try {
-        let gitDir = path.join(repoRoot, '.git');
+        // The package may sit in a subdirectory of the repository (an
+        // `apps/<name>/` of a larger one), where `.git` is not beside it: the
+        // nearest ancestor that has one is the checkout HEAD belongs to.
+        let top = path.resolve(repoRoot);
+        while (!fs.existsSync(path.join(top, '.git'))) {
+            const up = path.dirname(top);
+            if (up === top) return null;
+            top = up;
+        }
+        let gitDir = path.join(top, '.git');
         if (fs.statSync(gitDir).isFile()) {
             const m = /^gitdir:\s*(.+)$/m.exec(fs.readFileSync(gitDir, 'utf-8').trim());
             if (m === null) return null;
-            gitDir = path.resolve(repoRoot, m[1] as string);
+            gitDir = path.resolve(top, m[1] as string);
         }
         // HEAD is per-worktree; REFS are not. A linked worktree's gitdir holds
         // its own HEAD and a `commondir` pointer, and `refs/` + `packed-refs`

@@ -95,6 +95,7 @@ import {
 import { resolveBaseRef } from './_lib/ratchet_base_ref.js';
 import { runSelfTest, type SelfTestCase } from './_lib/gate_self_test.js';
 import { DeadScopeError, reportScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const GATE = 'check_continuity_surface';
 
@@ -365,7 +366,7 @@ function selfTest(): number {
                     _row({ id: 'b', disposition: 'counted' }),
                 ]);
                 const git = (args: string[]): void => {
-                    spawnSync('git', args, { cwd: dir, encoding: 'utf-8' });
+                    spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: dir, encoding: 'utf-8' });
                 };
                 git(['init', '-q']);
                 git(['config', 'user.email', 'g@example.com']);

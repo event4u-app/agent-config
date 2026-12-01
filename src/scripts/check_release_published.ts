@@ -29,6 +29,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { workspaceIdentity } from './_lib/git_common_dir.js';
 import { assertWatchlistResolves, DeadScopeError } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/;
 const _HERE = fileURLToPath(import.meta.url);
@@ -37,7 +38,7 @@ const PACKAGE_JSON = path.join(REPO_ROOT, 'package.json');
 const MAIN_BRANCH = 'main';
 
 function _git(...args: string[]): [number, string] {
-    const proc = spawnSync('git', args, { encoding: 'utf8' });
+    const proc = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf8' });
     const rc = typeof proc.status === 'number' ? proc.status : 1;
     return [rc, (proc.stdout ?? '').trim()];
 }

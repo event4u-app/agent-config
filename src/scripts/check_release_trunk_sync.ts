@@ -23,6 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { workspaceIdentity } from './_lib/git_common_dir.js';
 import { assertScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const RELEASE_BRANCH_RE = /^release\/(\d+)\.(\d+)\.(\d+)$/;
 const SEMVER_TAG_RE = /^(\d+)\.(\d+)\.(\d+)$/;
@@ -31,7 +32,7 @@ const BOOTSTRAP_FILE = 'docs/contracts/release-trunk-sync.bootstrap';
 type SemVer = [number, number, number];
 
 function _git(...args: string[]): string {
-    const proc = spawnSync('git', args, { encoding: 'utf-8' });
+    const proc = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf-8' });
     if (proc.status !== 0) {
         return '';
     }

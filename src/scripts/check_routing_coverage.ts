@@ -46,7 +46,7 @@ import { fileURLToPath } from 'node:url';
 
 import { GateLedger } from './_lib/gate_ledger.js';
 import { type SelfTestCase, runGateCli, runSelfTest } from './_lib/gate_self_test.js';
-import { gitEnv } from './_lib/git_env.js';
+import { gitEnv, GIT_MAX_BUFFER } from './_lib/git_env.js';
 import { DeadScopeError, reportScanned } from './_lib/scan_scope.js';
 
 const HERE = fileURLToPath(import.meta.url);
@@ -228,7 +228,7 @@ interface GitRead {
 }
 
 function gitLines(root: string, args: string[]): GitRead {
-    const r = spawnSync('git', args, { cwd: root, encoding: 'utf-8', env: gitEnv() });
+    const r = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: root, encoding: 'utf-8', env: gitEnv() });
     return { lines: r.status === 0 ? r.stdout.split('\n') : [], ok: r.status === 0 };
 }
 
@@ -450,7 +450,7 @@ function selfTestRoot(
 function gitBaseline(root: string, edit: (root: string) => void): string {
     const env = gitEnv();
     const git = (...args: string[]): void => {
-        const r = spawnSync('git', args, { cwd: root, encoding: 'utf-8', env });
+        const r = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: root, encoding: 'utf-8', env });
         if (r.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${r.stderr}`);
     };
     git('init', '--quiet', '--initial-branch=base');
@@ -474,7 +474,7 @@ function gitBranchCommit(root: string, edit: (root: string) => void): string {
     gitBaseline(root, () => undefined);
     const env = gitEnv();
     const git = (...args: string[]): void => {
-        const r = spawnSync('git', args, { cwd: root, encoding: 'utf-8', env });
+        const r = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: root, encoding: 'utf-8', env });
         if (r.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${r.stderr}`);
     };
     git('checkout', '--quiet', '-b', 'feature');

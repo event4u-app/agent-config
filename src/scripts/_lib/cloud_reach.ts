@@ -16,6 +16,7 @@ import { execFileSync } from 'node:child_process';
 
 import { MANAGED_SIGNATURE } from './claude_settings_hooks.js';
 import type { WiringCheck } from './runtime_wiring_checks.js';
+import { GIT_MAX_BUFFER } from './git_env.js';
 
 export const CLOUD_DOC = 'docs/setup/cloud-sessions.md';
 
@@ -32,7 +33,7 @@ export interface CloudReach {
 
 function gitOut(root: string, args: string[]): string | null {
     try {
-        return execFileSync('git', args, { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+        return execFileSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
     } catch {
         return null;
     }

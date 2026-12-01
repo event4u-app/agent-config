@@ -51,6 +51,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { reportScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(_HERE), '..', '..');
@@ -132,7 +133,7 @@ export function classifyBranchWork(opts: {
 }
 
 function git(args: readonly string[]): string {
-    const r = spawnSync('git', args, { cwd: REPO_ROOT, encoding: 'utf-8' });
+    const r = spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: REPO_ROOT, encoding: 'utf-8' });
     return r.status === 0 ? (r.stdout ?? '') : '';
 }
 

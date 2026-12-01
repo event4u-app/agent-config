@@ -38,3 +38,6 @@ export function gitEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv
     }
     return env;
 }
+
+/** Re-exported from the hook-safe module, so a hook never needs this one for it. */
+export { GIT_MAX_BUFFER } from './spawn_env.js';

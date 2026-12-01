@@ -8,10 +8,10 @@
  */
 import { spawnSync } from 'node:child_process';
 
-import { gitEnv } from './git_env.js';
+import { gitEnv, GIT_MAX_BUFFER } from './git_env.js';
 
 function git(root: string, args: readonly string[]): { ok: boolean; out: string } {
-    const res = spawnSync('git', ['-C', root, ...args], { encoding: 'utf-8', env: gitEnv() });
+    const res = spawnSync('git', ['-C', root, ...args], { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf-8', env: gitEnv() });
     return { ok: res.status === 0 && typeof res.stdout === 'string', out: typeof res.stdout === 'string' ? res.stdout : '' };
 }
 

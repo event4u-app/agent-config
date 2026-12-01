@@ -22,6 +22,8 @@ import * as path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { gitEnv } from './_lib/git_env.js';
+
 type Severity = 'error' | 'warning';
 
 interface Violation {
@@ -105,19 +107,67 @@ function _exists(p: string): boolean {
     }
 }
 
-/** Auto-detect project-specific identifiers from the project context. */
-function _detect_project_identifiers(root: string): Set<string> {
-    const identifiers = new Set<string>();
-
-    // 1. Git remote URL
+/**
+ * The URL that names this project: `origin` when `root` is the git toplevel,
+ * else the `repository` of `root/package.json` — a package nested in a larger
+ * repository is named by its own manifest, not by the remote of whatever
+ * repository contains it. `null` when there is none, or outside a repository.
+ */
+function _identity_url(root: string): string | null {
+    let prefix: string;
     try {
-        const stdout = execFileSync('git', ['remote', 'get-url', 'origin'], {
+        prefix = execFileSync('git', ['rev-parse', '--show-prefix'], {
             cwd: root,
             encoding: 'utf-8',
             timeout: 5000,
             stdio: ['ignore', 'pipe', 'ignore'],
-        });
-        const url = stdout.trim();
+            env: gitEnv(),
+        }).trim();
+    } catch {
+        // Not a repository (or git missing / timed out) → no remote to read.
+        return null;
+    }
+    if (prefix !== '') return _package_repository_url(root);
+    try {
+        return execFileSync('git', ['remote', 'get-url', 'origin'], {
+            cwd: root,
+            encoding: 'utf-8',
+            timeout: 5000,
+            stdio: ['ignore', 'pipe', 'ignore'],
+            env: gitEnv(),
+        }).trim();
+    } catch {
+        // No `origin` / non-zero exit → skip.
+        return null;
+    }
+}
+
+/** `repository` of `root/package.json` — the string form or `{ url }`. */
+function _package_repository_url(root: string): string | null {
+    try {
+        const data = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf-8')) as { repository?: unknown };
+        const repo = data.repository;
+        if (typeof repo === 'string' && repo !== '') return repo;
+        if (repo !== null && typeof repo === 'object' && typeof (repo as { url?: unknown }).url === 'string') {
+            return (repo as { url: string }).url;
+        }
+    } catch {
+        // No package.json, or unreadable → no URL.
+    }
+    return null;
+}
+
+/** Auto-detect project-specific identifiers from the project context. */
+function _detect_project_identifiers(root: string): Set<string> {
+    const identifiers = new Set<string>();
+
+    // 1. The repository URL: the git remote where this package IS the
+    //    repository, the package's own `repository` field where it is nested
+    //    in a larger one — there `origin` names the outer repository, and its
+    //    name is not this package's identity (it is usually a word the docs
+    //    rightly use, so every mention would be reported).
+    const url = _identity_url(root);
+    if (url !== null) {
         // Extract from SSH: git@github.com:org/repo.git
         // Extract from HTTPS: https://github.com/org/repo.git
         const parts = url.replace(/\.git/g, '').split(/[:/]/);
@@ -137,8 +187,6 @@ function _detect_project_identifiers(root: string): Set<string> {
                 }
             }
         }
-    } catch {
-        // FileNotFoundError (git missing) / TimeoutExpired / non-zero exit → skip.
     }
 
     // 2. composer.json
@@ -899,6 +947,7 @@ export {
     type Violation,
     type Severity,
     _detect_project_identifiers,
+    _identity_url,
     _build_patterns,
     _load_forbidden_identifiers,
     check_file,

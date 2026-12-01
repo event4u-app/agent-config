@@ -86,6 +86,7 @@ import { GateLedger } from './_lib/gate_ledger.js';
 import { type SelfTestCase, runGateCli, runSelfTest } from './_lib/gate_self_test.js';
 import { resolveBaseRef } from './_lib/ratchet_base_ref.js';
 import { DeadScopeError, reportScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const HERE = fileURLToPath(import.meta.url);
 const REAL_REPO_ROOT = path.resolve(path.dirname(HERE), '..', '..');
@@ -357,6 +358,7 @@ export type ChangedScope =
 function gitOk(root: string, args: readonly string[]): boolean {
     try {
         execFileSync('git', [...args], {
+            maxBuffer: GIT_MAX_BUFFER,
             cwd: root,
             encoding: 'utf-8',
             // Silenced deliberately: outside a repo git prints its whole usage
@@ -379,6 +381,7 @@ export function changedUnits(root: string, base: string): ChangedScope {
     let out = '';
     try {
         out = execFileSync('git', ['diff', '--relative', '--name-only', `${base}...HEAD`], {
+            maxBuffer: GIT_MAX_BUFFER,
             cwd: root,
             encoding: 'utf-8',
             stdio: ['ignore', 'pipe', 'ignore'],
@@ -492,6 +495,7 @@ export function selfTest(): number {
         // diff genuinely empty, which is what those arms mean.
         const git = (...args: string[]): void => {
             execFileSync('git', args, {
+                maxBuffer: GIT_MAX_BUFFER,
                 cwd: root,
                 stdio: ['ignore', 'ignore', 'ignore'],
                 env: {

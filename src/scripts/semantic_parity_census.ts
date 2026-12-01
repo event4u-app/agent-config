@@ -59,6 +59,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { load as yamlLoad } from 'js-yaml';
 
 import { CARRIED_KEYS, PARTIAL_KEYS, classifyPortability } from './_lib/body_portable.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 export const REPO_ROOT = path.resolve(path.dirname(_HERE), '..', '..');
@@ -184,7 +185,7 @@ export function census(root: string): Census {
 
 function pin(root: string): { sha: string; date: string } {
     const git = (args: string[]): string =>
-        execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+        execFileSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: root, encoding: 'utf8' }).trim();
     try {
         return { sha: git(['rev-parse', 'HEAD']), date: git(['show', '-s', '--format=%cI', 'HEAD']) };
     } catch {

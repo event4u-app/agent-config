@@ -22,6 +22,7 @@ import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { assertScanned, DeadScopeError } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 // src/scripts/lint_no_new_atomic_commands.ts → parent.parent.parent is repo root.
@@ -127,7 +128,7 @@ function added_command_files(baseline: string): string[] {
             '--',
             COMMANDS_DIR,
         ],
-        { cwd: ROOT, encoding: 'utf-8', timeout: 15000 },
+        { maxBuffer: GIT_MAX_BUFFER, cwd: ROOT, encoding: 'utf-8', timeout: 15000 },
     );
     if (diff.error) {
         process.stderr.write(`❌  git diff failed: ${diff.error.message}\n`);
@@ -149,7 +150,7 @@ function added_command_files(baseline: string): string[] {
     const wt = spawnSync(
         'git',
         ['status', '--porcelain', '--', COMMANDS_DIR],
-        { cwd: ROOT, encoding: 'utf-8', timeout: 10000 },
+        { maxBuffer: GIT_MAX_BUFFER, cwd: ROOT, encoding: 'utf-8', timeout: 10000 },
     );
     if (!wt.error && wt.status !== null) {
         for (const line of (wt.stdout ?? '').split('\n')) {

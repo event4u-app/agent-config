@@ -8494,6 +8494,7 @@ import * as path6 from "node:path";
 import { spawnSync } from "node:child_process";
 
 // src/scripts/_lib/spawn_env.ts
+var GIT_MAX_BUFFER = 512 * 1024 * 1024;
 var DENY_EXACT = /* @__PURE__ */ new Set([
   // dynamic loader
   "LD_PRELOAD",

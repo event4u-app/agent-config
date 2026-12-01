@@ -70,7 +70,10 @@ export function newTicks(diff: string): NewTick[] {
     }
     const out: NewTick[] = [];
     for (const [file, { added, removed }] of perFile) {
-        for (const step of added) if (!removed.has(step)) out.push({ file, step });
+        // One entry per id: `stepBlock` reads the first block an id names, so a
+        // second tick of the same id in one file is the same check, and planning
+        // it twice is a ledger misuse that aborts the whole run.
+        for (const step of new Set(added)) if (!removed.has(step)) out.push({ file, step });
     }
     return out;
 }

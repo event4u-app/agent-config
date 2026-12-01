@@ -164,6 +164,7 @@ import { citesOwnerRecord, WIP_CAP } from './_lib/estate_wip.js';
 
 
 import { runGateCli, runSelfTest, type SelfTestCase } from './_lib/gate_self_test.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const GATE = 'check_estate_count';
 const BUDGET_REL = path.join('src', 'config', 'estate-count-budget.json');
@@ -895,7 +896,7 @@ function selfTest(): number {
             fs.writeFileSync(path.join(dir, rel), body, 'utf-8');
         };
         const g = (...args: string[]): void => {
-            spawnSync('git', args, { cwd: dir, encoding: 'utf-8' });
+            spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: dir, encoding: 'utf-8' });
         };
         g('init', '-q', '-b', opts.trunkless === true ? 'wip' : 'main');
         g('config', 'user.email', 'selftest@local');

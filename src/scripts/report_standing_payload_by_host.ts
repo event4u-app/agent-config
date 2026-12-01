@@ -60,6 +60,7 @@ import { loadRouter, pathOnlyRuleIds } from './_lib/rule_injection.js';
 // writes with this same function.
 import { render_windsurfrules } from './_lib/windsurf_render.js';
 import { CAP_BYTES } from './hooks/rule_inject_hook.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 // Re-exported rather than redefined: this module was their only home until the
 // payload gate needed the same sample, and two copies is how two numbers start
@@ -463,7 +464,7 @@ export function treeIsDirty(root: string): boolean {
         const out = execFileSync(
             'git',
             ['-C', root, 'status', '--porcelain', '--', RULES_DIST_REL, 'src/scripts', 'tests/eval/routing-matrix'],
-            { encoding: 'utf-8' },
+            { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf-8' },
         );
         return out.trim() !== '';
     } catch {

@@ -27,6 +27,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 
 import { artefact_roots as _artefact_roots } from './_lib/agent_src.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 
@@ -408,6 +409,7 @@ function _detect_repo_aware(cwd: string | null, spec: MapDict | null): boolean {
 
 function _run_git(cwd: string, args: string[]): string {
     const result = spawnSync('git', args, {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd,
         encoding: 'utf-8',
         timeout: 5000,

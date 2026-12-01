@@ -370,9 +370,18 @@ describe('replay — the commits the pin classed routine', () => {
     const has = (sha: string): boolean =>
         spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: REPO }).status === 0 &&
         spawnSync('git', ['cat-file', '-e', `${sha}^1^{commit}`], { cwd: REPO }).status === 0;
+    // The root the commit was made at. Nested in a larger repository, a commit
+    // from before the package moved there carries its paths from the top —
+    // the package WAS the repository then — and read from the package's
+    // directory, its diff is empty and every replay would say routine.
+    const rootAt = (sha: string): string => {
+        if (spawnSync('git', ['cat-file', '-e', `${sha}:./package.json`], { cwd: REPO }).status === 0) return REPO;
+        const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: REPO, encoding: 'utf8' }).stdout.trim();
+        return top === '' ? REPO : top;
+    };
     const replay = (sha: string): string => {
         const out: string[] = [];
-        main(['--range', `${sha}^1..${sha}`, '--root', REPO], (l) => out.push(l));
+        main(['--range', `${sha}^1..${sha}`, '--root', rootAt(sha)], (l) => out.push(l));
         return out[out.length - 1] ?? '';
     };
 

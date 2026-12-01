@@ -70,6 +70,7 @@ import { fileURLToPath } from 'node:url';
 
 import { runGateCli, runSelfTest } from './_lib/gate_self_test.js';
 import { DeadScopeError, reportScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 
@@ -339,14 +340,17 @@ export function isScannable(rel: string): boolean {
 
 function changedFiles(root: string, base: string): string[] {
     const r = spawnSync('git', ['diff', '--relative', '--name-only', '--diff-filter=ACMR', `${base}...HEAD`], {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd: root, encoding: 'utf-8',
     });
     const tracked = r.status === 0 ? r.stdout.split('\n') : [];
     const u = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd: root, encoding: 'utf-8',
     });
     const untracked = u.status === 0 ? u.stdout.split('\n') : [];
     const m = spawnSync('git', ['diff', '--relative', '--name-only', '--diff-filter=ACMR'], {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd: root, encoding: 'utf-8',
     });
     const dirty = m.status === 0 ? m.stdout.split('\n') : [];
@@ -378,6 +382,7 @@ function changedFiles(root: string, base: string): string[] {
 export function addedLineMap(root: string, base: string): Map<string, Set<number> | 'all'> {
     const out = new Map<string, Set<number> | 'all'>();
     const u = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd: root, encoding: 'utf-8',
     });
     if (u.status === 0) {
@@ -389,7 +394,7 @@ export function addedLineMap(root: string, base: string): Map<string, Set<number
         ['diff', '--relative', '--unified=0', '--diff-filter=ACMR', `${base}...HEAD`],
         ['diff', '--relative', '--unified=0', '--diff-filter=ACMR'],
     ]) {
-        const r = spawnSync('git', argv, { cwd: root, encoding: 'utf-8' });
+        const r = spawnSync('git', argv, { maxBuffer: GIT_MAX_BUFFER, cwd: root, encoding: 'utf-8' });
         if (r.status !== 0) continue;
         mergeAddedLines(out, parseAddedLines(r.stdout));
     }

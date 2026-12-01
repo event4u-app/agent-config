@@ -1,9 +1,9 @@
 {
-    "_doc": "Gate list of src/scripts/check_nested_layout.ts: the leaf tasks of `root_task`, minus `exclude`. `exit_only` gates are compared on exit code only. Every entry carries its reason; an entry naming a task that is no longer in the chain fails the check as stale.",
+    "_doc": "Gate list of src/scripts/check_nested_layout.ts: the leaf tasks of `root_task`, minus `exclude`. `exit_only` gates are compared on exit code only. Every entry carries its reason; an entry naming a task that is no longer in the chain fails the check as stale. `test_files` are run as gates of their own (`test:<file>`), by vitest in each layout, compared on exit code: the suite as a whole is excluded above, and these are the files that read git state of the package and failed only when it was nested.",
     "root_task": "ci",
     "exclude": {
-        "test": "Runs the whole test surface (bash install suites plus test-ts); the suite runs in its own jobs at the package root, and copied into apps/agent-config/ it measured identical (3,661 tests).",
-        "test-ts": "The TypeScript suite runs in its own job at the package root; copied into apps/agent-config/ it measured identical (3,661 tests), and a nested copy costs a full suite per layout.",
+        "test": "Runs the whole test surface (bash install suites plus test-ts); the suite runs in its own jobs at the package root, and the layout-sensitive test files are run nested under `test_files`.",
+        "test-ts": "The TypeScript suite runs in its own job at the package root, and a nested copy costs a full suite per layout. The real import showed it is NOT identical nested: the files that read git state of the package are run as gates of their own under `test_files`.",
         "test-ai-video": "An offline smoke of the video pipeline against a fixture project; it reads no git state of this package.",
         "typecheck-ts": "Compiler configuration is package-relative (tsconfig.json); measured identical in both layouts.",
         "lint-ts": "ESLint resolves from the package's own config; runs in its own job.",
@@ -19,5 +19,19 @@
         "check-session-start-budget": "Builds dist/hooks/dispatch.js when its staleness check says so and prints the build, so whether the build lines appear depends on the build state of each copy, not on the layout; the budget verdict is the exit code.",
         "check-publish-surface": "Scans the packed payload, whose shadowed set depends on what earlier gates in the same copy happened to build (it says so: 'a different build state, not drift in what ships'); the drift verdict is the exit code.",
         "check-gate-coverage": "Re-runs every registered gate and prints each one's scanned count and run time; check-session-start-budget's count follows the build state above and the timing list its order, so the lines differ run to run in one layout too. The coverage verdict is the exit code, and every gate it re-runs is also compared on its own."
+    },
+    "test_files": {
+        "tests/scripts/check_portability.test.ts": "Carries the identity-source cases: the package's identity comes from its own manifest when nested, never from the outer origin.",
+        "tests/scripts/check_safety_floor_untouched.test.ts": "Builds a canary commit with index plumbing, whose paths are toplevel-relative.",
+        "tests/scripts/classify_merge_risk.test.ts": "Replays commits of this package's history; nested, their paths are relative to the toplevel the package had then.",
+        "tests/scripts/classify_merge_risk_base_revision.test.ts": "Clones this repository and treats the clone as the package.",
+        "tests/scripts/code_graph_freshness_consumer.test.ts": "Reads a file at HEAD with `git show <ref>:<path>`.",
+        "tests/scripts/code_graph_lane_history.test.ts": "Reads the co-change history of this package.",
+        "tests/scripts/free_hands_shadow_harness.test.ts": "Draws a corpus from a tree listing and `cat-file --batch` at a ref.",
+        "tests/scripts/measure_release_mix.test.ts": "Resolves every tracked path of the package to a rule.",
+        "tests/scripts/ratification_subject.test.ts": "Takes a ratification digest over this checkout, which refuses a package that is not the git toplevel by design (ADR-268/281/282).",
+        "tests/scripts/release_settings_delta.test.ts": "Reads the history of one released file.",
+        "tests/scripts/run_checkpoint.test.ts": "Resolves HEAD by reading the git directory from the filesystem.",
+        "tests/scripts/typeface_fixture_bound.test.ts": "Lists the produced `git archive` with the worktree's export-ignore attributes."
     }
 }

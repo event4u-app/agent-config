@@ -4,6 +4,7 @@
  * active roadmap still, and a small cap then stops all other work.
  */
 import { spawnSync } from 'node:child_process';
+import { GIT_MAX_BUFFER } from './git_env.js';
 
 export const WIP_CAP = 25;
 
@@ -17,6 +18,7 @@ export function citesOwnerRecord(reason: string, repoRoot: string, baseRef: stri
     if (baseRef === null) return false;
     for (const m of reason.matchAll(OWNER_RECORD_RE)) {
         const r = spawnSync('git', ['show', `${baseRef}:./agents/evidence/owner-directives/${m[1] ?? ''}`], {
+            maxBuffer: GIT_MAX_BUFFER,
             cwd: repoRoot,
             encoding: 'utf-8',
         });

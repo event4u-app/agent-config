@@ -26,6 +26,7 @@ import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 export const POINTER_RELATIVE = '.claude/design-canvas.json';
 const LEASE_FILE = 'design-canvas.lease.json';
@@ -76,7 +77,7 @@ export interface LeaseRecord {
 }
 
 function git(root: string, ...args: string[]): { ok: boolean; out: string } {
-    const r = spawnSync('git', ['-C', root, ...args], { encoding: 'utf-8' });
+    const r = spawnSync('git', ['-C', root, ...args], { maxBuffer: GIT_MAX_BUFFER, encoding: 'utf-8' });
     return { ok: r.status === 0, out: (r.stdout ?? '').trim() };
 }
 

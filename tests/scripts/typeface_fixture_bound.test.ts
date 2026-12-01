@@ -110,14 +110,24 @@ describe('no published artefact carries a typeface binary', () => {
 
     it('the produced git archive (release and Packagist tarballs) leaves the fixtures out', () => {
         // No shell pipe: ubuntu's /bin/sh is dash, where `set -o pipefail` exits 2.
-        const archive = spawnSync('git', ['archive', '--format=tar', '--worktree-attributes', 'HEAD'], {
-            cwd: REPO_ROOT,
+        // Where the package sits in a subdirectory of a larger repository, the
+        // archive is taken from the top, limited to the package: run from the
+        // subdirectory, git applies `--worktree-attributes` from the top's
+        // `.gitattributes` only, so no export-ignore of this package applies.
+        const prefix = run('git', ['rev-parse', '--show-prefix']).stdout.trim();
+        const top = run('git', ['rev-parse', '--show-toplevel']).stdout.trim();
+        const archive = spawnSync('git', ['archive', '--format=tar', '--worktree-attributes', 'HEAD', ...(prefix === '' ? [] : ['--', prefix])], {
+            cwd: prefix === '' ? REPO_ROOT : top,
             maxBuffer: 1024 * 1024 * 1024,
         });
         expect(archive.status, archive.stderr?.toString()).toBe(0);
         const listing = spawnSync('tar', ['-t'], { input: archive.stdout, encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024 });
         expect(listing.status, listing.stderr).toBe(0);
-        const entries = listing.stdout.split('\n').filter(Boolean);
+        const entries = listing.stdout
+            .split('\n')
+            .filter(Boolean)
+            .filter((p) => p.startsWith(prefix) && p !== prefix)
+            .map((p) => p.slice(prefix.length));
         expect(entries.length).toBeGreaterThan(100);
         expect(entries.filter((p) => TYPEFACE_EXT.test(p) || p.startsWith(`${FIXTURE_DIR}/`))).toEqual([]);
     }, 180_000);

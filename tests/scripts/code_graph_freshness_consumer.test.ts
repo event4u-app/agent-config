@@ -19,8 +19,11 @@ import { join, resolve } from 'node:path';
 
 import { afterAll, describe, expect, it } from 'vitest';
 
+import { nodeBin } from '../../src/scripts/_lib/node_bin.js';
+
 const REPO_ROOT = resolve(import.meta.dirname, '..', '..');
-const TSX = join(REPO_ROOT, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx');
+// Found the way node finds it: a workspace that hoists dependencies keeps them in an ancestor.
+const TSX = nodeBin('tsx', REPO_ROOT);
 const CLI = join(REPO_ROOT, 'src', 'scripts', 'code_graph', 'cli.ts');
 
 const scratch = mkdtempSync(join(tmpdir(), 'cg-freshness-'));
@@ -51,7 +54,7 @@ describe('code-graph freshness — an absent graph is never a confident empty an
     });
 
     it('the three verdict states are exactly ABSENT, STALE, FRESH — a fourth would silently widen the contract', () => {
-        const src = spawnSync('git', ['show', 'HEAD:src/scripts/code_graph/detect.ts'], { cwd: REPO_ROOT, encoding: 'utf-8' }).stdout ?? '';
+        const src = spawnSync('git', ['show', 'HEAD:./src/scripts/code_graph/detect.ts'], { cwd: REPO_ROOT, encoding: 'utf-8' }).stdout ?? '';
         expect(src).toMatch(/verdict:\s*'ABSENT'\s*\|\s*'STALE'\s*\|\s*'FRESH'/);
     });
 });

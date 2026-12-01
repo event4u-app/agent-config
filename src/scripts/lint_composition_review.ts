@@ -75,6 +75,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { GateLedger } from './_lib/gate_ledger.js';
 import { runGateCli, runSelfTest } from './_lib/gate_self_test.js';
 import { DeadScopeError, reportScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const GATE = 'lint_composition_review';
 
@@ -399,7 +400,7 @@ export function addedArtefacts(repo: string, baseRef: string, corpus: readonly s
     const added = new Set<string>();
     const run = (args: readonly string[]): string[] => {
         try {
-            return execFileSync('git', args, { cwd: repo, encoding: 'utf-8' })
+            return execFileSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: repo, encoding: 'utf-8' })
                 .split('\n')
                 .map((s) => s.trim())
                 .filter((s) => s !== '');

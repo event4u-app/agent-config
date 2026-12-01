@@ -16,6 +16,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 
 import { assertRefName, PublishError } from './analysis_publish.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 export const MAX_OPTIMIZE_ROUNDS = 3;
 
@@ -161,7 +162,7 @@ export function gitOptimizePort(
     repoCwd: string,
     apply: (fixes: readonly Fix[], dir: string) => void,
 ): OptimizePort & { dispose(): void } {
-    const run = (cwd: string, args: string[]): string => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
+    const run = (cwd: string, args: string[]): string => execFileSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
     const sha = (s: string, what: string): string => {
         if (!OBJECT_ID.test(s)) throw new OptimizeError(`${what} ${JSON.stringify(s)} is not a full object id`);
         return s;

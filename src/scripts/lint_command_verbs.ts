@@ -27,6 +27,7 @@ import { parse as parseYaml } from 'yaml';
 
 import { iter_commands } from './_lib/agent_src.js';
 import { DeadScopeError, assertScanned } from './_lib/scan_scope.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 // src/scripts/lint_command_verbs.ts → three dirs up is the repo root.
@@ -108,6 +109,7 @@ function load_config(): { approved: Set<string>; banned: Set<string>; grandfathe
 
 function _git(args: string[], tolerant = false): string {
     const r = spawnSync('git', args, {
+        maxBuffer: GIT_MAX_BUFFER,
         cwd: ROOT,
         encoding: 'utf8',
         timeout: 15000,

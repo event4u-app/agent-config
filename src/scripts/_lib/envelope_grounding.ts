@@ -20,7 +20,7 @@ import * as path from 'node:path';
 
 import { statePathFor } from '../before_complete_hook.js';
 import { git_common_dir } from './git_common_dir.js';
-import { gitEnv } from './git_env.js';
+import { gitEnv, GIT_MAX_BUFFER } from './git_env.js';
 
 /** Longest ref/line this module will emit — mirrors the envelope's own caps. */
 const MAX_FIELD_CHARS = 200;
@@ -30,6 +30,7 @@ const MAX_PATHS = 40;
 function git(root: string, args: string[]): string | null {
     try {
         return execFileSync('git', args, {
+            maxBuffer: GIT_MAX_BUFFER,
             cwd: root,
             env: gitEnv(),
             encoding: 'utf-8',

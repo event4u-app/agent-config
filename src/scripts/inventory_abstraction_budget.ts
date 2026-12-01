@@ -31,6 +31,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import * as script_output from './_lib/script_output.js';
 import { SRC_AGENT } from './_lib/agent_src.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 // src/scripts/inventory_abstraction_budget.py → parent.parent.parent == repo root.
@@ -306,6 +307,7 @@ function pyLen(s: string): number {
 export function last_modified(p: string): string {
     try {
         const out = spawnSync('git', ['log', '-1', '--format=%cs', '--', p], {
+            maxBuffer: GIT_MAX_BUFFER,
             cwd: REPO_ROOT,
             encoding: 'utf8',
         });

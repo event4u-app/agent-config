@@ -128,6 +128,7 @@ import { runGateCli, runSelfTest, type SelfTestCase } from './_lib/gate_self_tes
 import { resolveBaseRef } from './_lib/ratchet_base_ref.js';
 import { reportScanned } from './_lib/scan_scope.js';
 import { nodeBin } from './_lib/node_bin.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const GATE = 'check_generator_sync';
 const _HERE = fileURLToPath(import.meta.url);
@@ -816,7 +817,7 @@ export function run(opts: RunOptions = {}): number {
 
 function _mkGitRepo(dir: string): string {
     const g = (args: string[]): void => {
-        spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+        spawnSync('git', args, { maxBuffer: GIT_MAX_BUFFER, cwd: dir, encoding: 'utf8' });
     };
     g(['init', '-q']);
     g(['config', 'user.email', 'g@example.com']);

@@ -152,7 +152,10 @@ describe('main() — a tampered safety-floor rule is actually blocked', () => {
                 throw new Error(`hash-object failed (exit ${written.status}): ${written.stderr ?? ''}`);
             }
 
-            step('update-index', ['update-index', '--add', '--cacheinfo', `100644,${sha},${rel}`]);
+            // `--cacheinfo` names an index path, which is relative to the
+            // repository's top — the package's own prefix when it is nested.
+            const prefix = step('rev-parse --show-prefix', ['rev-parse', '--show-prefix']);
+            step('update-index', ['update-index', '--add', '--cacheinfo', `100644,${sha},${prefix}${rel}`]);
             const tree = step('write-tree', ['write-tree']);
             return step('commit-tree', ['commit-tree', tree, '-p', 'HEAD', '-m', 'canary']);
         } finally {

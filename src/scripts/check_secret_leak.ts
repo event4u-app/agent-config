@@ -40,6 +40,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { assertScanned, DeadScopeError } from './_lib/scan_scope.js';
 import { runSelfTest } from './_lib/gate_self_test.js';
 import { scanText, type SecretFinding } from './_lib/secret_detector.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = path.dirname(fileURLToPath(import.meta.url));
 // repo root: src/scripts/check_secret_leak.ts → parents[2].
@@ -152,7 +153,7 @@ function isBinary(abs: string): boolean {
 }
 
 function gitLines(root: string, args: readonly string[]): string[] {
-    const res = spawnSync('git', args as string[], { cwd: root, encoding: 'utf-8' });
+    const res = spawnSync('git', args as string[], { maxBuffer: GIT_MAX_BUFFER, cwd: root, encoding: 'utf-8' });
     if (res.status !== 0) {
         return [];
     }

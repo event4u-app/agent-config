@@ -43,7 +43,7 @@ import {
     type WorkspaceIdentity,
     workspaceIdentity,
 } from './_lib/git_common_dir.js';
-import { gitEnv } from './_lib/git_env.js';
+import { gitEnv, GIT_MAX_BUFFER } from './_lib/git_env.js';
 import {
     read_live_records,
     register_dir,
@@ -104,6 +104,7 @@ export interface WorkspaceDoctorReport {
 function _git(cwd: string, args: readonly string[]): string | null {
     try {
         return execFileSync('git', [...args], {
+            maxBuffer: GIT_MAX_BUFFER,
             cwd,
             encoding: 'utf-8',
             stdio: ['ignore', 'pipe', 'ignore'],

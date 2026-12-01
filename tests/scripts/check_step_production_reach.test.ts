@@ -219,4 +219,13 @@ describe('check_step_production_reach', () => {
         ]);
         expect(stepBlock('- [x] **2.1 a**\n  more\n- [ ] **2.2 b**\n', '2.1')).toBe('- [x] **2.1 a**\n  more');
     });
+
+    it('names an id ticked twice in one file once, so the ledger is not planned twice', () => {
+        // ai-video-pipeline.md ticks `**Step …**` more than once; arriving whole in
+        // one diff, the duplicate plan aborted the run with LedgerUsageError.
+        expect(newTicks('+++ b/r.md\n+- [x] **Step one**\n+- [x] **Step two**\n+++ b/s.md\n+- [x] **Step one**\n')).toEqual([
+            { file: 'r.md', step: 'Step' },
+            { file: 's.md', step: 'Step' },
+        ]);
+    });
 });

@@ -47,6 +47,7 @@ import * as fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { _matches } from './check_release_pr_shape.js';
+import { GIT_MAX_BUFFER } from './_lib/git_env.js';
 
 const _HERE = fileURLToPath(import.meta.url);
 
@@ -169,10 +170,12 @@ function current_branch(): string {
  */
 function diff_files(base: string): string[] {
     let out = spawnSync('git', ['diff', '--relative', '--name-only', `${base}...HEAD`], {
+        maxBuffer: GIT_MAX_BUFFER,
         encoding: 'utf8',
     });
     if (out.status !== 0) {
         out = spawnSync('git', ['diff', '--relative', '--name-only', 'HEAD'], {
+            maxBuffer: GIT_MAX_BUFFER,
             encoding: 'utf8',
         });
     }

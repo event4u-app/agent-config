@@ -5,12 +5,14 @@
 // task / CLI-bypass / identity-framing detectors, code-fence skipping,
 // format_text, JSON output) plus a golden-parity layer that runs python3 vs
 // tsx on the REAL REPO (skipped without python3).
+import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import * as cp from '../../src/scripts/check_portability.js';
+import { gitEnv } from '../../src/scripts/_lib/git_env.js';
 
 
 
@@ -220,3 +222,40 @@ describe('check_portability — behavioural spec', () => {
 
 // --- Golden parity on the REAL REPO -----------------------------------------
 
+
+describe('check_portability — whose identity a nested package carries', () => {
+    let top: string;
+    const git = (cwd: string, ...args: string[]): string =>
+        execFileSync('git', args, { cwd, encoding: 'utf-8', env: gitEnv() }).trim();
+    beforeEach(() => {
+        top = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cp-nested-')));
+        git(top, 'init', '-q', '-b', 'main');
+        git(top, 'remote', 'add', 'origin', 'git@github.com:example/parent-platform.git');
+        write(
+            path.join(top, 'apps/widget/package.json'),
+            JSON.stringify({ name: '@acme/widget', repository: { type: 'git', url: 'git+https://github.com/acme-tools/widget.git' } }),
+        );
+    });
+    afterEach(() => {
+        fs.rmSync(top, { recursive: true, force: true });
+    });
+
+    it('at the git toplevel the remote names the project', () => {
+        write(path.join(top, 'package.json'), JSON.stringify({ name: 'parent' }));
+        expect(cp._identity_url(top)).toBe('git@github.com:example/parent-platform.git');
+        expect([...cp._detect_project_identifiers(top)].sort()).toEqual(['example', 'parent', 'parent-platform', 'platform']);
+    });
+
+    it('nested in a larger repository, the package manifest names it — never the outer remote', () => {
+        const pkg = path.join(top, 'apps/widget');
+        expect(cp._identity_url(pkg)).toBe('git+https://github.com/acme-tools/widget.git');
+        expect([...cp._detect_project_identifiers(pkg)].sort()).toEqual(['acme', 'acme-tools', 'widget']);
+    });
+
+    it('nested without a repository field, it adds no URL identity at all', () => {
+        const pkg = path.join(top, 'apps/bare');
+        write(path.join(pkg, 'package.json'), JSON.stringify({ name: 'bare-pkg' }));
+        expect(cp._identity_url(pkg)).toBeNull();
+        expect([...cp._detect_project_identifiers(pkg)]).toEqual(['bare-pkg']);
+    });
+});

@@ -212,7 +212,10 @@ export function readBlobs(root: string, ref: string, paths: readonly string[]): 
     const out = new Map<string, string>();
     if (paths.length === 0) return out;
     const r = spawnSync('git', ['-C', root, 'cat-file', '--batch'], {
-        input: paths.map((p) => `${ref}:${p}`).join('\n') + '\n',
+        // `./`: the paths come from `ls-tree` run in `root`, relative to it; a bare
+        // `<ref>:<path>` is read from the repository's top and misses every one
+        // when the package sits in a subdirectory of a larger repository.
+        input: paths.map((p) => `${ref}:./${p}`).join('\n') + '\n',
         maxBuffer: 512 * 1024 * 1024,
     });
     if (r.status !== 0) throw new Error(`git cat-file failed: ${String(r.stderr)}`);

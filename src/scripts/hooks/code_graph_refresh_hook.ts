@@ -66,6 +66,7 @@ import { isStale, recordRefreshIn } from '../code_graph/refresh_lock.js';
 import { EXIT_ALLOW } from './exit_codes.js';
 import { readHookStdin } from './hook_stdin.js';
 import { is_replay_mode } from './state_io.js';
+import { GIT_MAX_BUFFER } from '../_lib/git_env.js';
 
 export const REFRESH_ARGS = ['code-graph', 'refresh', '--single-flight', '--map', '--budget-seconds', '60'];
 
@@ -202,6 +203,7 @@ function headOf(root: string): string | null {
 function anyTracked(root: string, rels: readonly string[]): boolean {
     try {
         const out = execFileSync('git', ['-C', root, 'ls-files', '--', ...rels], {
+            maxBuffer: GIT_MAX_BUFFER,
             encoding: 'utf-8',
             stdio: ['ignore', 'pipe', 'ignore'],
             env: hardenedSpawnEnv(),

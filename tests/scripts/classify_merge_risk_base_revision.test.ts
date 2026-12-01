@@ -5,6 +5,9 @@ import * as path from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { nodeBin } from '../../src/scripts/_lib/node_bin.js';
+import { packageAsToplevel, type PackageCheckout } from '../_lib/package_as_toplevel.js';
+
 /**
  * The downgrade attack § 9a's base-revision run exists to stop: a head that
  * rewrites the classifier, or the gated-set reader it imports, so that its own
@@ -14,18 +17,24 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
  * would have flagged anyway.
  *
  * The repository is a `--shared` clone of this one, so the real classifier and
- * its real import closure judge. The base commit carries the working tree's
+ * its real import closure judge. Where this package sits in a subdirectory of a
+ * larger repository, the clone is of the package's own tree at HEAD as a top
+ * level ({@link packageAsToplevel}) — the clone IS the package here. The base commit carries the working tree's
  * classifier, so the test exercises the code under review, not the last commit.
  */
 
 const REPO = path.resolve(__dirname, '..', '..');
-const TSX = path.join(REPO, 'node_modules', '.bin', 'tsx');
+// Found the way node finds it: a workspace that hoists dependencies keeps them in an ancestor.
+const TSX = nodeBin('tsx', REPO);
+/** The `node_modules` that holds {@link TSX} — the package's own, or a hoisting ancestor's. */
+const NODE_MODULES = path.dirname(path.dirname(TSX));
 const CLASSIFIER = 'src/scripts/classify_merge_risk.ts';
 const GATED_READER = 'src/scripts/check_kernel_edit_ratified.ts';
 const KERNEL_RULE = 'src/rules/non-destructive-by-default.md';
 
 let work = '';
 let clone = '';
+let source: PackageCheckout | null = null;
 let base = '';
 
 function git(cwd: string, ...args: string[]): string {
@@ -122,7 +131,8 @@ beforeAll(() => {
     // realpath: on macOS the tmpdir is a symlink, and the classifier's main guard compares real paths.
     work = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cmr-base-')));
     clone = path.join(work, 'repo');
-    git(work, 'clone', '-q', '--shared', REPO, clone);
+    source = packageAsToplevel(REPO);
+    git(work, 'clone', '-q', '--shared', source.root, clone);
     git(clone, 'config', 'user.email', 't@example.com');
     git(clone, 'config', 'user.name', 'T');
     for (const f of [CLASSIFIER, GATED_READER, 'src/scripts/_lib/rule_consequence_class.ts', 'src/scripts/_lib/ratification_subject.ts']) {
@@ -133,11 +143,12 @@ beforeAll(() => {
     base = git(clone, 'rev-parse', 'HEAD');
     git(clone, 'worktree', 'add', '-q', '--detach', path.join(work, 'base'), base);
     // The shipped block runs the checkout's tsx; the clone borrows this repository's.
-    fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(clone, 'node_modules'));
-}, 60_000);
+    fs.symlinkSync(NODE_MODULES, path.join(clone, 'node_modules'));
+}, 180_000);
 
 afterAll(() => {
     if (work !== '') fs.rmSync(work, { recursive: true, force: true });
+    source?.cleanup();
 });
 
 describe('the code that classes a change is not the change’s own', () => {
@@ -228,7 +239,7 @@ describe('the shipped block fails to needs-owner on every anomaly', () => {
         } finally {
             git(clone, 'checkout', '-q', '--detach', base);
             fs.rmSync(path.join(clone, 'node_modules'), { recursive: true, force: true });
-            fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(clone, 'node_modules'));
+            fs.symlinkSync(NODE_MODULES, path.join(clone, 'node_modules'));
         }
     }, 60_000);
 
@@ -298,7 +309,7 @@ function withPoisonedRuntime<T>(run: () => T, tsx = '#!/bin/sh\necho "verdict: r
         return run();
     } finally {
         fs.rmSync(nm, { recursive: true, force: true });
-        fs.symlinkSync(path.join(REPO, 'node_modules'), nm);
+        fs.symlinkSync(NODE_MODULES, nm);
     }
 }
 
