@@ -2468,6 +2468,18 @@ tasks:
       ruling of 2026-09-10 removed from the trust model entirely.
     cmd: ./scripts-run src/scripts/check_platform_anchor {{.QUIET_FLAG}}
 
+  check-nested-layout:
+    silent: true
+    desc: >-
+      The gates of `task ci` behave the same with this package at the repository
+      root and nested at apps/agent-config/ of a larger repository
+      (road-to-agent-config-in-the-platform 3.1). Builds both layouts from the
+      tracked tree in a temp dir and runs every gate twice, so it is NOT in the
+      `ci` chain (it would run itself): CI runs it in nested-layout.yml, split
+      over four runners. Pass `-- --gates a,b` for a subset, `-- --hoist` for
+      node_modules at the outer root.
+    cmd: ./scripts-run src/scripts/check_nested_layout {{.CLI_ARGS}}
+
   check-test-delta:
     silent: true
     desc: >-
