@@ -30,6 +30,7 @@ import path from 'node:path';
 import { pendingRows } from './breaking_pending.js';
 import { assuranceOverrideLimitation } from './release_findings_ingest.js';
 import { CURATED_HEAD_INSTRUCTION } from './release_material.js';
+import { RELEASE_TAG_GLOBS, packageLogScope } from './release_tag_scope.js';
 
 /** The label a cut taken on an assurance override reports itself under. */
 export const KNOWN_LIMITATIONS_LABEL = 'Known limitations';
@@ -701,13 +702,15 @@ export function parse_git_log(raw: string): SpanCommit[] {
 }
 
 /** `git log` arguments for a span, shared so both callers read one format. */
-export function span_log_args(from: string | null, to: string): string[] {
+export function span_log_args(from: string | null, to: string, scope: readonly string[] = []): string[] {
     return [
         'log',
+        '--relative',
         from ? `${from}..${to}` : to,
         '--no-merges',
         '--name-status',
         '--format=%x1e%H%x1f%s%x1f%b',
+        ...scope,
     ];
 }
 
@@ -716,13 +719,14 @@ export function span_log_args(from: string | null, to: string): string[] {
  * derivation is load-bearing (the gate) or best-effort (the generator).
  */
 export function collect_span_commits(from: string | null, to: string, cwd: string): SpanCommit[] {
-    const r = spawnSync('git', span_log_args(from, to), {
+    const args = span_log_args(from, to, packageLogScope(cwd));
+    const r = spawnSync('git', args, {
         encoding: 'utf-8',
         cwd,
         maxBuffer: 64 * 1024 * 1024,
     });
     if (r.status !== 0) {
-        throw new Error(`git ${span_log_args(from, to).join(' ')} failed: ${r.stderr}`);
+        throw new Error(`git ${args.join(' ')} failed: ${r.stderr}`);
     }
     return parse_git_log(r.stdout);
 }
@@ -760,7 +764,7 @@ export function make_span_file_reader(
             return null;
         }
         reads++;
-        const r = spawnSync('git', ['show', `${ref}:${p}`], {
+        const r = spawnSync('git', ['show', `${ref}:./${p}`], {
             encoding: 'utf-8',
             cwd,
             maxBuffer: 16 * 1024 * 1024,
@@ -895,7 +899,7 @@ export function commitInTag(sha: string, tag: string, cwd: string): boolean {
 export function previous_release_tag(ref: string, cwd: string): string | null {
     const r = spawnSync(
         'git',
-        ['describe', '--tags', '--abbrev=0', '--match', '[0-9]*.[0-9]*.[0-9]*', `${ref}^`],
+        ['describe', '--tags', '--abbrev=0', ...RELEASE_TAG_GLOBS.flatMap((glob) => ['--match', glob]), `${ref}^`],
         { encoding: 'utf-8', cwd },
     );
     if (r.status !== 0) {

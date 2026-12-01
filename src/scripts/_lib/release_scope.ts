@@ -53,7 +53,7 @@ export function detectReleaseVersion(patchText: string): string | null {
 }
 
 function releaseDetectionPatch(baseRef: string, cwd: string): string {
-    const r = spawnSync('git', ['diff', `${baseRef}...HEAD`, '--', 'CHANGELOG.md', 'package.json'], {
+    const r = spawnSync('git', ['diff', '--relative', `${baseRef}...HEAD`, '--', 'CHANGELOG.md', 'package.json'], {
         cwd,
         encoding: 'utf8',
         maxBuffer: 8 * 1024 * 1024,
@@ -69,9 +69,13 @@ export function detectReleaseVersionFromGit(
     return detectReleaseVersion(releaseDetectionPatch(baseRef, cwd));
 }
 
-/** `major.minor.patch`, tolerating an optional `v` prefix; null if not semver-shaped. */
+/**
+ * `major.minor.patch`, tolerating an optional `v` or `config-v` prefix (the
+ * latter is how a release is tagged once this package lives in a subfolder of
+ * a larger repository — `_lib/release_tag_scope.ts`); null if not semver-shaped.
+ */
 function parseSemver(raw: string): [number, number, number] | null {
-    const m = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(raw.trim());
+    const m = /^(?:v|config-v)?(\d+)\.(\d+)\.(\d+)$/.exec(raw.trim());
     if (!m) return null;
     return [Number(m[1]), Number(m[2]), Number(m[3])];
 }
