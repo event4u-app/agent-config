@@ -14,7 +14,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
     outputDiffDetail,
     NESTED_PREFIX,
+    OUTER_FILLER,
+    OUTER_ORIGIN,
     OUTSIDE_FILE,
+    packageOrigin,
     buildLayout,
     compareRuns,
     leafTasks,
@@ -23,6 +26,8 @@ import {
     normalise,
     scanCounts,
     shardOf,
+    testGate,
+    TEST_GATE_PREFIX,
     type GateRun,
 } from '../../src/scripts/check_nested_layout.js';
 
@@ -32,7 +37,7 @@ const run = (code: number, output = ''): GateRun => ({ code, timedOut: false, ou
 
 let tmp: string;
 afterEach(() => {
-    if (tmp) fs.rmSync(tmp, { recursive: true, force: true });
+    if (tmp) fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 });
 
 describe('gate list', () => {
@@ -54,6 +59,16 @@ describe('gate list', () => {
         for (const g of [...Object.keys(config.exclude), ...Object.keys(config.exit_only)]) expect(all).toContain(g);
         for (const reason of [...Object.values(config.exclude), ...Object.values(config.exit_only)]) {
             expect(reason.length).toBeGreaterThan(20);
+        }
+    });
+
+    it('the configured test files exist, carry a reason, and run as gates of their own', () => {
+        const files = Object.entries(loadConfig(REPO_ROOT).test_files ?? {});
+        expect(files.length).toBeGreaterThan(0);
+        for (const [file, reason] of files) {
+            expect(fs.existsSync(path.join(REPO_ROOT, file)), file).toBe(true);
+            expect(reason.length).toBeGreaterThan(20);
+            expect(testGate(file)).toBe(`${TEST_GATE_PREFIX}${file}`);
         }
     });
 
@@ -120,6 +135,26 @@ describe('layouts', () => {
         const changed = git('diff', '--name-only', 'origin/main...HEAD').split('\n');
         expect(changed).toContain(OUTSIDE_FILE.path);
         expect(git('diff', '--relative', '--name-only', 'origin/main...HEAD').split('\n')).not.toContain(OUTSIDE_FILE.path);
+        // The host has a remote of its own, and a host's worth of files beside the package.
+        expect(git('remote', 'get-url', 'origin')).toBe(OUTER_ORIGIN);
+        const listing = spawnSync('git', ['ls-files'], { cwd: path.join(tmp, 'nested'), encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 });
+        expect(listing.stdout.split('\n').filter((l) => l.startsWith(`${OUTER_FILLER.dir}/`))).toHaveLength(OUTER_FILLER.count);
+        // The name is never a place: a fetch is refused before it reaches the network.
+        expect(spawnSync('git', ['fetch', '-q', 'origin'], { cwd: layout.pkg, encoding: 'utf-8' }).stderr).toMatch(/not allowed/);
+    }, 120_000);
+
+    it('gives the root layout the package\u2019s own repository as origin, as at its real root', () => {
+        tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nested-layout-')));
+        const src = path.join(tmp, 'src-repo');
+        fs.mkdirSync(src);
+        fs.writeFileSync(
+            path.join(src, 'package.json'),
+            '{"name":"@event4u/agent-config","repository":{"type":"git","url":"git+https://github.com/acme/pkg.git"}}\n',
+        );
+        expect(packageOrigin(src)).toBe('https://github.com/acme/pkg.git');
+        const layout = buildLayout(src, ['package.json'], path.join(tmp, 'root'), false, false);
+        const r = spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: layout.pkg, encoding: 'utf-8' });
+        expect(r.stdout.trim()).toBe('https://github.com/acme/pkg.git');
     });
 });
 
