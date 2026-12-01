@@ -181,10 +181,15 @@ describe('readHistory on this repository', () => {
     it('finds at least one co-change pair, or names the shallow clone it cannot read', () => {
         const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
         const shallow = gitProbe(repo, ['rev-parse', '--is-shallow-repository']).trim() === 'true';
+        // Nested in a monorepo, the package's history before the move sits at other paths; under its
+        // own directory only the bulk move commits exist, which the reader skips and names.
+        const nested = path.resolve(gitProbe(repo, ['rev-parse', '--show-toplevel']).trim()) !== repo;
         const out = readHistory(repo);
         if (shallow) {
             expect(out.relations).toEqual([]);
             expect(out.skipped.map((s) => s.reason)).toContain('shallow clone');
+        } else if (nested && out.relations.length === 0) {
+            expect(out.skipped.map((s) => s.reason).some((r) => /commit\(s\) over \d+ files skipped/.test(r))).toBe(true);
         } else {
             expect(out.relations.length).toBeGreaterThanOrEqual(1);
         }
