@@ -242,6 +242,10 @@ tasks:
       # walk down only, and a new active roadmap pays for itself in the same
       # change (road-to-estate-drawdown T2 + T3).
       - task: check-estate-count
+      # The inward half of every roadmap a change adds or extends: what exists
+      # in its area, and what becomes of it (contexts/execution/estate-reconciliation.md).
+      - task: check-roadmap-estate-section
+      - task: check-roadmap-estate-section-self-test
       # The verify-clause half of the same family: an added `verify:` clause
       # names what its command must produce, so a step cannot be flipped on a
       # command that was never able to fail. Diff-scoped, with its own self-test

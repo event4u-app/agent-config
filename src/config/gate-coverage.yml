@@ -1528,6 +1528,19 @@ gates:
       cannot survive a collapse: at that point the gate's own `reportScanned`
       fires first. (Set to 50 in the first version, corrected on an R2 finding.)
 
+  - id: check_roadmap_estate_section
+    argv: []
+    min_scanned: 0
+    corpus: "the produced roadmaps a change ADDS or EXTENDS under agents/roadmaps/, merge base to working tree — a set difference, so a change touching none legitimately scans 0 and a floor above 0 would fail every unrelated pull request."
+    status: enforced
+    no_canary_reason: >
+      The violation is a property of the DIFF — a roadmap added or extended
+      without its section — so a canary planted in the tree is either
+      indistinguishable from a true positive or, once on main, invisible. The
+      negative control is `check_roadmap_estate_section --self-test` (16 cases,
+      9 rejecting or refusing, run in task ci) plus the estateFailures cases in
+      tests/scripts/analysis_validate.test.ts.
+
   - id: check_verify_expectation_delta
     argv: []
     min_scanned: 0

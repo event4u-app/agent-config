@@ -5,8 +5,8 @@
 
 - Schema version: `1`
 - Source of truth: `.agent-src.uncondensed/`
-- Files indexed: **654**
-- Edges (incl. self-WRITE): **2495**
+- Files indexed: **655**
+- Edges (incl. self-WRITE): **2497**
 
 ## READ_ONLY edges
 
@@ -57,6 +57,7 @@
 | `.agent-src.uncondensed/contexts/contracts/frugality-charter.md` | `.agent-src.uncondensed/rules/token-budget-discipline.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/contracts/frugality-charter.md` | `.agent-src.uncondensed/rules/token-efficiency.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/contracts/frugality-charter.md` | `.agent-src.uncondensed/rules/user-interaction.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/contexts/execution/analysis-loop.md` | `.agent-src.uncondensed/contexts/execution/estate-reconciliation.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/auto-dispatch-classification.md` | `.agent-src.uncondensed/contexts/execution/auto-orchestration-activation.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/auto-dispatch-classification.md` | `.agent-src.uncondensed/contexts/execution/invocation-plan.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/auto-dispatch-classification.md` | `.agent-src.uncondensed/contexts/execution/orchestration-telemetry.md` | `body_link` | 1 |
@@ -1858,7 +1859,7 @@
 
 | Kind | Count |
 |---|---:|
-| `context` | 81 |
+| `context` | 82 |
 | `persona` | 36 |
 | `rule` | 122 |
 | `skill` | 415 |

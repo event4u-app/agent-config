@@ -5,6 +5,7 @@ pack: analysis-workbench
 visibility: internal
 sub: conformance
 cluster: analyze
+produces_roadmap: true
 skills: [roadmap-writing, decision-review, ai-council, subagent-orchestration]
 description: Audit recent local sessions for rule violations — deterministic scan plus subagent passes over the transcripts, root-cause each class, and emit a roadmap that mechanises what is mechanisable.
 argument-hint: "[--limit N] [--scan-only] [--no-council] [--no-roadmap] [--worktree]"
@@ -193,7 +194,18 @@ roadmap must carry:
 - one phase per mechanised class;
 - a final phase of **honest downgrades** — every enforcement claim the audit
   proved false;
-- a table of classes deliberately **not** fixed, each with its reason.
+- a table of classes deliberately **not** fixed, each with its reason;
+- the `## Estate reconciliation` section of
+  [`estate-reconciliation`](../../contexts/execution/estate-reconciliation.md)
+  — which existing detectors and gates the new mechanisms sit beside or
+  strengthen (a gate is never merged away by the run) — with
+  `origin: analyze:conformance` in the frontmatter, checked with
+  `./scripts-run src/scripts/analysis_validate --estate --root . <roadmap>`.
+
+With `planning.closure_pass` active (missing = `true`), run
+`/challenge-me closure` on the roadmap
+(`./scripts-run src/scripts/closure_scan <roadmap-path>`) before handing it
+back.
 
 ### 6 — Validate the instruments before trusting them
 

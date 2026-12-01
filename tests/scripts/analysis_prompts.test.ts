@@ -65,6 +65,13 @@ describe('emitPrompts (step 4.4)', () => {
         expect(prompts.analyst).toContain('agents/tmp/inbox-2026-10-x/');
     });
 
+    it('the lens questions turn the analyst inward on the estate of the area', () => {
+        expect(LENS_QUESTIONS.coverage).toMatch(/scope terms/);
+        expect(LENS_QUESTIONS.adversary).toMatch(/why does it exist/);
+        expect(LENS_QUESTIONS['overbuild-sequencing']).toMatch(/replace/);
+        expect(LENS_QUESTIONS['overbuild-sequencing']).toMatch(/shared/);
+    });
+
     it('the exchange prompt carries the three reconcile loops', () => {
         for (const loop of ['inventory', 'cross-exam', 'converge']) expect(prompts.exchange).toContain(loop);
     });

@@ -56,6 +56,18 @@ describe('analysis_validate main', () => {
         expect(out.join('')).toContain('no verify: line');
         expect(JSON.parse(fs.readFileSync(path.join(runDir, 'run-state.json'), 'utf8')).state).toBe('emitted');
     });
+
+    it('checks only the estate section under --estate, without a run', () => {
+        const bad = path.join(root, 'road-to-bad.md');
+        fs.writeFileSync(bad, '# x\n\n## Phase 1 — y\n');
+        expect(validateMain(['--estate', '--root', root, bad])).toBe(1);
+        expect(out.join('')).toContain('carries no "## Estate reconciliation" section');
+        out.length = 0;
+        const good = path.join(root, 'road-to-good.md');
+        fs.writeFileSync(good, '# x\n\n## Estate reconciliation\n\nScope terms: `good`\nNet estate: +0 -0 (net 0)\n\nNo existing artefact in scope. Evidence (executed): `grep -rln good src -> 0`.\n');
+        expect(validateMain(['--estate', '--root', root, good])).toBe(0);
+        expect(out.join('')).toContain('analysis_validate --estate: clean');
+    });
 });
 
 describe('analysis_run_record main', () => {
