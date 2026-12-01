@@ -1569,6 +1569,34 @@ tasks:
       bootstrap.
     cmd: ./scripts-run src/scripts/check_estate_count
 
+  check-roadmap-estate-section:
+    silent: true
+    desc: |
+      A produced roadmap (frontmatter origin:, ENC1 provenance, a named
+      roadmap producer, or the section itself) that a change ADDS (unless it
+      declares estate_exempt) or EXTENDS (a new phase id, a new step id, the
+      section changed) carries a valid `## Estate reconciliation` section
+      (contexts/execution/estate-reconciliation.md). The gate enumerates the
+      tracked paths matching the section's scope terms and refuses any it does
+      not reconcile, refuses a step whose action contradicts its row, and
+      refuses an owner-decides row no deferred step carries. Guards and
+      roadmaps are never removed by a run, and removals are staged and held for
+      a release. Reads the merge base to the working tree, untracked files
+      included; a move to later/ and back is compared with the old content and
+      passes. Existing roadmaps are never retro-fitted. Exit 2 blocks: a diff
+      gate that could not read its diff has checked nothing.
+    cmd: ./scripts-run src/scripts/check_roadmap_estate_section
+
+  check-roadmap-estate-section-self-test:
+    silent: true
+    desc: |
+      The gate's own negative control: its violation is a property of the
+      DIFF, so a planted canary cannot express it. 16 cases against a
+      throwaway repository, 9 rejecting or refusing, including an uncommitted
+      draft, a non-analysis producer's origin, an unheld owner decision, and
+      two moves to later/ that must pass.
+    cmd: ./scripts-run src/scripts/check_roadmap_estate_section --self-test
+
   check-verify-expectation-delta:
     silent: true
     desc: |
