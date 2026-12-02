@@ -42,10 +42,16 @@ export interface DroppedDecisionFinding {
  * records why the detector exists, not a gap that is still open.
  *
  * WHAT IT READS. `assistantTurnTexts` — the assistant texts since the last
- * GENUINE user prompt, with synthetic prompts and sidechain entries already
- * filtered by `readTranscriptTail`. So a task notification, a system reminder or
- * a subagent's own prompt does not read as an answer, which is the whole point:
- * the failure is defined by the absence of a real user turn.
+ * GENUINE user prompt or AUTOMATED EVENT, with synthetic prompts and sidechain
+ * entries already filtered by `readTranscriptTail`. A system reminder or a
+ * subagent's own prompt does not read as an answer and draws no boundary. An
+ * automated event (task notification, system notification, cross-session
+ * message) is not an answer either, but it starts an execution the user did
+ * not ask for, and Iron Law 3 no longer obliges that execution to re-present an
+ * earlier question: one session got the same question four times in a row from
+ * CI tables and task notifications, which buried the conversation rather than
+ * keeping the question alive. So what E guards is an ask dropped inside ONE
+ * execution — asked, then more work, then a closing that no longer carries it.
  *
  * WHAT IT DELIBERATELY DOES NOT DO. It does not model the decision — no id, no
  * `pending → answered` lifecycle, no semantic matching of a free-text reply
@@ -127,13 +133,13 @@ export function detectDroppedDecision(
                 `of an earlier reply this turn (closing reply read from ` +
                 `${closingFromPayload ? 'the stop payload' : 'the transcript'})`,
             reason:
-                'an earlier reply in THIS turn put numbered options to the user ' +
-                'and no user answer followed — this closing reply carries no ' +
-                'options block, so the decision disappeared without being ' +
-                'answered, cancelled or superseded. A hook nudge, a reviewer ' +
-                'result or a task notification may ADD to a turn; it may not ' +
-                'displace a question already asked (user-interaction Iron Law 3: ' +
-                'a decision handed to the user outlives the turn). ' +
+                'an earlier reply in THIS execution put numbered options to the ' +
+                'user and no user answer followed — this closing reply carries ' +
+                'no options block, so the decision disappeared without being ' +
+                'answered, cancelled or superseded. Further work in the same ' +
+                'execution may ADD to the reply; it may not displace a question ' +
+                'already asked (user-interaction Iron Law 3: a decision handed ' +
+                'to the user outlives the turn). ' +
                 'Re-present the block and its recommendation line at the end of ' +
                 'this reply',
         };

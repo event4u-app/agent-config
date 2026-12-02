@@ -98,7 +98,7 @@ import {
     type PinState,
     type Verdict,
 } from './language_mirror_hook.js';
-import { ownerSpans, stripInjectedRegions } from './_lib/prompt_shape.js';
+import { isAutomatedEvent, ownerSpans, stripInjectedRegions } from './_lib/prompt_shape.js';
 import { classifyOwnerProse, ownerProseNextState } from './_lib/owner_prose_pin.js';
 import { assistantText, scanSession } from './conformance_scan.js';
 import { entryText, isSidechain } from './_lib/transcript_entry.js';
@@ -673,6 +673,11 @@ export function measure(store: string, limit: number): Counts {
                     pendingTexts = [];
                     const verdict = classify(u);
                     if (verdict.language !== 'und') pinned = verdict.language;
+                } else if (isAutomatedEvent(u)) {
+                    // Detector E's segment boundary, as `readTranscriptTail`
+                    // draws it: not a turn end, but an ask before it is not
+                    // demanded again after it.
+                    pendingTexts = [];
                 }
                 continue;
             }

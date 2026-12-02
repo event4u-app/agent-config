@@ -11,8 +11,10 @@
  * is tested in three directions rather than one:
  *
  *   1. a GENUINE user prompt between the two assistant entries — answered, silent;
- *   2. a SYNTHETIC user-role entry between them (a task notification, a
- *      `<system-reminder>`) — not an answer, still refuses;
+ *   2. an inline `<system-reminder>` between them — not an answer, still
+ *      refuses; an AUTOMATED EVENT between them (a task notification, a system
+ *      notification, a cross-session message) — not an answer either, but it
+ *      starts a new execution, which Iron Law 3 no longer obliges to re-ask;
  *   3. a TOOL-ONLY assistant entry between them — the ordinary shape of every
  *      working turn, and the one that would make this detector fire everywhere
  *      if `assistantTurnTexts` collected text-free entries.
@@ -283,11 +285,11 @@ describe('readTranscriptTail collects the turn assistant texts', () => {
         expect(detectDroppedDecision(texts)).toBeNull();
     });
 
-    it('NEAR-MISS 2: a synthetic user-role entry is not an answer', () => {
-        // A task notification and a `<system-reminder>` both occupy the user role
-        // without being anything the user said. If either reset the turn, the
-        // detector would be silent in precisely the hook-nudge case that produced
-        // it — the continuation is what injects them.
+    it('NEAR-MISS 2: an inline `<system-reminder>` is not an answer', () => {
+        // A `<system-reminder>` occupies the user role without being anything the
+        // user said, and it rides INSIDE an execution rather than starting one.
+        // If it cleared the ask, the detector would be silent in precisely the
+        // hook-nudge case that produced it.
         const texts = tailOf(
             [
                 { role: 'user', text: 'Bau den Detektor.' },
@@ -296,6 +298,58 @@ describe('readTranscriptTail collects the turn assistant texts', () => {
                 { role: 'assistant', text: DROPPED },
             ],
             'synthetic',
+        );
+        expect(texts).toEqual([ASKED, DROPPED]);
+        expect(detectDroppedDecision(texts)).not.toBeNull();
+    });
+
+    // An automated event — a background-task notification, a system
+    // notification, a message from another session — STARTS a new execution
+    // that the user did not ask for. Re-presenting the open question on every
+    // one of them is the measured overload (one session, the same question four
+    // times in a row), so `user-interaction` Iron Law 3 no longer asks for it
+    // and the detector must not refuse such an execution for omitting it. The
+    // event is still not an answer: the turn ordinal does not move.
+    const AUTOMATED_EVENTS: readonly [string, string][] = [
+        ['task notification', '<task-notification>\n<status>completed</status>\n</task-notification>'],
+        ['system notification', '[SYSTEM NOTIFICATION - NOT USER INPUT]\nCI finished.'],
+        [
+            'cross-session message',
+            'Another Claude session sent a message:\n<agent-message from="x">done</agent-message>',
+        ],
+    ];
+
+    for (const [label, event] of AUTOMATED_EVENTS) {
+        it(`an automated event (${label}) starts a new segment — the earlier ask is not demanded again`, () => {
+            const home = makeHome();
+            const file = writeTranscript(
+                home,
+                [
+                    { role: 'user', text: 'Bau den Detektor.' },
+                    { role: 'assistant', text: ASKED },
+                    { role: 'user', text: event },
+                    { role: 'assistant', text: 'CI ist gruen.' },
+                ],
+                `automated-${label.replace(/\s+/g, '-')}`,
+            );
+            const tail = readTranscriptTail(file, { homeDir: home });
+            expect(tail.assistantTurnTexts).toEqual(['CI ist gruen.']);
+            expect(tail.turnOrdinal).toBe(1);
+            expect(detectDroppedDecision(tail.assistantTurnTexts)).toBeNull();
+        });
+    }
+
+    it('an ask made AFTER the automated event and dropped in the same execution still fires', () => {
+        const texts = tailOf(
+            [
+                { role: 'user', text: 'Bau den Detektor.' },
+                { role: 'assistant', text: 'Ich starte den Build.' },
+                { role: 'user', text: '<task-notification>\nbuild done\n</task-notification>' },
+                { role: 'assistant', text: ASKED },
+                { role: 'assistant-tool', name: 'Bash' },
+                { role: 'assistant', text: DROPPED },
+            ],
+            'ask-after-event',
         );
         expect(texts).toEqual([ASKED, DROPPED]);
         expect(detectDroppedDecision(texts)).not.toBeNull();
@@ -417,6 +471,22 @@ describe('the gate refuses a turn that dropped its own question', () => {
         const r = runHook(dir, t, home, { stop_hook_active: false });
         expect(r.status).toBe(1);
         expect(r.stderr).toContain('pending-decision');
+    });
+
+    it('lets an execution an automated event started end without re-asking', () => {
+        const dir = makeWorkspace();
+        const home = makeHome();
+        const t = writeTranscript(
+            home,
+            [
+                { role: 'user', text: 'Bau den Detektor.' },
+                { role: 'assistant', text: ASKED },
+                { role: 'user', text: '<task-notification>\nreview done\n</task-notification>' },
+                { role: 'assistant', text: 'Review ohne Findings.' },
+            ],
+            'e2e-automated',
+        );
+        expect(runHook(dir, t, home).status).toBe(0);
     });
 
     it('lets the turn end when the block was carried forward', () => {

@@ -8,8 +8,8 @@
  * turns one way — so the choice was to extract or to delete comments that
  * record why the reader is shaped as it is. This module is the extraction.
  *
- * Nothing about the behaviour moves: every function below is byte-identical to
- * the version that lived in the gate, and the gate re-exports all three public
+ * Nothing about the behaviour moved at extraction: every function below was
+ * byte-identical to the version that lived in the gate, and the gate re-exports all three public
  * names so no importer changes. The two guards this reader depends on stay
  * where they are — `isSafeTranscriptPath` is the security-relevant
  * home-confinement predicate and `isSyntheticPrompt` is the ordinal filter, and
@@ -19,6 +19,7 @@
 import * as fs from 'node:fs';
 
 import { isSyntheticPrompt } from '../language_mirror_hook.js';
+import { isAutomatedEvent } from './prompt_shape.js';
 import { isSafeTranscriptPath } from '../hooks/end_review_nudge_hook.js';
 
 /**
@@ -53,6 +54,13 @@ export interface TranscriptTail {
      * working turn — prose, tool call, prose — produces two elements and not
      * three. That is the whole false-positive surface of detector E, and it is
      * closed here rather than in the detector.
+     *
+     * It is ALSO cleared at an automated event (`isAutomatedEvent`) — a task
+     * notification, a system notification, a cross-session message — without
+     * moving the ordinal. Such an event starts an execution the user did not
+     * ask for, and `user-interaction` Iron Law 3 does not oblige that execution
+     * to re-present a question asked before it: re-asking on every CI table and
+     * task notification was the measured overload. Only E reads this array.
      */
     assistantTurnTexts: string[];
     /**
@@ -155,6 +163,10 @@ export function readTranscriptTail(
             // user has since replied to is answered, not dropped. Resetting on
             // the identical line is what makes "in the SAME user turn" true of
             // the array rather than merely intended.
+            assistantTurnTexts = [];
+        } else if (isAutomatedEvent(text)) {
+            // Not an answer — the ordinal and the tool calls stay — but a new
+            // execution: an ask before it is not demanded again after it.
             assistantTurnTexts = [];
         }
     }
