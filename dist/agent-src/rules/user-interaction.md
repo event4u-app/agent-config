@@ -52,16 +52,16 @@ It takes a DRAFT, so it cannot see Iron Law 3, which is about a transcript.
 
 ```
 A DECISION HANDED TO THE USER STAYS LIVE UNTIL THE USER ANSWERS IT.
-RE-PRESENT BLOCK + RECOMMENDATION IN FULL ONLY WHEN THE USER WRITES WITHOUT
+RE-PRESENT BLOCK + RECOMMENDATION ONLY WHEN THE USER WRITES WITHOUT
 ANSWERING, OR NEW EVIDENCE CHANGES THE DECISION OR MAKES IT BLOCKING.
-AN AUTOMATED EVENT (CI, REVIEW BOT, NOTIFICATION, HOOK) NEEDING NOTHING
-FROM THE USER → NO REPLY OR ONE LINE. NEVER RE-ASK ON IT.
-OTHER OUTPUT REPORTED MEANWHILE → ONE LINE NAMING THE OPEN QUESTION.
+AUTOMATED EVENT (CI, BOT, NOTIFICATION, HOOK) NEEDING NOTHING FROM
+THE USER → NO REPLY OR ONE LINE, NEVER A RE-ASK.
+OTHER OUTPUT MEANWHILE → ONE LINE NAMING THE OPEN QUESTION.
 ONLY THE USER CLOSES IT — BY ANSWERING, OR BY MAKING IT MOOT.
 ```
 
-Carrier: `pending-decision` on `turn-end-gate` — an ask dropped within one
-execution; the rest is model-carried. Mechanics carries both measured failures.
+Carrier: `pending-decision` on `turn-end-gate`, one execution; the rest is
+model-carried. Mechanics: both measured failures.
 
 ## Question pacing — one decision point per turn
 
