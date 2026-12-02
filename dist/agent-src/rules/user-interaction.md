@@ -52,15 +52,16 @@ It takes a DRAFT, so it cannot see Iron Law 3, which is about a transcript.
 
 ```
 A DECISION HANDED TO THE USER STAYS LIVE UNTIL THE USER ANSWERS IT.
-THE AGENT RUNS AGAIN WITHOUT AN ANSWER — HOOK CONTINUATION, NOTIFICATION,
-WAKE, RETRY — AND THE BLOCK PLUS ITS RECOMMENDATION LINE ARE RE-PRESENTED
-IN THE SAME FORM. A SUBORDINATE CLAUSE IS NOT A RE-PRESENTATION.
-A HOOK'S CONCERN MAY BE ADDED TO A PENDING DECISION, NEVER REPLACE ONE.
+RE-PRESENT BLOCK + RECOMMENDATION IN FULL ONLY WHEN THE USER WRITES WITHOUT
+ANSWERING, OR NEW EVIDENCE CHANGES THE DECISION OR MAKES IT BLOCKING.
+AN AUTOMATED EVENT (CI, REVIEW BOT, NOTIFICATION, HOOK) NEEDING NOTHING
+FROM THE USER → NO REPLY OR ONE LINE. NEVER RE-ASK ON IT.
+OTHER OUTPUT REPORTED MEANWHILE → ONE LINE NAMING THE OPEN QUESTION.
 ONLY THE USER CLOSES IT — BY ANSWERING, OR BY MAKING IT MOOT.
 ```
 
-Carrier: the `pending-decision` detector on `turn-end-gate`, one user turn on
-one host; the rest is model-carried. Mechanics carries the measured failure.
+Carrier: `pending-decision` on `turn-end-gate` — an ask dropped within one
+execution; the rest is model-carried. Mechanics carries both measured failures.
 
 ## Question pacing — one decision point per turn
 
