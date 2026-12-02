@@ -101,8 +101,8 @@ surface_tier: core
 token_passport:
   basis: chars/4
   catalog_tokens: 3645
-  commands_tokens: 283827
+  commands_tokens: 284005
   other_tokens: 1304
   rules_tokens: 63615
-  total_tokens: 352391
+  total_tokens: 352569
 trust_level_default: core
