@@ -102,6 +102,26 @@ export function isSyntheticPrompt(prompt: string): boolean {
 }
 
 /**
+ * A synthetic prompt that STARTS a new execution of the agent — a background
+ * task finishing, a system notification, a message from another session —
+ * as opposed to one that rides inside an execution already running.
+ *
+ * `<system-reminder>` and `<local-command-caveat>` are synthetic but not
+ * events: the host attaches them to a turn in progress (the caveat even
+ * precedes a real typed prompt), so they mark no boundary.
+ *
+ * Read by `turn_end_transcript.ts` for detector E: a question asked before an
+ * automated event is not re-demanded in the execution that event started
+ * (`user-interaction` Iron Law 3). It is still not an answer, so this never
+ * moves the turn ordinal — `isSyntheticPrompt` keeps that job.
+ */
+export function isAutomatedEvent(prompt: string): boolean {
+  if (!isSyntheticPrompt(prompt)) return false;
+  const head = prompt.trimStart();
+  return !head.startsWith("<system-reminder>") && !head.startsWith("<local-command-caveat>");
+}
+
+/**
  * How Claude Code actually delivers a subagent hand-back or a cross-session
  * message to `user_prompt_submit`: one fixed host sentence, then the wrapper
  * tag, which the bare `<agent-message` case above never matched. Both halves
