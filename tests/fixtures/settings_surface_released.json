@@ -1,5 +1,5 @@
 {
-  "version": "20.12.0",
+  "version": "20.12.1",
   "entries": {
     "advisories.egress": {
       "type": "string",
