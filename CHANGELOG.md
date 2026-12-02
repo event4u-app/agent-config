@@ -597,6 +597,34 @@ An entry belongs under a dated release section, not here — see
 > that forces a new era split (`# Era: 20.13.x`, etc.) — see
 > [`docs/contracts/CHANGELOG-conventions.md § Era splits`](docs/contracts/CHANGELOG-conventions.md).
 
+## [20.12.1](https://github.com/event4u-app/agent-config/compare/20.12.0...20.12.1) (2026-12-02)
+
+### Release highlights
+
+- **Behaviour changes:** fit the Iron Law 3 law section under its 2,000-char ceiling (7d4620e); re-ask a pending decision only when the user writes or it changes (4d2a131).
+- **Default changes + migration:** _none_
+- **Security and correctness:** stop demanding a re-asked question after an automated event (638206c).
+- **Honest nulls:** _none_
+- **Known limitations:** stop demanding a re-asked question after an automated event (src/scripts/_lib/dropped_decision.ts declares a residual) (638206c).
+
+> **Governance mix:** governance-only 0 vs consumer-only 3 (mixed 1, maintenance 1; taxonomy 1.1.0; range 5678f0c8742f..00dfca64f819).
+
+### Bug Fixes
+
+* **user-interaction:** fit the Iron Law 3 law section under its 2,000-char ceiling ([7d4620e](https://github.com/event4u-app/agent-config/commit/7d4620e907ed9903bd5aed437c1b5a00a0f35e9b))
+* **user-interaction:** re-ask a pending decision only when the user writes or it changes ([4d2a131](https://github.com/event4u-app/agent-config/commit/4d2a1317a6cf08644fd39d0a2e65ee9c48688107))
+* **turn-end-gate:** stop demanding a re-asked question after an automated event ([638206c](https://github.com/event4u-app/agent-config/commit/638206c2a90e1418eeb57e4cab5fb85d257a3f07))
+
+### Documentation
+
+* **user-interaction:** tighten the Iron Law 3 mechanics under the depth ceiling ([356782e](https://github.com/event4u-app/agent-config/commit/356782eb899785dfafa7675b87cb8c873d3fc0fc))
+
+### Chores
+
+* **host-cost:** re-emit the standing-payload census after the user-interaction edit ([82729a5](https://github.com/event4u-app/agent-config/commit/82729a5260748103b86420c064154e2ccd712cbe))
+
+Tests: 41422 (+5 since 20.12.0)
+
 ## [20.12.0](https://github.com/event4u-app/agent-config/compare/20.11.0...20.12.0) (2026-12-02)
 
 ### Release highlights
