@@ -588,6 +588,130 @@ An entry belongs under a dated release section, not here — see
 > that forces a new era split (`# Era: 20.9.x`, etc.) — see
 > [`docs/contracts/CHANGELOG-conventions.md § Era splits`](docs/contracts/CHANGELOG-conventions.md).
 
+## [20.12.0](https://github.com/event4u-app/agent-config/compare/20.11.0...20.12.0) (2026-12-02)
+
+### Release highlights
+
+- **Behaviour changes:** never call a seat's model family unavailable without the probe (ceebe2d); carry the license gate in senior-engineering-discipline (removes src/rules/dependency-license-gate.md) (0d6b449); keep dependency-license-gate ecosystem-neutral (0980e42); gate dependency upgrades on a changed LICENSE file (0665cf0); keep the reversibility rationale and revisit trigger in the retired stub (f435221); retire no-attribution-footers to type manual instead of deleting (5673586); +1 more.
+- **Default changes + migration:** _none_
+- **Security and correctness:** re-request the human reviewers instead of posting @claude review (2fb9d5c); set the exit code instead of exiting over an unflushed pipe (e132289); set the exit code instead of exiting over an unflushed pipe (e1d63b5); keep stdout and stderr apart, and no auto-gc in the scratch repos (9958c6d); keep the git buffer out of single-object reads that fixtures copy (10777b1); copy the git buffer's modules into the self-test fixture (594e727); +18 more.
+- **Honest nulls:** _none_
+- **Known limitations:** give git reads that grow with the repository a 512 MiB buffer (src/scripts/check_branch_work_committed.ts declares a residual) (285ce9d); count only the package's own commits and tags (src/scripts/_lib/release_highlights.ts declares a residual) (1f15e40).
+
+> **Governance mix:** governance-only 18 vs consumer-only 10 (mixed 25, maintenance 28; taxonomy 1.1.0; range c582f252d39b..6ec914af8221).
+
+### Features
+
+* **fix:** pr-comments-loop prefers external Claude/Codex reviewers over Copilot ([bb9a25b](https://github.com/event4u-app/agent-config/commit/bb9a25bd45cc960f90ff9a803b093cbb1ae84cd9))
+* **nested-layout:** give the host an origin, a host's files and the test files ([eb61aae](https://github.com/event4u-app/agent-config/commit/eb61aae01abf5ec1736b0731b042faff2210e1e2))
+* **planning:** every roadmap producer reconciles the estate and plans ahead ([effaede](https://github.com/event4u-app/agent-config/commit/effaede5f810470def7a92494d2132b85a6d21bd))
+* **analysis:** check that a planning roadmap reconciles the estate it touches ([c597ec1](https://github.com/event4u-app/agent-config/commit/c597ec16711cc7ec064ec8ee6b34395507793b71))
+* **bracket:** probe model families before a jury may be waived ([ea3d243](https://github.com/event4u-app/agent-config/commit/ea3d2434f90bcd254d5221b99f2708c15f8244a2))
+* **rules:** gate dependency upgrades on a changed LICENSE file ([0665cf0](https://github.com/event4u-app/agent-config/commit/0665cf0507cb3f3369e5da1eafab39bf89e36633))
+* **hooks:** keep local-only agent artefacts out of every commit ([f988b44](https://github.com/event4u-app/agent-config/commit/f988b443bf8b3ce1740d05990c4f40b10e01f3b6))
+
+### Bug Fixes
+
+* **fix-pr-comments-loop:** re-request the human reviewers instead of posting @claude review ([2fb9d5c](https://github.com/event4u-app/agent-config/commit/2fb9d5cdde1dd96aca5dadceae525fa852dc0086))
+* **beta-review-markers:** set the exit code instead of exiting over an unflushed pipe ([e132289](https://github.com/event4u-app/agent-config/commit/e13228988b39cf7c8a3af9da392ae793d629101d))
+* **source-size-budget:** set the exit code instead of exiting over an unflushed pipe ([e1d63b5](https://github.com/event4u-app/agent-config/commit/e1d63b52763d9c94a03b32d3e4b68e64c18ea3a6))
+* **release-mix:** classify a package-level project.json as maintenance ([00a44b0](https://github.com/event4u-app/agent-config/commit/00a44b0b8697de9ea6211ba9701ad6e73280b893))
+* **nested-layout:** keep stdout and stderr apart, and no auto-gc in the scratch repos ([9958c6d](https://github.com/event4u-app/agent-config/commit/9958c6d18b1236184531f6a79258fc9d910f7ee4))
+* **scripts:** keep the git buffer out of single-object reads that fixtures copy ([10777b1](https://github.com/event4u-app/agent-config/commit/10777b1604440832b8c478eb222a5cfd0b057d65))
+* **claims:** copy the git buffer's modules into the self-test fixture ([594e727](https://github.com/event4u-app/agent-config/commit/594e727e898d0f3778ab910786fb8c7f3c635798))
+* **scripts:** keep GIT_MAX_BUFFER out of the dispatcher's new imports ([9eef79b](https://github.com/event4u-app/agent-config/commit/9eef79b215cba539c2d4183fd3f5cfd1d07f054a))
+* **nested-layout:** no forge for the gates, and the source's mtimes on the copy ([d91a9dd](https://github.com/event4u-app/agent-config/commit/d91a9ddf7da82b0dffce431495b84dadf311fae8))
+* **test-weakening:** read the full diff with the shared git buffer ([815e0b3](https://github.com/event4u-app/agent-config/commit/815e0b3720f308f3b03db18cea9e3bf058237a1b))
+* **step-reach:** plan a step id ticked twice in one file once ([65d90b9](https://github.com/event4u-app/agent-config/commit/65d90b98b2a4bfaaaadd9576c51f63a3efdacea1))
+* **bench:** read corpus blobs relative to the package ([bef9776](https://github.com/event4u-app/agent-config/commit/bef97762046a3b4c3e771cb8104c6270effd28af))
+* **checkpoint:** resolve HEAD from the enclosing repository's .git ([8c88832](https://github.com/event4u-app/agent-config/commit/8c88832915820c78ed43967f061e119e46345dbc))
+* **portability:** name a nested package by its manifest, not the outer origin ([d8d6554](https://github.com/event4u-app/agent-config/commit/d8d655407e71bfa22edbe09dae0a5ab96d6a058b))
+* **scripts:** give git reads that grow with the repository a 512 MiB buffer ([285ce9d](https://github.com/event4u-app/agent-config/commit/285ce9dd689e5103b38655b748df98d2a6f135dc))
+* **ci:** run the estate gate in rule-backstops and refuse unknown flags ([5c507d5](https://github.com/event4u-app/agent-config/commit/5c507d59b90a9fa70ce9897e9540be8ae09e6fb7))
+* **nested-layout:** show both sides of an output difference ([6b12c52](https://github.com/event4u-app/agent-config/commit/6b12c52dd43b28a839a0af51e7c1ac32ac7cb08a))
+* **deps:** lift cross-spawn to 7.1.2 for GHSA-ghv9-86vm-4v8m ([eb43a6c](https://github.com/event4u-app/agent-config/commit/eb43a6c3dfb16c75ce999c24108baeafb6843086))
+* **ci:** compare build-state gates of the nested-layout check by exit code ([309c71b](https://github.com/event4u-app/agent-config/commit/309c71b705ff13c2782f233556eba3ae8d465fa2))
+* **scripts:** carry node_bin into self-test fixtures and the bench-ui grader ([4e09794](https://github.com/event4u-app/agent-config/commit/4e0979400e4f0fa8cc08a927b0ef4805d83fe864))
+* **dev:** hooks and the script runner work from a subfolder ([2a8f25a](https://github.com/event4u-app/agent-config/commit/2a8f25a6d8a09ec27170a0054f15939a6b75798d))
+* **release:** count only the package's own commits and tags ([1f15e40](https://github.com/event4u-app/agent-config/commit/1f15e4070cd526b5617ad43e9d032fc4c84be57b))
+* **scripts:** read git paths and dependency binaries relative to the package ([da994b1](https://github.com/event4u-app/agent-config/commit/da994b19e89dfcdb72bb2bd0b34cc8bfe0107e20))
+* **config:** keep the ghostwriter README tracked under the agents allowlist; the map is local ([18d3345](https://github.com/event4u-app/agent-config/commit/18d3345e00a800c3c7b7d4e5ede9c78ce4d556a2))
+* **rules:** keep dependency-license-gate ecosystem-neutral ([0980e42](https://github.com/event4u-app/agent-config/commit/0980e42b5883ecef7f99ef3bedc89ce5f373d6ab))
+* **hooks:** take pathspec-file entries verbatim; a quoted line checks the whole repo ([5b15238](https://github.com/event4u-app/agent-config/commit/5b15238d85ad2ab853ce2fffc650159b86214c47))
+* **hooks:** block-agent-artifact-commits reads --pathspec-from-file ([417f4bd](https://github.com/event4u-app/agent-config/commit/417f4bd695595db274612f80196ddbfd98bc32a6))
+
+### Reverts
+
+* **scripts:** leave check_platform_anchor as it was ([cd284f4](https://github.com/event4u-app/agent-config/commit/cd284f44d2518fbfb8a6a51e4526e4be39008f9d))
+
+### Documentation
+
+* **evidence:** record the owner-run bypass merge of #3056 ([0999258](https://github.com/event4u-app/agent-config/commit/0999258f9182309b61482db8c998e3441df7ac4e))
+* **contracts:** re-emit the per-host standing-payload census after the rule edit ([e49a889](https://github.com/event4u-app/agent-config/commit/e49a889ca928df377a5b6e44eb03cbb92a3396c8))
+* **rules:** never call a seat's model family unavailable without the probe ([ceebe2d](https://github.com/event4u-app/agent-config/commit/ceebe2dc710500e32cfab380795c5dfe919a6edc))
+* **contracts:** re-emit the per-host standing-payload census after the bullet growth ([7f344c7](https://github.com/event4u-app/agent-config/commit/7f344c7d9f5b1acb70d7f876c51ccad4da8ada21))
+* **proof:** count the new rule (122 -> 123) ([a0ecccc](https://github.com/event4u-app/agent-config/commit/a0ecccc19f032d891338046fe549e64b4b8919c5))
+* **evidence:** ratification record for block-agent-artifact-commits, owner decision on the split ([72b5e6a](https://github.com/event4u-app/agent-config/commit/72b5e6aecefec2e59cd19e96658c0c890f2aed58))
+* **evidence:** ratification prompt for block-agent-artifact-commits, round 3 ([7ec9980](https://github.com/event4u-app/agent-config/commit/7ec99802317a18b7706db1e12528f0cbc9b8bd78))
+* **evidence:** ratification prompt for block-agent-artifact-commits, round 2 ([485270f](https://github.com/event4u-app/agent-config/commit/485270fccdbf60be9fa76ed94805a4bbb9c84b80))
+* **evidence:** trim the round-1 ratification prompt under the council bundle ceiling ([3d92374](https://github.com/event4u-app/agent-config/commit/3d92374d7038093514694eaa32aa01607b35ddef))
+* **evidence:** ratification prompt for block-agent-artifact-commits, round 1 ([f430f1a](https://github.com/event4u-app/agent-config/commit/f430f1a5085360acfca7797d8a3faf76ef95d805))
+* **maintainers:** regenerate doc-path inventory ([4061308](https://github.com/event4u-app/agent-config/commit/4061308d7fccfe209bd853f3782cd5bcacf213ab))
+* **contracts:** re-emit the per-host standing-payload census after the rule retirement ([eaa41e7](https://github.com/event4u-app/agent-config/commit/eaa41e7297ec9a79241886b8361ca7ecf245bab4))
+* **evidence:** ratification record and owner decision on the consequence-class split ([aa397dc](https://github.com/event4u-app/agent-config/commit/aa397dc80aaed30b84dbec7e89f3af0c056c943d))
+* **evidence:** council ratification prompt, round 2 ([58f46b4](https://github.com/event4u-app/agent-config/commit/58f46b421cf2896463f4582cf277af1fd999a300))
+* **rules:** keep the reversibility rationale and revisit trigger in the retired stub ([f435221](https://github.com/event4u-app/agent-config/commit/f435221f2b58a798008e540fc82b1dc54c740193))
+* **evidence:** council ratification prompt for the consequence-class change ([970cfa7](https://github.com/event4u-app/agent-config/commit/970cfa7a24736861323aa53b37baff23a4b85bd7))
+* **proof:** rebuild from CLAIMS after rule removal ([a93faa6](https://github.com/event4u-app/agent-config/commit/a93faa674007fe85c8a08393f061678b43eb956e))
+* **evidence:** drop dead path from the review prompt quote ([01b34c3](https://github.com/event4u-app/agent-config/commit/01b34c393e0a45ac884831ede51e9bffebfbbae3))
+* **evidence:** type the test-removal review as original-review ([3bd3c03](https://github.com/event4u-app/agent-config/commit/3bd3c036d07015f44952d8cf4455d042ae9aa183))
+* **evidence:** independent verdict on the attribution-rule test removals ([88e83d5](https://github.com/event4u-app/agent-config/commit/88e83d54da19c07c2cf4b4b7b6d5b1535478537b))
+
+### Refactoring
+
+* **skills:** move the license gate into dependency-upgrade/references ([4e58414](https://github.com/event4u-app/agent-config/commit/4e5841437ecdf05754c21449837d7bb1dc5a1f37))
+* **rules:** carry the license gate in senior-engineering-discipline ([0d6b449](https://github.com/event4u-app/agent-config/commit/0d6b4490ca162f1e34f1abba1b9830a9172a5324))
+
+### Tests
+
+* **code-graph:** a history of bulk commits only owes the named skip at any layout ([47da8a4](https://github.com/event4u-app/agent-config/commit/47da8a43d1c555e9cecaa6776bff63caa84d92a0))
+* **code-graph:** accept a nested package whose only own history is the bulk move ([e1ab4aa](https://github.com/event4u-app/agent-config/commit/e1ab4aaeb51c8ba9c90de28f82ba03e6d21d63a1))
+* **merge-risk:** restore the clone's node_modules from where tsx was found ([0209be6](https://github.com/event4u-app/agent-config/commit/0209be6b456fcd473c7b5e4a7c00d1ab8cd3f329))
+* **scripts:** fixtures that read this checkout work with the package nested ([ec4ec98](https://github.com/event4u-app/agent-config/commit/ec4ec9891dfc2c9618dbd45a5013fcb77de559c1))
+* **ci:** compare the task ci gates at the root and nested in a subfolder ([90e79f4](https://github.com/event4u-app/agent-config/commit/90e79f4298d9ebd34a166a9ad02b151ba79f4b50))
+* **code-graph:** assert each map file stays untracked under the agents allowlist ([e8964f6](https://github.com/event4u-app/agent-config/commit/e8964f66ae3159311a11a737a5e5e74d3a465523))
+* **hooks:** pin pathspec-file value consumption and quoted entries anywhere in the list ([6b84c90](https://github.com/event4u-app/agent-config/commit/6b84c900853da1dd428aadaf2dc26764cc30f8ce))
+* **ranker:** re-take the tie-metric population pins after the matrix removal ([08c4670](https://github.com/event4u-app/agent-config/commit/08c46702aebf441129a920abc047bc732d313823))
+
+### Build
+
+* **install:** regenerate the install bundle for the shared git buffer ([1227a85](https://github.com/event4u-app/agent-config/commit/1227a8595b4f9b1128223da40e454691058ef04b))
+
+### CI
+
+* **nested-layout:** give each gate 600 s ([046e205](https://github.com/event4u-app/agent-config/commit/046e205c40730a01c7b615c083cf7ee54e2fc84e))
+* gate every produced roadmap a change adds or extends on its estate section ([ad6596f](https://github.com/event4u-app/agent-config/commit/ad6596fa7d801bd836f4f8b428158aec106cdabe))
+
+### Chores
+
+* **evaluator:** refresh the nightly measurement record ([2afa152](https://github.com/event4u-app/agent-config/commit/2afa1522ebca8514275a0811b00ffeefbce3a6ae))
+* **deps:** bump the site group in /site with 2 updates ([2e42dce](https://github.com/event4u-app/agent-config/commit/2e42dce350e0f04ce1b11cfd382ce73b2dfbada0))
+* declare ajv, name today's installers, find agent-switch in the platform ([319f6f1](https://github.com/event4u-app/agent-config/commit/319f6f145331f526b6ef71d38d4f00eefe1466c3))
+* **generated:** refresh the routed-rule count in governance-advantage ([6425d87](https://github.com/event4u-app/agent-config/commit/6425d8798f23c71e1b7205fb9642127224d65980))
+* **generated:** regenerate agents/index.md and docs/catalog.md ([a4b2cb1](https://github.com/event4u-app/agent-config/commit/a4b2cb1dae53f8c82bc8789da40950db21126551))
+* **roadmaps:** park the package-half plan as a stub under the active-roadmap cap ([e10feda](https://github.com/event4u-app/agent-config/commit/e10fedaff63dd55d8bce8cccb624421b881d619e))
+* **roadmaps:** state the estate offset claim for the package-half roadmap ([215e152](https://github.com/event4u-app/agent-config/commit/215e1525bcbbd666abd2b94f98ae73af07f24603))
+* **agents:** admission row, enforcement table and package-half roadmap for agent-artifact hygiene ([9a25ac1](https://github.com/event4u-app/agent-config/commit/9a25ac1126238a18473ff29ee8894d58ca1adf0e))
+* **generated:** regenerate projections and counts for dependency-license-gate ([7f6aa98](https://github.com/event4u-app/agent-config/commit/7f6aa986dd2c9e133b26921bcb6e9ced9b13600f))
+* **rules:** drop the retired rule from the consequence-class exclusions ([1d3cd78](https://github.com/event4u-app/agent-config/commit/1d3cd785295d87b6a90f9db02953acdaedfc4476))
+* **rules:** retire no-attribution-footers to type manual instead of deleting ([5673586](https://github.com/event4u-app/agent-config/commit/5673586966cf414519c372371fc778a7f186ad22))
+* **rules:** mark the no-attribution-footers removal as non-breaking ([84ad1fc](https://github.com/event4u-app/agent-config/commit/84ad1fcc764da65635cc1983c987e65105b39fdc))
+* **gates:** owner-reaffirm the self-test non-adopter baseline ([00a5939](https://github.com/event4u-app/agent-config/commit/00a5939530361f43a022b13cd17013049dd47504))
+* **rules:** keep consequence-class ledger untouched ([76207f8](https://github.com/event4u-app/agent-config/commit/76207f8e5998653c90a51aa98116026939de5258))
+* **rules:** drop no-attribution-footers ([bbdd133](https://github.com/event4u-app/agent-config/commit/bbdd133b97c841699e0545a61100b722cb517cb0))
+
+Tests: 41417 (+193 since 20.11.0)
+
 ## [20.11.0](https://github.com/event4u-app/agent-config/compare/20.10.0...20.11.0) (2026-11-30)
 
 ### Release highlights
