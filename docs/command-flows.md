@@ -7,7 +7,7 @@
 
 > Every command is classified in `src/flows/surface-map.yaml` (coverage enforced by `scripts/lint_command_flow_coverage.py`). The four user-work flows carry rich definitions in `src/flows/<flow>.yaml`.
 
-**219 commands** across **10 surfaces** (4 user-work flows + 6 platform/domain surfaces).
+**220 commands** across **10 surfaces** (4 user-work flows + 6 platform/domain surfaces).
 
 ## User-work flows
 
@@ -65,6 +65,7 @@ _Build it. The core "make the change" front — drive a prompt, ticket, or featu
 - `design-system-import` — Run an extraction tool's output through the three-lane adapter into the design-system.json contract, then h…
 - `design-system-sync` — Reconcile a design system that already exists on the host's canvas into the code through one ledger the use…
 - `feature-dev` — Full 7-phase feature development workflow for complex features.
+- `guide-me` — Guide a developer through a Linear ticket or goal in small steps they implement themselves — concepts expla…
 - `implement-ticket` — Drive a ticket end-to-end through refine → memory → analyze → plan → implement → test → verify → report — O…
 - `jira-ticket` — Read Jira ticket from branch name, analyze linked Sentry issues, implement feature or fix bug
 - `mission-upgrade` — Gated Laravel major-version upgrade mission — provisional branch, breaking-change catalog, size-tier surfac…

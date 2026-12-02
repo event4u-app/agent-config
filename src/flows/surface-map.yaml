@@ -73,6 +73,7 @@ commands:
     - tests/e2e-heal
     - tests/e2e-plan
     - feature/dev
+    - guide-me
     - implement-ticket
     - jira-ticket
     - mission/upgrade
