@@ -255,48 +255,25 @@ a second assistant execution with no user message between it and the ask is
 not a new conversation, and from the user's side a thread that ends without
 the question ended without the question.
 
-**The measured failure.** A turn put three numbered options and a
-recommendation line to the user. A `stop` concern then produced a second
-assistant execution with no intervening user message, and that second reply
-handled the concern while demoting the open question to a subordinate clause.
-The four rules that could have caught it did not, each for a stated reason:
-Iron Law 1 inspects a reply that HAS an options block, `check_reply_consistency`
-receives a draft rather than a transcript, `active-remediation` governs
-findings rather than issued decisions, and `no-cheap-questions` guards the
-opposite direction.
+**The measured failure.** A reply put options and a recommendation line to
+the user; a `stop` concern produced a second execution with no user message
+between, and that reply demoted the question to a subordinate clause. Iron
+Law 1 inspects a reply that HAS a block, `check_reply_consistency` reads a
+draft, `active-remediation` governs findings, and `no-cheap-questions` guards
+the opposite direction — none caught it.
 
-**The opposite failure, measured 2026-12-02.** The first wording demanded the
-full block on *every* execution without an answer — hook continuation,
-notification, wake, retry. With PR auto-fix on, a desktop session receives a
-stream of automated events: CI status tables, review-bot summaries without
-findings, background-task notifications, "agent is waiting on background
-work". One session re-posted the same product question four times in a row,
-and the user reported the chat as badly overloaded. Repetition on noise does
-not keep a question alive; it buries it. So the law now separates four cases:
+**The opposite failure (2026-12-02).** Re-presenting on *every* execution
+re-posted the question on each CI table, review summary and task notification
+— four times in a row, which the user called overloaded. So: the full block
+again only when the user writes without answering or new evidence changes the
+decision; an automated event needing nothing gets nothing or one line;
+reported output carries one line naming the open question.
 
-| What started the execution | Reply |
-|---|---|
-| The user writes, without answering | the full block + recommendation line again |
-| New evidence changes the decision, or the work cannot continue without it | the full block, saying what changed |
-| An automated event that needs nothing from the user | nothing, or one line; the question is not repeated |
-| An automated event whose output is reported | that report, plus one line naming the open question |
-
-The one-line reference is what keeps the original intent: a question must not
-disappear behind other output, and a single line naming it is enough for that.
-
-**Carrier, stated honestly.** The deterministic half is the
-`pending-decision` detector in `src/scripts/hooks/turn_end_gate_hook.ts` —
-it refuses a turn-end when an earlier reply in the same execution carried a
-block and the closing reply carries none. An automated event
-(`isAutomatedEvent` in `src/scripts/_lib/prompt_shape.ts`: task notification,
-system notification, cross-session message) starts a new execution without
-counting as an answer, so an ask before it is not re-demanded after it. An
-inline `<system-reminder>` draws no such boundary. Whether the one-line
-reference was given is not checked — no gate can tell a line naming the
-question from one that does not — so that half is model-carried, exactly like
-Iron Law 2's own "no gate ships for this" note. `check_reply_consistency`
-reads a single draft and holds no cross-turn state; it cannot see this law at
-all.
+**Carrier.** The `pending-decision` detector on `turn-end-gate` refuses when
+an earlier reply in the same execution asked and the closing one does not. An
+automated event (`isAutomatedEvent` in `_lib/prompt_shape.ts`) starts a new
+execution without being an answer; an inline `<system-reminder>` does not.
+The one-line reference is model-carried.
 
 ## The native ask — per host, and what it changes
 
