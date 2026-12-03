@@ -1,13 +1,13 @@
 # Originality audit — entity-neutralized shingle overlap
 
-> Anti-reskin gate over 553 authored artifacts (skills · personas · commands), 
+> Anti-reskin gate over 554 authored artifacts (skills · personas · commands), 
 class-scoped, scaffold-subtracted, k=8. Thresholds: FAIL 60 / WARN 40. 
 This report blocks NOTHING on its own — `lint_originality --changed` is the CI gate.
 
 
-- Artifacts scanned: **553**
+- Artifacts scanned: **554**
 
-- Pairwise comparisons: **70362**
+- Pairwise comparisons: **70581**
 
 - Overlap distribution: worst **42.9%** · p95 **0%** · median **0%**
 

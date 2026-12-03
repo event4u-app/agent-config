@@ -1,0 +1,17 @@
+{
+  "skill": "guide-me",
+  "last_eval": "2026-12-03",
+  "description": "5 should-trigger + 5 should-not-trigger. Should-trigger covers a developer who wants to implement a ticket or goal in this repo themselves, guided step by step with reviews of their own diff. Should-not-trigger covers the neighbours that own a different surface: /implement-ticket (the agent writes the code), learning-tutor (a topic without a task in this repo), /refine-ticket (ticket clarity), /challenge-me (stress-testing a plan) and a direct how-to question.",
+  "queries": [
+    { "q": "guide me through PROJ-482, I want to write the code myself", "trigger": true },
+    { "q": "walk me through adding a rate limit to the login endpoint, step by step, I'll implement it", "trigger": true },
+    { "q": "führ mich durch das Ticket, ich will es selbst umsetzen und dabei lernen", "trigger": true },
+    { "q": "teach me while I build this feature — review my diff when I say done", "trigger": true },
+    { "q": "/guide-me https://linear.app/acme/issue/ENG-12", "trigger": true },
+    { "q": "implement PROJ-482 for me", "trigger": false },
+    { "q": "teach me how database indexes work", "trigger": false },
+    { "q": "is this ticket clear enough to start?", "trigger": false },
+    { "q": "poke holes in my plan for the migration", "trigger": false },
+    { "q": "how do I add a column in a migration?", "trigger": false }
+  ]
+}
