@@ -597,6 +597,46 @@ An entry belongs under a dated release section, not here — see
 > that forces a new era split (`# Era: 20.13.x`, etc.) — see
 > [`docs/contracts/CHANGELOG-conventions.md § Era splits`](docs/contracts/CHANGELOG-conventions.md).
 
+## [20.13.0](https://github.com/event4u-app/agent-config/compare/20.12.1...20.13.0) (2026-12-03)
+
+### Release highlights
+
+- **Behaviour changes:** name the question-walk context instead of linking it (d96e944); fit the question walk under the preamble-payload ratchet (afd9caf); offer a one-at-a-time walk when several questions are open (7257097).
+- **Default changes + migration:** _none_
+- **Security and correctness:** _none_
+- **Honest nulls:** _none_
+- **Known limitations:** _none_
+
+> **Governance mix:** governance-only 3 vs consumer-only 5 (mixed 6, maintenance 0; taxonomy 1.1.0; range 8140c58f8386..0bfcce554a59).
+
+### Features
+
+* **commands:** /guide-me — attempt-gated hint ladder, check question, recap ([fecd127](https://github.com/event4u-app/agent-config/commit/fecd127b79084e7d4b03ceddd424d052e2fb9248))
+* **user-interaction:** offer a one-at-a-time walk when several questions are open ([7257097](https://github.com/event4u-app/agent-config/commit/7257097e5e037dd60a7d558792eb1c7a698cbcda))
+* **commands:** /guide-me — mentor mode where the developer implements and the agent plans, explains and reviews ([cb4ce96](https://github.com/event4u-app/agent-config/commit/cb4ce96ea5aef424151ffba24673f7355736e9ad))
+
+### Bug Fixes
+
+* **commands:** close the /guide-me review findings on gates and resume ([d583a0d](https://github.com/event4u-app/agent-config/commit/d583a0dad988495244495e9820e1a07a07a234ac))
+* **contexts:** link the question-walk context from context-carrying-asks ([d8a725a](https://github.com/event4u-app/agent-config/commit/d8a725a5442f97002d4fab5b43e39af0fdd0fc93))
+* **user-interaction:** name the question-walk context instead of linking it ([d96e944](https://github.com/event4u-app/agent-config/commit/d96e944dbe1337b976b59e72c67c44e613bd6fd0))
+* **user-interaction:** fit the question walk under the preamble-payload ratchet ([afd9caf](https://github.com/event4u-app/agent-config/commit/afd9caf414660e077c55c273078bf955ac6cf50c))
+* **commands:** register /guide-me as a locked cluster and close the gaps its review found ([037188b](https://github.com/event4u-app/agent-config/commit/037188b005bcb4316fa5fbdef2a5afa651b4872a))
+
+### Documentation
+
+* **contracts:** name the /guide-me session state under agents/state/ ([99ac476](https://github.com/event4u-app/agent-config/commit/99ac4764f0512fb2b3a3b781c7f80f99c6c3c996))
+
+### Chores
+
+* **reviews:** re-declare the completion-review skip after merging main ([2b6dcf5](https://github.com/event4u-app/agent-config/commit/2b6dcf5d12891d3453e6a618710507d5a036d947))
+* **host-cost:** re-emit the standing-payload census after the user-interaction edit ([81a5df2](https://github.com/event4u-app/agent-config/commit/81a5df24420ffcd8a64aa00faa5d855fad67e4f1))
+* **ownership:** regenerate the file-ownership matrix for the question-walk context ([d5d19a7](https://github.com/event4u-app/agent-config/commit/d5d19a7d2256abd267257d5ff44e86d65bfb6c69))
+* **reviews:** re-declare the completion-review skip for the corrected /guide-me scope ([10c5e43](https://github.com/event4u-app/agent-config/commit/10c5e43839e6fb297c0a6746e2abed63594be00b))
+* **reviews:** record the completion-review skip for the /guide-me command ([7a3e6ea](https://github.com/event4u-app/agent-config/commit/7a3e6ea5104a7f648f6953235c20e9d9affc4df3))
+
+Tests: 41422 (+0 since 20.12.1)
+
 ## [20.12.1](https://github.com/event4u-app/agent-config/compare/20.12.0...20.12.1) (2026-12-02)
 
 ### Release highlights
