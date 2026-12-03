@@ -15724,7 +15724,7 @@ function readVersion(packageRoot) {
     return "unknown";
   }
 }
-function snapshotStampedLayer(rulesDir, dest) {
+function snapshotStampedLayer(rulesDir, dest, deployed) {
   fs41.mkdirSync(dest, { recursive: true });
   let names;
   try {
@@ -15735,6 +15735,7 @@ function snapshotStampedLayer(rulesDir, dest) {
   for (const name of names.sort()) {
     if (!name.endsWith(".md")) continue;
     const src = path43.join(rulesDir, name);
+    if (deployed !== null && !deployed.has(path43.resolve(src))) continue;
     let text;
     try {
       if (!fs41.statSync(src).isFile()) continue;
@@ -15771,7 +15772,7 @@ function stageRuntime(opts) {
     }
   }
   stageRuntimeDeps(packageRoot, stage);
-  if (opts.claudeRulesDir) snapshotStampedLayer(opts.claudeRulesDir, path43.join(stage, CLAUDE_LAYER_DIRNAME));
+  if (opts.claudeRulesDir) snapshotStampedLayer(opts.claudeRulesDir, path43.join(stage, CLAUDE_LAYER_DIRNAME), opts.claudeRulesDeployed ?? null);
   fs41.writeFileSync(path43.join(stage, "node"), `${opts.nodePath}
 `);
   const versionDir = `v-${version2.replace(/[^A-Za-z0-9._-]/g, "_")}-${nonce}`;
@@ -15883,7 +15884,8 @@ function prepareClaudeCarrier(opts) {
       packageRoot: opts.packageRoot,
       runtimeRoot,
       nodePath: process.execPath,
-      claudeRulesDir: opts.rulesDir
+      claudeRulesDir: opts.rulesDir,
+      claudeRulesDeployed: opts.deployed ?? null
     });
   } catch (e) {
     warnings.push(`claude-code: runtime not staged under ${runtimeRoot} \u2014 ${String(e)}`);
@@ -15918,6 +15920,7 @@ function deployClaudeCarrier(opts) {
   const carrier = prepareClaudeCarrier({
     packageRoot: opts.packageRoot,
     rulesDir: opts.rulesDir,
+    deployed: opts.deployed ?? null,
     sessionStartCommand: sessionStartCommandFor(opts.packageRoot),
     wantsThin: opts.wantsThin,
     ...opts.userPin === true ? { userPin: true } : {},
@@ -25895,6 +25898,7 @@ function _deploy_global_content(tools, force, package_root, lockfile_path2) {
       deployClaudeCarrier({
         packageRoot: package_root,
         rulesDir: path50.join(anchor2, "rules"),
+        deployed: deployedPaths(anchor2, current_files),
         quiet: state.QUIET,
         info,
         warn,

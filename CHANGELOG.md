@@ -82,6 +82,11 @@ Entry-shape contract: [`docs/contracts/CHANGELOG-conventions.md`](docs/contracts
   ships — retired ones and ones excluded by `rule_exclude`. A demotion brought
   them back in full length. The snapshot now holds only the files this run
   deployed.
+* **layer-promote:** the session-start step read the arrival record of the
+  session that was starting, while the host was still writing it. The partial
+  record read as a missing standing law and demoted the thinned rule layer to
+  full length. The starting session's own record is no longer evidence; the
+  next session's settled record is.
 
 ### Changed
 

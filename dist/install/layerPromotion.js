@@ -299,8 +299,11 @@ function thinnedDir(runtimeRoot) {
     }
 }
 /** Does the arrival record taken after the promotion show a standing law missing? */
-function standingLawMissingSince(runtimeRoot, packageRoot, env, since) {
-    const lines = readObserverLines(arrivalsDirUnder(runtimeRoot)).filter((l) => l.ts > since);
+function standingLawMissingSince(runtimeRoot, packageRoot, env, since, session) {
+    // The step runs in the starting session's own SessionStart hook while the host
+    // still writes that session's InstructionsLoaded lines: its record is partial
+    // by construction and would read as a missing standing law on every start.
+    const lines = readObserverLines(arrivalsDirUnder(runtimeRoot)).filter((l) => l.ts > since && (session === null || l.session !== session));
     const evidence = arrivalEvidence(latestArrivalRecord(lines), readMachineEvidence(packageRoot, env).standingLaws);
     return evidence !== null && !evidence.standingLawsLoaded;
 }
@@ -344,7 +347,7 @@ export function sessionLayerStep(opts = {}) {
         const state = readCarrierState(runtimeRoot);
         if (state.layer === 'thinned') {
             const since = promotionBoundary(runtimeRoot);
-            if (since === null || !standingLawMissingSince(runtimeRoot, packageRoot, env, since)) {
+            if (since === null || !standingLawMissingSince(runtimeRoot, packageRoot, env, since, opts.session ?? null)) {
                 return { action: 'none', reason: 'thinned-holds' };
             }
             const rulesDir = thinnedDir(runtimeRoot) ?? opts.rulesDir ?? path.join(home, '.claude', 'rules');
