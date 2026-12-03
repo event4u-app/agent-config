@@ -250,8 +250,10 @@ dispatch runs, not WHETHER the layer exists, so they keep their own C rows.
 |---|---|
 | A — preference | 13 |
 | B — consent | 4 |
-| C — guarded | 104 |
-| **Total** | **121** |
+| C — guarded | 105 |
+| **Total** | **122** |
+
+It rose to 122 on 2026-12-03 when `projection.rule_exclude` was added — one C, `un-inferrable`: a name-level blacklist of rules the developer does not want installed. It is not a return of the ADR-293 projection keys, which encoded something the package can derive; which rules a person does not want is not derivable. It is C because it decides what projects into the agent's context (test 5), so no agent write path may reach it, and it is whitelisted in `MERGEABLE_KEYS` because it is meant to be set once, user-global.
 
 It rose to 121 on 2026-11-26 when `sessions.auto_title` was added — one A, `un-inferrable`: whether session titles keep sharpening is the user's taste, the worst case is a worse title in a sidecar file, and the owner asked for it to be switchable by instruction, which only class A allows. It ships `true` by the owner's request of 2026-11-26 and is whitelisted in `MERGEABLE_KEYS`, because it is meant to be set once, user-global.
 
@@ -415,10 +417,10 @@ the template, which is the drift this contract exists to prevent.
 | Disposition | Keys |
 |---|---|
 | derivable | 33 |
-| un-inferrable | 13 |
+| un-inferrable | 14 |
 | consent | 55 |
 | policy | 20 |
-| **Total** | **121** |
+| **Total** | **122** |
 
 First measured 2026-08-12 at 140 leaves (derivable 88 · consent 38 ·
 un-inferrable 9 · policy 5), from the table below rather than predicted — the
@@ -516,6 +518,7 @@ Rows follow template order, so a diff against the template reads straight down.
 |---|---|---|---|---|
 | `agent_config_version` | C | `""` | installer-owned pin selecting which package code executes | derivable — the installed package's own `package.json` version; `check_template_pin_drift` already enforces pin == package.json |
 | `profile.id` | C | `developer` | master axis selecting the projected skill and command surface | un-inferrable |
+| `projection.rule_exclude` | C | `[]` | C-test 5: it decides which rules project into the agent's context, and an agent that could write it could remove its own guardrails; kernel rules arrive regardless | un-inferrable — which rules a developer does not want is theirs to state; ADR-293 removed the keys a mechanism derives, and this one names no derivable fact |
 | `discipline_profile` | C | `__DISCIPLINE_PROFILE__` | master switch for the discipline rule tier | derivable — its own `auto` resolution against `src/config/host-capabilities.yml` |
 | `rule_loading_tier` | C | `__RULE_LOADING_TIER__` | legacy master switch for rule loading | derivable — `discipline_profile` supersedes it with a documented mapping (minimal→off, balanced→essential, full→full) |
 | `cost.budgets.daily` | C | `0` | rolling spend ceiling | consent |

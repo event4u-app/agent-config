@@ -336,6 +336,9 @@ describe('MERGEABLE_KEYS', () => {
             // ADR-305: a global preference by the owner's request; `settings:set`
             // writes it user-global, so the off switch must survive the merge.
             'sessions.auto_title',
+            // A name-level rule blacklist is set once per developer; the wizard
+            // resolves through this cascade and must see the user-global list.
+            'projection.rule_exclude',
         ]);
     });
 

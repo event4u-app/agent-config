@@ -78,6 +78,23 @@ profile **MAY** set `defaults.preset_id` but **MAY NOT** set any
 preset-owned knob directly. The lint task (`task lint-config-schema`)
 enforces this.
 
+### `rule_exclude` — rules the profile leaves out
+
+`profile.rule_exclude` lists rule ids (with or without `.md`) that an install
+under this profile does not write. It is added to the user's own
+`projection.rule_exclude` from the settings file; both lists apply. Kernel
+rules (`type: always`) are installed regardless, and an id that names a kernel
+rule or no shipped rule is reported on install and ignored. The profile file is
+found through the same resolver every profile reader uses; an unknown profile or
+an unreadable file excludes nothing, so a broken profile ships too much rather
+than too little.
+
+```yaml
+profile:
+  id: lean
+  rule_exclude: [media-sync-ground-truth, spreadsheet-source-quality]
+```
+
 ## Loader contract
 
 The Phase 1 loader lives at `src/scripts/config/profiles.ts`. Resolution

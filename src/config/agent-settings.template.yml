@@ -34,7 +34,7 @@ agent_config_version: ""
 profile:
   id: developer
 
-# --- Projection scope (no keys) ---
+# --- Projection scope (one key: rule_exclude) ---
 #
 # What reaches the host trees is decided by the package, not by a setting
 # (road-to-a-setup-that-decides-itself, ADR-293). Skills and commands: a host
@@ -44,6 +44,15 @@ profile:
 # workspace axis is derived from the pack vocabulary (step 4.6) and the pack
 # axis from the active-pack set (step 4.9). The three projection keys that
 # selected scope (mode, workspaces, packs) are removed.
+#
+# rule_exclude is not one of them: it names rules by id that this developer
+# does not want installed, which no mechanism can derive. Kernel rules
+# (type: always) are installed regardless, and an id that names no shipped
+# rule is reported and ignored. A profile can carry the same list as
+# `profile.rule_exclude` in its profile file; both lists apply. Re-run the
+# install after a change.
+projection:
+  rule_exclude: []
 
 # --- Discipline profile (successor knob, opt-in until the evidence gates pass) ---
 #

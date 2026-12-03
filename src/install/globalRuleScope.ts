@@ -24,7 +24,9 @@
  * where a warning goes.
  */
 
-import { LEGACY_ALL, ruleScopeFromSettings, type RuleScope } from './rule_scope.js';
+import * as path from 'node:path';
+
+import { LEGACY_ALL, excludeDiagnostics, ruleScopeFromSettings, type RuleScope } from './rule_scope.js';
 
 export interface GlobalRuleScopeInputs {
     /** The global settings file, or `null` when no artefact exists at all. */
@@ -98,7 +100,7 @@ export function resolveGlobalRuleScope(inputs: GlobalRuleScopeInputs): RuleScope
         return LEGACY_ALL;
     }
     try {
-        return ruleScopeFromSettings(parsed as Record<string, unknown>, packageRoot);
+        return _checked(ruleScopeFromSettings(parsed as Record<string, unknown>, packageRoot), packageRoot, warn);
     } catch (e) {
         warn(
             `could not derive rule scope from ${settings_path} (${String(e)}) — ` +
@@ -106,4 +108,16 @@ export function resolveGlobalRuleScope(inputs: GlobalRuleScopeInputs): RuleScope
         );
         return LEGACY_ALL;
     }
+}
+
+/**
+ * Name every `rule_exclude` entry that cannot take effect — a kernel rule or an
+ * id the package does not ship — so the exclusion never fails in silence.
+ */
+function _checked(scope: RuleScope, packageRoot: string, warn: (message: string) => void): RuleScope {
+    const excluded = scope.excluded ?? [];
+    if (excluded.length > 0) {
+        for (const line of excludeDiagnostics(excluded, path.join(packageRoot, 'dist', 'agent-src', 'rules'))) warn(line);
+    }
+    return scope;
 }

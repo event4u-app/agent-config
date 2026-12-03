@@ -312,6 +312,11 @@ export const MERGEABLE_KEYS: readonly string[] = [
     // off switch it writes would be discarded at the merge. A project value
     // still wins.
     'sessions.auto_title',
+    // `projection.rule_exclude` names rules a developer does not want in any
+    // session, so it is set once, user-global. The CLI global install reads
+    // the global doc directly; the wizard resolves through this cascade, and
+    // without this row the two would ship different rule sets.
+    'projection.rule_exclude',
 ];
 
 /** The shipped template, relative to the package root. */
