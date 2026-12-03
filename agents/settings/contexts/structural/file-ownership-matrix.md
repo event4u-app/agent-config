@@ -5,8 +5,8 @@
 
 - Schema version: `1`
 - Source of truth: `.agent-src.uncondensed/`
-- Files indexed: **655**
-- Edges (incl. self-WRITE): **2497**
+- Files indexed: **656**
+- Edges (incl. self-WRITE): **2505**
 
 ## READ_ONLY edges
 
@@ -31,6 +31,12 @@
 | `.agent-src.uncondensed/contexts/communication/rules-auto/context-carrying-asks.md` | `.agent-src.uncondensed/rules/user-interaction.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/communication/rules-auto/design-fidelity-enforcement.md` | `.agent-src.uncondensed/rules/design-fidelity.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/communication/rules-auto/guidelines-mechanics.md` | `.agent-src.uncondensed/rules/guidelines.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md` | `.agent-src.uncondensed/contexts/communication/rules-auto/user-interaction-mechanics.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md` | `.agent-src.uncondensed/rules/ask-when-uncertain.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md` | `.agent-src.uncondensed/rules/commit-policy.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md` | `.agent-src.uncondensed/rules/decision-revisit-gate.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md` | `.agent-src.uncondensed/rules/no-cheap-questions.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md` | `.agent-src.uncondensed/rules/user-interaction.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/communication/rules-auto/reply-close-mechanics.md` | `.agent-src.uncondensed/contexts/execution/mandated-lines.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/communication/rules-auto/reply-close-mechanics.md` | `.agent-src.uncondensed/rules/direct-answers.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/communication/rules-auto/reply-close-mechanics.md` | `.agent-src.uncondensed/rules/user-interaction.md` | `body_link` | 1 |
@@ -666,6 +672,7 @@
 | `.agent-src.uncondensed/rules/untrusted-input-defense.md` | `.agent-src.uncondensed/rules/security-sensitive-stop.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/untrusted-input-defense.md` | `.agent-src.uncondensed/skills/security-audit/SKILL.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/untrusted-input-defense.md` | `.agent-src.uncondensed/skills/threat-modeling/SKILL.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/rules/user-interaction.md` | `.agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/user-interaction.md` | `.agent-src.uncondensed/contexts/communication/rules-auto/user-interaction-mechanics.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/user-interaction.md` | `.agent-src.uncondensed/rules/ask-when-uncertain.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/user-interaction.md` | `contexts/communication/rules-auto/user-interaction-mechanics.md` | `load_context` | 1 |
@@ -1859,7 +1866,7 @@
 
 | Kind | Count |
 |---|---:|
-| `context` | 82 |
+| `context` | 83 |
 | `persona` | 36 |
 | `rule` | 122 |
 | `skill` | 415 |
