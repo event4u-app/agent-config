@@ -52,6 +52,7 @@ import {
     user_global_settings_paths,
     USER_GLOBAL_FILENAME,
 } from '../_lib/agent_settings.js';
+import { REMOVED_KEYS } from '../_lib/settings_removed_keys.js';
 import { resolve_with_fallback, write_target } from '../_lib/user_global_paths.js';
 import { resolvePackageRoot } from '../_lib/package_root.js';
 import { SETTINGS_CARVE_OUT, type CarveOutKey } from '../../shared/settingsCarveOut.js';
@@ -242,6 +243,10 @@ export function runSettingsGet(opts: SettingsGetOptions): SettingsGetResult {
     const fallback = templateDefault(opts.packageRoot, opts.key);
     const carveOut = carveOutFor(opts.key);
     const drop = userGlobalDrop(opts.key, fallback);
+    // A removed key has no reader on any layer, so the whitelist explanation —
+    // "set it in the project file" — would send the user to a file read just as
+    // little. The tombstone already names what replaced it.
+    const removed = REMOVED_KEYS.get(opts.key) ?? null;
     const mission = missionResolutionFor(opts.key, merged);
     // The loader reads a layer that does not parse as absent, so "not set" can
     // be false; the exit code stays 0 because the read itself still answered.
@@ -268,6 +273,7 @@ export function runSettingsGet(opts: SettingsGetOptions): SettingsGetResult {
                         ? { resolves_to: carveOut.absentResolvesTo, reader: carveOut.reader }
                         : null,
                     user_global_dropped: drop.dropped ? drop.file : null,
+                    removed: removed === null ? null : { replaced_by: removed },
                     in_mission: mission === null
                         ? null
                         : { value: mission.value, decided_by: mission.origin },
@@ -322,7 +328,17 @@ export function runSettingsGet(opts: SettingsGetOptions): SettingsGetResult {
         );
     }
 
-    if (drop.dropped) {
+    if (removed !== null) {
+        out.push(
+            '',
+            '⚠️  This key was removed from agent-config — no layer is read for it any more.',
+            `    Replaced by: ${removed}`,
+        );
+        const carriers = [...new Set([...layers.map((l) => l.file), ...(drop.dropped ? [drop.file] : [])])];
+        if (carriers.length > 0) {
+            out.push(`    A value for it still stands in: ${carriers.join(', ')} — it has no effect; delete it there.`);
+        }
+    } else if (drop.dropped) {
         out.push(
             '',
             '⚠️  This key IS present in your user-global file and is being discarded.',
