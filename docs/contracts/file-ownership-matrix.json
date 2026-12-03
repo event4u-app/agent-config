@@ -63,6 +63,12 @@
       "load_context": [],
       "load_context_eager": []
     },
+    ".agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md": {
+      "kind": "context",
+      "rule_type": null,
+      "load_context": [],
+      "load_context_eager": []
+    },
     ".agent-src.uncondensed/contexts/communication/rules-auto/reply-close-mechanics.md": {
       "kind": "context",
       "rule_type": null,
@@ -4136,6 +4142,13 @@
     },
     {
       "source": ".agent-src.uncondensed/contexts/communication/rules-auto/context-carrying-asks.md",
+      "target": ".agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md",
+      "type": "READ_ONLY",
+      "via": "body_link",
+      "depth": 1
+    },
+    {
+      "source": ".agent-src.uncondensed/contexts/communication/rules-auto/context-carrying-asks.md",
       "target": ".agent-src.uncondensed/contexts/communication/rules-auto/user-interaction-mechanics.md",
       "type": "READ_ONLY",
       "via": "body_link",
@@ -4179,6 +4192,55 @@
     {
       "source": ".agent-src.uncondensed/contexts/communication/rules-auto/guidelines-mechanics.md",
       "target": ".agent-src.uncondensed/rules/guidelines.md",
+      "type": "READ_ONLY",
+      "via": "body_link",
+      "depth": 1
+    },
+    {
+      "source": ".agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md",
+      "target": ".agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md",
+      "type": "WRITE",
+      "via": "self",
+      "depth": 0
+    },
+    {
+      "source": ".agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md",
+      "target": ".agent-src.uncondensed/contexts/communication/rules-auto/user-interaction-mechanics.md",
+      "type": "READ_ONLY",
+      "via": "body_link",
+      "depth": 1
+    },
+    {
+      "source": ".agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md",
+      "target": ".agent-src.uncondensed/rules/ask-when-uncertain.md",
+      "type": "READ_ONLY",
+      "via": "body_link",
+      "depth": 1
+    },
+    {
+      "source": ".agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md",
+      "target": ".agent-src.uncondensed/rules/commit-policy.md",
+      "type": "READ_ONLY",
+      "via": "body_link",
+      "depth": 1
+    },
+    {
+      "source": ".agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md",
+      "target": ".agent-src.uncondensed/rules/decision-revisit-gate.md",
+      "type": "READ_ONLY",
+      "via": "body_link",
+      "depth": 1
+    },
+    {
+      "source": ".agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md",
+      "target": ".agent-src.uncondensed/rules/no-cheap-questions.md",
+      "type": "READ_ONLY",
+      "via": "body_link",
+      "depth": 1
+    },
+    {
+      "source": ".agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md",
+      "target": ".agent-src.uncondensed/rules/user-interaction.md",
       "type": "READ_ONLY",
       "via": "body_link",
       "depth": 1

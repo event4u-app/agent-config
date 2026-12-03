@@ -67,7 +67,7 @@ model-carried. Mechanics: both measured failures.
 
 [`ask-when-uncertain`](ask-when-uncertain.md)'s Iron Law is canonical: **one question per turn**. What counts as "one question" is **one decision point** — one numbered-options block is ONE question even when its options span several dimensions, provided a single number answers it. Multiple separate asks in one reply, or a block needing a structured reply (`1a, 2b`), violate the kernel rule's self-check.
 
-If in doubt, split into serial turns — never a long batched prompt.
+Never a long batched prompt. Two or more open questions → the listing reply offers, as option 1, to walk them one per turn: `n of m`, own context, recommended option first, answer applied before the next (detail: `question-walk` context).
 
 ## The trigger is a decision, not a format
 
@@ -90,8 +90,8 @@ Detail: `context-carrying-asks` context.
 
 ## Mechanics — rationale, failure modes, format details, examples
 
-Lookup, not obligation — rationale, format spec, six-step self-check, failure
-modes, slip handling, examples, progress and summary patterns:
+Lookup, not obligation — format spec, six-step self-check, failure modes,
+examples:
 [`contexts/communication/rules-auto/user-interaction-mechanics.md`](../contexts/communication/rules-auto/user-interaction-mechanics.md).
 
 Pasted logs / JSON / API output → filter with `jq`, `rg`, `grep` before quoting;
