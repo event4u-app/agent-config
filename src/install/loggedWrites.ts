@@ -172,6 +172,18 @@ export function onlyDeployed(
     };
 }
 
+/**
+ * The absolute paths this run's copy deployed, from its anchor-relative set.
+ *
+ * The claude-code rewrite and thinning passes take it so they touch only those
+ * files — see `rewriteClaudeRules` for what touching the rest did to the reaper.
+ */
+export function deployedPaths(anchor: string, currentFiles: ReadonlySet<string>): Set<string> {
+    const out = new Set<string>();
+    for (const rel of currentFiles) out.add(resolve(anchor, ...rel.split('/')));
+    return out;
+}
+
 /** Did this installer write exactly `onDiskSha256` to `target`? */
 export function wroteTheseBytes(target: string, onDiskSha256: string, writes: LoggedWrites): boolean {
     return writes.get(canonicalPath(target))?.has(onDiskSha256) === true;

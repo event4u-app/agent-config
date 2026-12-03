@@ -48,7 +48,7 @@ import * as path from 'node:path';
 import { _claude_paths_plan } from './claudePathsPlan.js';
 // Re-exported for `install.ts`, which sits past the source-size ceiling and so
 // reaches it through the namespace it already imports instead of a new line.
-export { onlyDeployed } from './loggedWrites.js';
+export { deployedPaths, onlyDeployed } from './loggedWrites.js';
 import { parseFrontmatter } from './ruleInScope.js';
 /**
  * Frontmatter keys the rewrite must carry across, and why each one.
@@ -112,8 +112,8 @@ export function _withPreservedKeys(rendered, original) {
  * extraction and never up through a baseline raise. So the caller gets one call
  * and a list of strings.
  */
-export function rewriteAndReport(rulesDir, quiet, info, warn, wrappers, preserved = new Set(), onWrite) {
-    const result = rewriteClaudeRules(rulesDir, preserved, onWrite);
+export function rewriteAndReport(rulesDir, quiet, info, warn, wrappers, preserved = new Set(), onWrite, deployed = null) {
+    const result = rewriteClaudeRules(rulesDir, preserved, onWrite, deployed);
     // The flat-command wrapper report rides along rather than sitting at the
     // call site: `install.ts` is thousands of lines past
     // `check_source_size_budget`'s ceiling, and this module is the one place
@@ -207,12 +207,20 @@ export function renderClaudeRule(sourceText) {
  * preserved went on to rewrite it, and the edit survived in the body while
  * disappearing from the frontmatter.
  *
+ * `deployed` names the absolute paths this run's copy wrote; when given, every
+ * other file is left untouched. The pass runs BEFORE the reaper, so a rule the
+ * package retired or the consumer excluded is still on disk here — re-rendering
+ * it changed its bytes away from the ledger digest, and the reaper then kept it
+ * forever as a user edit. A user's own rule in the same directory was
+ * re-rendered the same way. `null` keeps the whole-directory pass for callers
+ * that have no deploy set.
+ *
  * Returns counts rather than printing. The caller owns the reporting surface.
  * `onWrite` receives each rewritten path, so the installer can log it: the
  * transaction log is read back as proof the bytes on disk are ours, and a
  * write it never saw would leave every rewritten rule unprovable.
  */
-export function rewriteClaudeRules(rulesDir, preserved = new Set(), onWrite) {
+export function rewriteClaudeRules(rulesDir, preserved = new Set(), onWrite, deployed = null) {
     const result = { rewritten: 0, scoped: [], dropped: [], failed: [] };
     let entries;
     try {
@@ -224,6 +232,8 @@ export function rewriteClaudeRules(rulesDir, preserved = new Set(), onWrite) {
     for (const name of entries.filter((n) => n.endsWith('.md')).sort()) {
         const full = path.join(rulesDir, name);
         if (preserved.has(path.resolve(full)))
+            continue;
+        if (deployed !== null && !deployed.has(path.resolve(full)))
             continue;
         let stat;
         try {

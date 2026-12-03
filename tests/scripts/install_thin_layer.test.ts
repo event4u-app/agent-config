@@ -307,6 +307,23 @@ describe('the installer applies the projector predicate when asked', () => {
         expect(res.absent).toEqual(['routed.md']);
         expect(fs.existsSync(path.join(rulesDir, 'routed.md'))).toBe(false);
     });
+
+    it('leaves a rule this run did not deploy byte-identical — the reaper must see the recorded bytes', () => {
+        // A rule still in the package's stub map but out of this install's scope
+        // (retired, or excluded by the consumer) was thinned BEFORE the reaper
+        // ran; its bytes then differed from the ledger digest and the reaper
+        // kept it as a user edit, forever.
+        const before = read('lawful');
+        const res = thinInstalledRuleLayer({
+            rulesDir,
+            packageRoot: pkg,
+            deployed: new Set([path.resolve(path.join(rulesDir, 'routed.md'))]),
+        });
+        expect(read('lawful')).toBe(before);
+        expect(is_thin_entry(read('routed'))).toBe(true);
+        expect(res.thinned).toBe(1);
+        expect(res.absent).toContain('lawful.md');
+    });
 });
 
 // ADR-293 removed `lean_projection.*`; road-to-a-session-start-under-the-host-limit

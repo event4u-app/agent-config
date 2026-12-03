@@ -116,6 +116,10 @@ export function thinInstalledRuleLayer(opts) {
     const failed = [];
     for (const [name, stubText] of stubs) {
         const target = path.join(opts.rulesDir, name);
+        if (opts.deployed !== undefined && !opts.deployed.has(path.resolve(target))) {
+            absent.push(name);
+            continue;
+        }
         let installed;
         try {
             installed = fs.readFileSync(target, 'utf-8');

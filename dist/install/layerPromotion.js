@@ -399,6 +399,12 @@ export function sessionLayerStep(opts = {}) {
                 bodyLinkRoot: packageRoot,
                 preserved: keptWhole(rulesDir, ledger.recorded, decision, neverThinned(packageRoot)),
                 onWrite: (target) => rewritten.push(target),
+                // Only what the last install shipped: a retired rule the ledger keeps
+                // with `packaged_sha256: null` is not ours to rewrite, and rerecord()
+                // would then record it as shipped.
+                deployed: new Set([...ledger.recorded]
+                    .filter(([, d]) => d.packaged_sha256 !== null && d.kind !== 'sidecar')
+                    .map(([rel]) => path.resolve(path.dirname(rulesDir), rel))),
             });
             failed = res.failed.length > 0;
         }
