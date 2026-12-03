@@ -26,6 +26,7 @@
 | `.agent-src.uncondensed/contexts/authority/scope-mechanics.md` | `.agent-src.uncondensed/rules/autonomous-execution.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/authority/scope-mechanics.md` | `.agent-src.uncondensed/rules/non-destructive-by-default.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/authority/scope-mechanics.md` | `.agent-src.uncondensed/rules/scope-control.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/contexts/communication/rules-auto/context-carrying-asks.md` | `.agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/communication/rules-auto/context-carrying-asks.md` | `.agent-src.uncondensed/contexts/communication/rules-auto/user-interaction-mechanics.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/communication/rules-auto/context-carrying-asks.md` | `.agent-src.uncondensed/rules/no-cheap-questions.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/communication/rules-auto/context-carrying-asks.md` | `.agent-src.uncondensed/rules/user-interaction.md` | `body_link` | 1 |
@@ -672,7 +673,6 @@
 | `.agent-src.uncondensed/rules/untrusted-input-defense.md` | `.agent-src.uncondensed/rules/security-sensitive-stop.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/untrusted-input-defense.md` | `.agent-src.uncondensed/skills/security-audit/SKILL.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/untrusted-input-defense.md` | `.agent-src.uncondensed/skills/threat-modeling/SKILL.md` | `body_link` | 1 |
-| `.agent-src.uncondensed/rules/user-interaction.md` | `.agent-src.uncondensed/contexts/communication/rules-auto/question-walk.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/user-interaction.md` | `.agent-src.uncondensed/contexts/communication/rules-auto/user-interaction-mechanics.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/user-interaction.md` | `.agent-src.uncondensed/rules/ask-when-uncertain.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/rules/user-interaction.md` | `contexts/communication/rules-auto/user-interaction-mechanics.md` | `load_context` | 1 |

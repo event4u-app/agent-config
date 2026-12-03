@@ -92,3 +92,6 @@ On a native ask the same recommendation is the default option instead of the lin
 **Carrier, stated honestly.** Model-carried. `check_reply_consistency` checks
 the recommendation line's shape and cannot judge whether a question is
 answerable from outside the agent's context; no detector claims to.
+
+**Several open questions.** Each question of a walk carries these three facts
+on its own turn: [`question-walk`](question-walk.md).
