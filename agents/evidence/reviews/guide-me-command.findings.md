@@ -1,6 +1,6 @@
 # Completion review — /guide-me command
 
-**Skipped:** no code surface for this completion — the diff is one new command file, its projection, one flow-map entry, one cluster-contract row and regenerated catalog, counter and report files, and the gate measures zero code paths of nineteen changed files, scope 40d194bb2dc8e7ea29903620bea6b92e9f85d36e0e3829497fefc71d0927383c, declared 2026-12-03
+**Skipped:** no code surface for this completion — the diff is one new command file, its projection, one flow-map entry, one cluster-contract row and regenerated catalog, counter and report files, and the gate measures zero code paths of nineteen changed files, scope d3bdf9df8bbd038789fcc6304069ebbf3bf889dd6c9b4c6a65a45091fa9c3621, declared 2026-12-03
 
 ## Why a skip rather than a review
 
