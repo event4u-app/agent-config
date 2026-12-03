@@ -264,6 +264,12 @@ explanation lives now that the file no longer carries it as comments.
 | `project.improvement_pr_branch_prefix` | A | string | `"improve/agent-"` |  | Branch-name prefix for improvement PRs the agent opens against project.upstream_repo (e.g. "improve/agent-add-react-skill"). Pick a prefix your repo conventions allow. |
 | `project.upstream_repo` | C | string | `""` |  | GitHub slug (owner/repo) the upstream-contribute skill targets when you ask the agent to push a learning back to the shared agent-config package. Empty = improvement PRs are disabled. |
 
+## projection
+
+| Key | Class | Type | Default | Allowed values | What it does |
+|---|---|---|---|---|---|
+| `projection.rule_exclude` | C | array | `[]` |  | Rule ids (with or without .md) the install leaves out. Kernel rules (type: always) are always installed and an id that names no shipped rule is reported and ignored. The active profile's profile.rule_exclude applies too. Re-run the install after a change. |
+
 ## quality
 
 | Key | Class | Type | Default | Allowed values | What it does |
