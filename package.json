@@ -1,7 +1,7 @@
 {
     "name": "@event4u/agent-config",
     "mcpName": "io.github.event4u-app/agent-config",
-    "version": "20.12.1",
+    "version": "20.13.0",
     "description": "Skills, rules, slash commands and subagents for Claude Code, Cursor, Copilot, Codex and more AI coding tools — teach your AI coding agents to check their work before they say done.",
     "license": "MIT",
     "private": false,
@@ -223,6 +223,9 @@
                 "impact": "notice"
             },
             "20.12.1": {
+                "impact": "automatic"
+            },
+            "20.13.0": {
                 "impact": "automatic"
             }
         }
