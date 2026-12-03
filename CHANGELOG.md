@@ -77,6 +77,11 @@ Entry-shape contract: [`docs/contracts/CHANGELOG-conventions.md`](docs/contracts
 * **explain config:** a preset id crashed on an installed package, which ships
   presets under `dist/agent-src/presets` only. The preset lookup now falls back
   to that tree, as the profile lookup already did.
+* **install:** the staged snapshot of the claude rule layer, which a demotion
+  restores, was taken before the reaper ran and so kept rules the run no longer
+  ships — retired ones and ones excluded by `rule_exclude`. A demotion brought
+  them back in full length. The snapshot now holds only the files this run
+  deployed.
 
 ### Changed
 

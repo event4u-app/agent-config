@@ -107,7 +107,7 @@ function readVersion(packageRoot) {
         return 'unknown';
     }
 }
-function snapshotStampedLayer(rulesDir, dest) {
+function snapshotStampedLayer(rulesDir, dest, deployed) {
     fs.mkdirSync(dest, { recursive: true });
     let names;
     try {
@@ -120,6 +120,8 @@ function snapshotStampedLayer(rulesDir, dest) {
         if (!name.endsWith('.md'))
             continue;
         const src = path.join(rulesDir, name);
+        if (deployed !== null && !deployed.has(path.resolve(src)))
+            continue;
         let text;
         try {
             if (!fs.statSync(src).isFile())
@@ -168,7 +170,7 @@ export function stageRuntime(opts) {
     }
     stageRuntimeDeps(packageRoot, stage);
     if (opts.claudeRulesDir)
-        snapshotStampedLayer(opts.claudeRulesDir, path.join(stage, CLAUDE_LAYER_DIRNAME));
+        snapshotStampedLayer(opts.claudeRulesDir, path.join(stage, CLAUDE_LAYER_DIRNAME), opts.claudeRulesDeployed ?? null);
     fs.writeFileSync(path.join(stage, 'node'), `${opts.nodePath}\n`);
     const versionDir = `v-${version.replace(/[^A-Za-z0-9._-]/g, '_')}-${nonce}`;
     fs.renameSync(stage, path.join(runtimeRoot, versionDir));
@@ -338,6 +340,7 @@ export function prepareClaudeCarrier(opts) {
             runtimeRoot,
             nodePath: process.execPath,
             claudeRulesDir: opts.rulesDir,
+            claudeRulesDeployed: opts.deployed ?? null,
         });
     }
     catch (e) {
@@ -416,6 +419,7 @@ export function deployClaudeCarrier(opts) {
     const carrier = prepareClaudeCarrier({
         packageRoot: opts.packageRoot,
         rulesDir: opts.rulesDir,
+        deployed: opts.deployed ?? null,
         sessionStartCommand: sessionStartCommandFor(opts.packageRoot),
         wantsThin: opts.wantsThin,
         ...(opts.userPin === true ? { userPin: true } : {}),

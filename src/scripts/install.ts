@@ -2922,7 +2922,7 @@ function _deploy_global_content(
             // Steps 1.1 and 1.4 of road-to-an-installed-layer-that-is-thinned;
             // both modules' headers carry the reasoning.
             deployClaudeCarrier({
-                packageRoot: package_root, rulesDir: path.join(anchor, 'rules'), quiet: state.QUIET, info, warn, userPin: state.FULL_PIN, enrol: state.ENROL,
+                packageRoot: package_root, rulesDir: path.join(anchor, 'rules'), deployed: claude_rule_rewrite.deployedPaths(anchor, current_files), quiet: state.QUIET, info, warn, userPin: state.FULL_PIN, enrol: state.ENROL,
                 wantsThin: installerThinsHost(tool_id, { packageRoot: package_root }),
                 thin: (bodyLinkRoot) => {
                     const res = thinInstalledRuleLayer({ rulesDir: path.join(anchor, 'rules'), packageRoot: package_root, preserved: preserved_now, keepWhole: neverThinnedIds(package_root), bodyLinkRoot, onWrite: claude_rule_rewrite.onlyDeployed(anchor, current_files, (p) => _log_tx_entry('write', p)), deployed: claude_rule_rewrite.deployedPaths(anchor, current_files) });
