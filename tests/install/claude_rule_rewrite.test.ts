@@ -312,3 +312,54 @@ describe('a preserved rule is left alone by the rewrite', () => {
         }
     });
 });
+
+describe('the rewrite touches only the files this run deployed', () => {
+    /**
+     * The rewrite ran over every `*.md` in the anchor BEFORE the reaper. A rule
+     * the package retired was still on disk at that point, got re-rendered, and
+     * no longer matched the digest the ledger recorded for it — so the reaper
+     * read the installer's own write as a user edit and kept the file forever,
+     * warning "edited after it was installed" on every upgrade. A user's own
+     * rule in the same directory was re-rendered the same way.
+     */
+    const SOURCE_FORM =
+        '---\npackage: event4u/agent-config\nsource_path: dist/agent-src/rules/x.md\n' +
+        'type: auto\ntriggers:\n  - keyword: "design"\n---\n\nBody.\n';
+
+    it('leaves a retired rule and a user rule byte-identical, and still rewrites a deployed one', () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-deployed-only-'));
+        try {
+            const deployed = path.join(dir, 'deployed.md');
+            const retired = path.join(dir, 'retired.md');
+            const mine = path.join(dir, 'mine.md');
+            const MINE = '---\ndescription: my own rule\n---\n\nMine.\n';
+            fs.writeFileSync(deployed, SOURCE_FORM);
+            fs.writeFileSync(retired, SOURCE_FORM);
+            fs.writeFileSync(mine, MINE);
+
+            const res = rewriteClaudeRules(dir, new Set(), undefined, new Set([path.resolve(deployed)]));
+
+            expect(res.rewritten).toBe(1);
+            expect(fs.readFileSync(deployed, 'utf-8')).not.toContain('triggers:');
+            expect(fs.readFileSync(retired, 'utf-8')).toBe(SOURCE_FORM);
+            expect(fs.readFileSync(mine, 'utf-8')).toBe(MINE);
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('passes the deployed set through rewriteAndReport', () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-deployed-report-'));
+        try {
+            const retired = path.join(dir, 'retired.md');
+            fs.writeFileSync(retired, SOURCE_FORM);
+
+            const res = rewriteAndReport(dir, true, () => {}, () => {}, undefined, new Set(), undefined, new Set());
+
+            expect(res.rewritten).toBe(0);
+            expect(fs.readFileSync(retired, 'utf-8')).toBe(SOURCE_FORM);
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+});

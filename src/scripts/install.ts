@@ -2917,15 +2917,15 @@ function _deploy_global_content(
                 info,
                 warn,
                 res,
-                preserved_now, claude_rule_rewrite.onlyDeployed(anchor, current_files, (p) => _log_tx_entry('write', p)),
+                preserved_now, claude_rule_rewrite.onlyDeployed(anchor, current_files, (p) => _log_tx_entry('write', p)), claude_rule_rewrite.deployedPaths(anchor, current_files),
             );
             // Steps 1.1 and 1.4 of road-to-an-installed-layer-that-is-thinned;
             // both modules' headers carry the reasoning.
             deployClaudeCarrier({
-                packageRoot: package_root, rulesDir: path.join(anchor, 'rules'), quiet: state.QUIET, info, warn, userPin: state.FULL_PIN, enrol: state.ENROL,
+                packageRoot: package_root, rulesDir: path.join(anchor, 'rules'), deployed: claude_rule_rewrite.deployedPaths(anchor, current_files), quiet: state.QUIET, info, warn, userPin: state.FULL_PIN, enrol: state.ENROL,
                 wantsThin: installerThinsHost(tool_id, { packageRoot: package_root }),
                 thin: (bodyLinkRoot) => {
-                    const res = thinInstalledRuleLayer({ rulesDir: path.join(anchor, 'rules'), packageRoot: package_root, preserved: preserved_now, keepWhole: neverThinnedIds(package_root), bodyLinkRoot, onWrite: claude_rule_rewrite.onlyDeployed(anchor, current_files, (p) => _log_tx_entry('write', p)) });
+                    const res = thinInstalledRuleLayer({ rulesDir: path.join(anchor, 'rules'), packageRoot: package_root, preserved: preserved_now, keepWhole: neverThinnedIds(package_root), bodyLinkRoot, onWrite: claude_rule_rewrite.onlyDeployed(anchor, current_files, (p) => _log_tx_entry('write', p)), deployed: claude_rule_rewrite.deployedPaths(anchor, current_files) });
                     // The bodies index is a deployed file of this run: listed, so the
                     // ledger records it and the tagged reaper keeps it; when no stub
                     // stands it is not listed and a stale one is reaped.

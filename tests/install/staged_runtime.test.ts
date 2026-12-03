@@ -73,6 +73,26 @@ describe('stageRuntime — a root the package owns (1.1)', () => {
         expect(readdirSync(snap).sort()).toEqual(['owned.md']);
         expect(readFileSync(path.join(snap, 'owned.md'), 'utf8')).toContain('owned full body');
     });
+
+    // The snapshot is taken before the reaper runs, so a stamped rule this run no
+    // longer ships (retired, or excluded by `rule_exclude`) still stands in the
+    // layer. A demotion restores the snapshot, and it must not bring that rule back.
+    it('leaves out a stamped rule this run did not deploy', () => {
+        const pkg = npxPackage('1.0.0');
+        const layer = path.join(tmp, 'claude', 'rules');
+        write(path.join(layer, 'kept.md'), '---\npackage: event4u/agent-config\n---\n# kept\n');
+        write(path.join(layer, 'excluded.md'), '---\npackage: event4u/agent-config\n---\n# excluded\n');
+        const runtime = path.join(tmp, 'machine', 'runtime');
+        stageRuntime({
+            packageRoot: pkg,
+            runtimeRoot: runtime,
+            nodePath: process.execPath,
+            claudeRulesDir: layer,
+            claudeRulesDeployed: new Set([path.join(layer, 'kept.md')]),
+        });
+        const snap = path.join(currentRuntimeDir(runtime), CLAUDE_LAYER_DIRNAME);
+        expect(readdirSync(snap).sort()).toEqual(['kept.md']);
+    });
 });
 
 describe('stageRuntime — what the real bundle reads', () => {

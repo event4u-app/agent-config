@@ -32,6 +32,9 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
+import * as YAML from 'yaml';
+
+import { profile_file } from '../scripts/config/profiles.js';
 import { RULE_PACKS_AUTO, consumerRuleWorkspaces, resolve_rule_pack_scope } from '../scripts/_lib/scoped_projection.js';
 import { DISCIPLINE_PROFILE_RULES } from '../shared/disciplineProfiles.js';
 import { parseFrontmatter, rule_in_scope } from './ruleInScope.js';
@@ -57,6 +60,76 @@ export interface RuleScope {
      * `null` = no profile filter. Kernel rules arrive regardless.
      */
     readonly profileRules?: readonly string[] | null;
+    /**
+     * Rule ids the consumer excluded by name — `projection.rule_exclude` plus
+     * the active profile's `profile.rule_exclude`. `null` / absent = none.
+     * Kernel rules arrive regardless; see {@link excludeDiagnostics}.
+     */
+    readonly excluded?: readonly string[] | null;
+}
+
+/**
+ * Rule ids from a settings value: strings only, trimmed, `.md` dropped,
+ * deduplicated and sorted. Anything that is not a list yields `[]` — a typo'd
+ * scalar must exclude nothing rather than something.
+ */
+export function normalizeRuleIds(value: unknown): string[] {
+    if (!Array.isArray(value)) return [];
+    const ids = new Set<string>();
+    for (const v of value) {
+        if (typeof v !== 'string') continue;
+        const id = v.trim().replace(/\.md$/, '');
+        if (id !== '') ids.add(id);
+    }
+    return [...ids].sort();
+}
+
+/**
+ * `profile.rule_exclude` of the profile `settings.profile.id` names.
+ *
+ * The profile file is found through `profile_file`, the one resolver every
+ * other profile reader uses. No `profile.id`, an unknown profile or an
+ * unreadable file all exclude nothing: a profile that cannot be read must ship
+ * more than it should, never less.
+ */
+export function profileRuleExcludes(settings: Record<string, unknown>, packageRoot: string): string[] {
+    const block = settings['profile'];
+    const id = typeof block === 'object' && block !== null && !Array.isArray(block)
+        ? (block as Record<string, unknown>)['id']
+        : undefined;
+    if (typeof id !== 'string' || id === '') return [];
+    let parsed: unknown;
+    try {
+        parsed = YAML.parse(fs.readFileSync(profile_file(packageRoot, id), 'utf-8'));
+    } catch {
+        return [];
+    }
+    const profile = typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>)['profile'] : null;
+    if (typeof profile !== 'object' || profile === null || Array.isArray(profile)) return [];
+    return normalizeRuleIds((profile as Record<string, unknown>)['rule_exclude']);
+}
+
+/**
+ * One line per excluded id that cannot take effect: a kernel rule (always
+ * installed — the floor is not a consumer's to remove) or an id that names no
+ * rule in `rulesDir` (a typo would otherwise exclude nothing in silence).
+ */
+export function excludeDiagnostics(ids: readonly string[], rulesDir: string): string[] {
+    const lines: string[] = [];
+    for (const id of ids) {
+        const file = path.join(rulesDir, `${id}.md`);
+        if (!fs.existsSync(file)) {
+            lines.push(`rule_exclude: "${id}" names no shipped rule — ignored`);
+        } else if (_isKernelRule(file)) {
+            lines.push(`rule_exclude: "${id}" is a kernel rule (type: always) and is always installed — exclusion ignored`);
+        }
+    }
+    return lines;
+}
+
+function _isKernelRule(sourcePath: string): boolean {
+    const [meta] = parseFrontmatter(fs.readFileSync(sourcePath, 'utf-8'));
+    return meta['type'] === 'always' || meta['alwaysApply'] === true;
 }
 
 /**
@@ -110,6 +183,10 @@ export function ruleScopeFromSettings(
         packageRoot === undefined
             ? null
             : resolve_rule_pack_scope(RULE_PACKS_AUTO, packageRoot, _list(_runtimeActivePacks(settings)) ?? []);
+    const excluded = normalizeRuleIds([
+        ...normalizeRuleIds(p['rule_exclude']),
+        ...(packageRoot === undefined ? [] : profileRuleExcludes(settings, packageRoot)),
+    ]);
     return {
         // DERIVED since ADR-293 step 4.6, not read. `projection.rule_workspaces`
         // carried this list as a settings default — the nine consumer workspace
@@ -126,6 +203,7 @@ export function ruleScopeFromSettings(
         packs,
         roles: _list(p['rule_roles']),
         profileRules: disciplineProfileRules(settings),
+        excluded: excluded.length > 0 ? excluded : null,
     };
 }
 
@@ -156,15 +234,19 @@ export function ruleFileArrives(sourcePath: string, scope: RuleScope): boolean {
     if (!rule_in_scope(sourcePath, scope.workspaces, scope.packs, scope.roles ?? null)) {
         return false;
     }
+    const id = basename.replace(/\.md$/, '');
+    const excluded = scope.excluded ?? null;
     const profileRules = scope.profileRules ?? null;
-    if (profileRules === null) {
+    if ((excluded === null || !excluded.includes(id)) && profileRules === null) {
         return true;
     }
-    const [meta] = parseFrontmatter(fs.readFileSync(sourcePath, 'utf-8'));
-    if (meta['type'] === 'always' || meta['alwaysApply'] === true) {
+    if (_isKernelRule(sourcePath)) {
         return true;
     }
-    return profileRules.includes(basename.replace(/\.md$/, ''));
+    if (excluded !== null && excluded.includes(id)) {
+        return false;
+    }
+    return profileRules === null || profileRules.includes(id);
 }
 
 /**

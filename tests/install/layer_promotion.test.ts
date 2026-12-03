@@ -30,7 +30,7 @@ import * as inventory from '../../src/scripts/_lib/global_deploy_inventory.js';
 import { captureInstructionsLoaded } from '../../src/scripts/_lib/instructions_loaded_event.js';
 import { write_lockfile } from '../../src/scripts/_lib/installed_lock.js';
 import { is_thin_entry } from '../../src/scripts/_lib/thin_rules.js';
-import { runLayerPromotion } from '../../src/scripts/hooks/layer_promotion_hook.js';
+import { runLayerPromotion, sessionIdOf } from '../../src/scripts/hooks/layer_promotion_hook.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const VERSION = '9.9.9';
@@ -206,6 +206,22 @@ describe('step 3.3 — a session promotes after proof; the installer is the defa
         // A demoted machine is not promoted again by a session.
         arrive(f, 'session-4', '2026-10-24T15:00:00Z', allRules(f));
         expect(step(f)).toEqual({ action: 'none', reason: 'demoted' });
+    });
+
+    // The step runs in the starting session's own SessionStart hook while the host
+    // is still writing that session's InstructionsLoaded lines, so its record is
+    // partial by construction. Read as evidence, every session start would demote.
+    it('the partial record of the starting session never demotes the layer', () => {
+        const f = freshInstall();
+        arrive(f, 'session-1', '2026-10-24T10:00:00Z', allRules(f));
+        expect(step(f).action).toBe('promoted');
+
+        const missing = LAWS.find((id) => allRules(f).includes(id)) as string;
+        arrive(f, 'session-2', '2026-10-24T14:00:00Z', allRules(f).filter((id) => id !== missing));
+        expect(step(f, { session: 'session-2' })).toEqual({ action: 'none', reason: 'thinned-holds' });
+        expect(readCarrierState(f.runtimeRoot).layer).toBe('thinned');
+        // The same record, read by the NEXT session, is settled evidence and demotes.
+        expect(step(f, { session: 'session-3' })).toEqual({ action: 'demoted', reason: 'arrival-standing-law-missing' });
     });
 
     it('a record taken BEFORE the promotion never demotes it', () => {
@@ -439,5 +455,13 @@ describe('step 3.3 — a session promotes after proof; the installer is the defa
         const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'layer-promotion-bare-'));
         temps.push(bare);
         expect(sessionLayerStep({ env: { HOME: bare, EVENT4U_CONFIG_HOME: bare } })).toEqual({ action: 'none', reason: 'no-staged-runtime' });
+    });
+
+    it('the concern reads its own session from the dispatcher envelope or a bare payload', () => {
+        expect(sessionIdOf(JSON.stringify({ schema_version: 1, session_id: 's-env', payload: { session_id: 's-pay' } }))).toBe('s-pay');
+        expect(sessionIdOf(JSON.stringify({ schema_version: 1, session_id: 's-env', payload: {} }))).toBe('s-env');
+        expect(sessionIdOf(JSON.stringify({ session_id: 's-bare' }))).toBe('s-bare');
+        expect(sessionIdOf('')).toBeNull();
+        expect(sessionIdOf('not json')).toBeNull();
     });
 });

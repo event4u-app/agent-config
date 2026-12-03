@@ -162,6 +162,14 @@ export interface ThinInstalledLayerOptions {
      * the transaction log is read back as proof the bytes on disk are ours.
      */
     readonly onWrite?: (target: string) => void;
+    /**
+     * Absolute paths this run's copy deployed. When given, a rule outside it is
+     * left exactly as found and counted `absent`: it is not this install's file
+     * any more (retired, or excluded by the consumer), and thinning it before
+     * the reaper runs changed its bytes away from the ledger digest — the reaper
+     * then kept it forever as a user edit. Absent = every file is eligible.
+     */
+    readonly deployed?: ReadonlySet<string>;
 }
 
 /**
@@ -199,6 +207,10 @@ export function thinInstalledRuleLayer(opts: ThinInstalledLayerOptions): ThinIns
 
     for (const [name, stubText] of stubs) {
         const target = path.join(opts.rulesDir, name);
+        if (opts.deployed !== undefined && !opts.deployed.has(path.resolve(target))) {
+            absent.push(name);
+            continue;
+        }
         let installed: string;
         try {
             installed = fs.readFileSync(target, 'utf-8');

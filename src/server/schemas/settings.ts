@@ -42,6 +42,11 @@ export const settingsSchema = z.object({
             'Which experience you run — the audience identity that selects your default skill / command surface, README entry-path, and persona pre-selection (ADR-010, docs/contracts/profile-system.md). Six seed profiles: developer · content_creator · founder · agency · finance · ops. This is the first wizard question. In 6.0.0-A it records the choice only; pack-scoped surfacing (projection-time filtering, ADR-040) activates in 6.0.0-B behind a staged, opt-in rollout. Switch later with `agent-config use --profile=<id>`.',
         ),
     }).prefault({ id: 'developer' }),
+    projection: z.object({
+        rule_exclude: z.array(z.string()).default([]).describe(
+            'Rule ids (with or without .md) the install leaves out. Kernel rules (type: always) are always installed and an id that names no shipped rule is reported and ignored. The active profile\'s profile.rule_exclude applies too. Re-run the install after a change.',
+        ),
+    }).prefault({ rule_exclude: [] }),
     rule_loading_tier: ruleLoadingTier.default('balanced').describe(
         'Master switch for which rule tiers load and how cautiously the agent spends tokens. minimal = only the 9 kernel rules (cheapest, fewest guardrails). balanced = the essential tier, kernel + downstream-changes (recommended default; the kernel + tier-1 size cut was retired after a measured null). full = kernel + tier-1 + tier-2 (most guardrails, highest token cost). custom = roll your own in agents/overrides/. LEGACY: superseded by discipline_profile — when that key is set it wins (mapping: minimal→off, balanced→essential, full→full).',
     ),

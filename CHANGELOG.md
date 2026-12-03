@@ -55,6 +55,38 @@ Entry-shape contract: [`docs/contracts/CHANGELOG-conventions.md`](docs/contracts
   shows them. A field the user set is kept unless `--force`; an empty value
   clears it. `/judge bracket` and `/arena` now name the run right after `init`
   and record the decision at `done`.
+* **install:** rules can be excluded by name. `projection.rule_exclude` (class
+  C, default `[]`, user-global through `MERGEABLE_KEYS`) and a profile's
+  `profile.rule_exclude` list rule ids the install leaves out; both lists
+  apply. Kernel rules (`type: always`) are installed regardless, and the
+  install names every id that is a kernel rule or no shipped rule instead of
+  ignoring it silently. With delivery on, an excluded rule is also never
+  injected, because delivery serves only the rules the host has.
+
+### Fixed
+
+* **install:** the claude-code rule rewrite and the thin-layer stubbing touched
+  every file in `.claude/rules`, not only the ones the run deployed. A rule the
+  package had retired was rewritten into a stub before the reaper ran, its bytes
+  no longer matched the recorded digest, and the reaper kept it as a user edit,
+  so retired rules stayed loaded forever. Both passes, and the session-start
+  promotion, now act only on files this run deployed.
+* **settings:get:** a key the package removed was reported as "not mergeable"
+  with a hint to move it to the project file. It now says the key was removed,
+  names its replacement and the file that still sets it.
+* **explain config:** a preset id crashed on an installed package, which ships
+  presets under `dist/agent-src/presets` only. The preset lookup now falls back
+  to that tree, as the profile lookup already did.
+* **install:** the staged snapshot of the claude rule layer, which a demotion
+  restores, was taken before the reaper ran and so kept rules the run no longer
+  ships — retired ones and ones excluded by `rule_exclude`. A demotion brought
+  them back in full length. The snapshot now holds only the files this run
+  deployed.
+* **layer-promote:** the session-start step read the arrival record of the
+  session that was starting, while the host was still writing it. The partial
+  record read as a missing standing law and demoted the thinned rule layer to
+  full length. The starting session's own record is no longer evidence; the
+  next session's settled record is.
 
 ### Changed
 

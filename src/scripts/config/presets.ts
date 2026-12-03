@@ -24,7 +24,7 @@ import { createRequire } from 'node:module';
 import * as path from 'node:path';
 
 import { logger } from '../_lib/agent_settings.js';
-import { artefact_roots } from '../_lib/agent_src.js';
+import { ROOT, artefact_roots } from '../_lib/agent_src.js';
 import type * as YamlModule from 'yaml';
 
 // ESM-standard `require` shim — works whether this module is imported or run
@@ -142,6 +142,13 @@ function _preset_file(project_root: string, preset_id: string): string {
         if (_exists(candidate)) {
             return candidate;
         }
+    }
+    // A published package carries its presets only in the condensed tree —
+    // the same fallback `profiles.ts::profile_file` has; without it
+    // `explain config` threw on every installed package.
+    const shipped = path.join(ROOT(), 'dist', 'agent-src', 'presets', `${preset_id}.yml`);
+    if (_exists(shipped)) {
+        return shipped;
     }
     return legacy;
 }

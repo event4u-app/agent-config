@@ -114,6 +114,13 @@ export interface StageOptions {
     readonly nodePath: string;
     /** The installed claude rule directory to snapshot before thinning. */
     readonly claudeRulesDir?: string | null;
+    /**
+     * Absolute paths this run deployed into `claudeRulesDir`. The snapshot runs
+     * before the reaper, so a stamped rule the run no longer ships (retired, or
+     * excluded by `rule_exclude`) still stands there; a demotion restores the
+     * snapshot and would bring it back. Absent = every stamped file.
+     */
+    readonly claudeRulesDeployed?: ReadonlySet<string> | null;
     /** Test hook: throw after this many entries were copied into the stage. */
     readonly _failAfterEntries?: number;
 }
@@ -135,7 +142,7 @@ function readVersion(packageRoot: string): string {
     }
 }
 
-function snapshotStampedLayer(rulesDir: string, dest: string): void {
+function snapshotStampedLayer(rulesDir: string, dest: string, deployed: ReadonlySet<string> | null): void {
     fs.mkdirSync(dest, { recursive: true });
     let names: string[];
     try {
@@ -146,6 +153,7 @@ function snapshotStampedLayer(rulesDir: string, dest: string): void {
     for (const name of names.sort()) {
         if (!name.endsWith('.md')) continue;
         const src = path.join(rulesDir, name);
+        if (deployed !== null && !deployed.has(path.resolve(src))) continue;
         let text: string;
         try {
             if (!fs.statSync(src).isFile()) continue;
@@ -192,7 +200,7 @@ export function stageRuntime(opts: StageOptions): StageResult {
         }
     }
     stageRuntimeDeps(packageRoot, stage);
-    if (opts.claudeRulesDir) snapshotStampedLayer(opts.claudeRulesDir, path.join(stage, CLAUDE_LAYER_DIRNAME));
+    if (opts.claudeRulesDir) snapshotStampedLayer(opts.claudeRulesDir, path.join(stage, CLAUDE_LAYER_DIRNAME), opts.claudeRulesDeployed ?? null);
     fs.writeFileSync(path.join(stage, 'node'), `${opts.nodePath}\n`);
 
     const versionDir = `v-${version.replace(/[^A-Za-z0-9._-]/g, '_')}-${nonce}`;
@@ -392,6 +400,8 @@ export interface ClaudeCarrierPlan {
 export function prepareClaudeCarrier(opts: {
     readonly packageRoot: string;
     readonly rulesDir: string;
+    /** The rule files this run deployed; see `StageOptions.claudeRulesDeployed`. */
+    readonly deployed?: ReadonlySet<string> | null;
     readonly sessionStartCommand: string | null;
     readonly wantsThin: boolean;
     /** `install --full`: write the sticky user pin before anything is decided. */
@@ -410,6 +420,7 @@ export function prepareClaudeCarrier(opts: {
             runtimeRoot,
             nodePath: process.execPath,
             claudeRulesDir: opts.rulesDir,
+            claudeRulesDeployed: opts.deployed ?? null,
         });
     } catch (e) {
         warnings.push(`claude-code: runtime not staged under ${runtimeRoot} — ${String(e)}`);
@@ -483,6 +494,8 @@ export function sessionStartCommandFor(packageRoot: string): string | null {
 export function deployClaudeCarrier(opts: {
     readonly packageRoot: string;
     readonly rulesDir: string;
+    /** The rule files this run deployed; see `StageOptions.claudeRulesDeployed`. */
+    readonly deployed?: ReadonlySet<string> | null;
     readonly wantsThin: boolean;
     readonly userPin?: boolean;
     readonly enrol?: boolean;
@@ -494,6 +507,7 @@ export function deployClaudeCarrier(opts: {
     const carrier = prepareClaudeCarrier({
         packageRoot: opts.packageRoot,
         rulesDir: opts.rulesDir,
+        deployed: opts.deployed ?? null,
         sessionStartCommand: sessionStartCommandFor(opts.packageRoot),
         wantsThin: opts.wantsThin,
         ...(opts.userPin === true ? { userPin: true } : {}),

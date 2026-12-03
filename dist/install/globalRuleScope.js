@@ -23,7 +23,8 @@
  * how this build reads and parses YAML, what the packaged template says, and
  * where a warning goes.
  */
-import { LEGACY_ALL, ruleScopeFromSettings } from './rule_scope.js';
+import * as path from 'node:path';
+import { LEGACY_ALL, excludeDiagnostics, ruleScopeFromSettings } from './rule_scope.js';
 function isPlainObject(v) {
     return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
@@ -76,12 +77,24 @@ export function resolveGlobalRuleScope(inputs) {
         return LEGACY_ALL;
     }
     try {
-        return ruleScopeFromSettings(parsed, packageRoot);
+        return _checked(ruleScopeFromSettings(parsed, packageRoot), packageRoot, warn);
     }
     catch (e) {
         warn(`could not derive rule scope from ${settings_path} (${String(e)}) — ` +
             'falling back to legacy-all; ALL rules will be installed.');
         return LEGACY_ALL;
     }
+}
+/**
+ * Name every `rule_exclude` entry that cannot take effect — a kernel rule or an
+ * id the package does not ship — so the exclusion never fails in silence.
+ */
+function _checked(scope, packageRoot, warn) {
+    const excluded = scope.excluded ?? [];
+    if (excluded.length > 0) {
+        for (const line of excludeDiagnostics(excluded, path.join(packageRoot, 'dist', 'agent-src', 'rules')))
+            warn(line);
+    }
+    return scope;
 }
 //# sourceMappingURL=globalRuleScope.js.map

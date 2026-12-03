@@ -23,17 +23,34 @@ import { is_replay_mode } from './state_io.js';
 
 export const KILL_SWITCH_ENV = 'AGENT_CONFIG_LAYER_PROMOTE';
 
-export function runLayerPromotion(env: NodeJS.ProcessEnv = process.env, startedAt = performance.now()): SessionLayerOutcome {
+export function runLayerPromotion(
+    env: NodeJS.ProcessEnv = process.env,
+    startedAt = performance.now(),
+    session: string | null = null,
+): SessionLayerOutcome {
     if (env[KILL_SWITCH_ENV] === 'off') return { action: 'none', reason: 'kill-switch' };
     if (is_replay_mode()) return { action: 'none', reason: 'replay' };
-    return sessionLayerStep({ env, startedAt });
+    return sessionLayerStep({ env, startedAt, session });
+}
+
+/** The `session_id` of a hook envelope or its payload; `null` when none is given. */
+export function sessionIdOf(stdinText: string): string | null {
+    try {
+        const envelope: unknown = JSON.parse(stdinText);
+        if (typeof envelope !== 'object' || envelope === null) return null;
+        const outer = envelope as Record<string, unknown>;
+        const payload = typeof outer['payload'] === 'object' && outer['payload'] !== null ? (outer['payload'] as Record<string, unknown>) : outer;
+        const id = payload['session_id'] ?? outer['session_id'];
+        return typeof id === 'string' && id !== '' ? id : null;
+    } catch {
+        return null;
+    }
 }
 
 export function main(): number {
     const startedAt = performance.now();
     try {
-        readHookStdin();
-        runLayerPromotion(process.env, startedAt);
+        runLayerPromotion(process.env, startedAt, sessionIdOf(readHookStdin()));
     } catch {
         // A layer step never breaks a session start.
     }

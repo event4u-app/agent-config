@@ -129,3 +129,32 @@ describe('a dropped value that equals the template default', () => {
         expect(userGlobalDrop(DROPPED_KEY).dropped).toBe(true);
     });
 });
+
+// A key ADR-293 removed has no reader left on ANY layer. Telling the user to
+// "set it in the project settings file" sent them to a file that is read just
+// as little — the advice was false. The tombstone in REMOVED_KEYS already
+// names what replaced the key; the probe has to say that instead.
+describe('a key the package removed', () => {
+    it('is reported as removed, with its replacement, and never as "set it in the project file"', () => {
+        const root = userGlobalRoot({ [CANONICAL]: 'lean_projection:\n  mode: eager-all\n' });
+        const r = runSettingsGet({ key: 'lean_projection.mode', cwd: os.tmpdir(), packageRoot: PACKAGE_ROOT, json: false });
+        const text = r.out.join('\n');
+        expect(text).toContain('This key was removed');
+        expect(text).toContain('layer-form decision');
+        expect(text).toContain(path.join(root, ...CANONICAL.split('/')));
+        expect(text).not.toContain('Set it in the project settings file');
+    });
+
+    it('carries the removal in --json', () => {
+        userGlobalRoot({ [CANONICAL]: 'lean_projection:\n  mode: eager-all\n' });
+        const r = runSettingsGet({ key: 'lean_projection.mode', cwd: os.tmpdir(), packageRoot: PACKAGE_ROOT, json: true });
+        const payload = JSON.parse(r.out.join('\n')) as { removed: { replaced_by: string } | null };
+        expect(payload.removed?.replaced_by).toContain('layer-form decision');
+    });
+
+    it('stays silent about removal for a key that still exists', () => {
+        userGlobalRoot({ [CANONICAL]: BODY });
+        const r = runSettingsGet({ key: DROPPED_KEY, cwd: os.tmpdir(), packageRoot: PACKAGE_ROOT, json: true });
+        expect((JSON.parse(r.out.join('\n')) as { removed: unknown }).removed).toBeNull();
+    });
+});

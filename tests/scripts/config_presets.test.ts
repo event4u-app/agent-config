@@ -5,8 +5,13 @@
 // overrides, unknown-id error, default fallback. Plus a golden-structure
 // block (python-free conversion of the retired python3 parity suite)
 // asserting the resolved-knob bag is deterministic and JSON-clean.
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { _getRootsForTest, _setRootsForTest } from '../../src/scripts/_lib/agent_src.js';
 import {
     DEFAULT_PRESET_ID,
     PRESET_ID_ENV,
@@ -177,5 +182,40 @@ describe('config/presets — golden structure (tsx resolved-knob bag)', () => {
         // Repeat resolution is deterministic — same shape, same values.
         const again = resolve_preset({ project_root: REPO_ROOT, runtime_id: preset_id });
         expect({ id: again.id, source: again.source, knobs: again.knobs }).toEqual(ts);
+    });
+});
+
+describe('config/presets — the installed package layout', () => {
+    // A published package ships its condensed artefacts under dist/agent-src/
+    // and a src/agent-src/ that holds no presets. `explain config` crashed there
+    // with "preset.id='balanced' (profile) but …/presets/balanced.yml not found";
+    // profiles.ts carried the same fallback since 20.1.0, presets.ts did not.
+    it('finds a preset under dist/agent-src/presets when no source root has it', () => {
+        const pkg = fs.mkdtempSync(path.join(os.tmpdir(), 'preset-pkg-'));
+        const project = fs.mkdtempSync(path.join(os.tmpdir(), 'preset-project-'));
+        fs.mkdirSync(path.join(pkg, 'src', 'agent-src', 'scripts'), { recursive: true });
+        fs.mkdirSync(path.join(pkg, 'dist', 'agent-src', 'presets'), { recursive: true });
+        const want = path.join(pkg, 'dist', 'agent-src', 'presets', `${DEFAULT_PRESET_ID}.yml`);
+        fs.copyFileSync(path.join(REPO_ROOT, 'src', 'agent-src', 'presets', `${DEFAULT_PRESET_ID}.yml`), want);
+        const saved = _getRootsForTest();
+        try {
+            _setRootsForTest({
+                ROOT: pkg,
+                LEGACY_SRC: path.join(pkg, '.agent-src.uncondensed'),
+                PACKAGES: path.join(pkg, 'packages'),
+                SRC: path.join(pkg, 'src'),
+                SRC_SKILLS: path.join(pkg, 'src', 'skills'),
+                SRC_RULES: path.join(pkg, 'src', 'rules'),
+                SRC_AGENT: path.join(pkg, 'src', 'agent-src'),
+            });
+            const r = resolve_preset({ project_root: project });
+            expect(r.id).toBe(DEFAULT_PRESET_ID);
+            expect(r.source).toBe(SOURCE_DEFAULT);
+            expect('cost' in r.knobs).toBe(true);
+        } finally {
+            _setRootsForTest(saved);
+            fs.rmSync(pkg, { recursive: true, force: true });
+            fs.rmSync(project, { recursive: true, force: true });
+        }
     });
 });
