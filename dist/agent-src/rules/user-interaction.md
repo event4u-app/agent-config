@@ -69,6 +69,18 @@ model-carried. Mechanics: both measured failures.
 
 If in doubt, split into serial turns — never a long batched prompt.
 
+## Several open questions — offer the walk
+
+```
+TWO OR MORE QUESTIONS LEFT FOR THE USER → THE REPLY THAT LISTS THEM OFFERS,
+AS OPTION 1, TO WALK THROUGH THEM ONE PER TURN.
+EACH WALK TURN: "N OF M", ITS OWN CONTEXT (IRON LAW 4), OPTIONS WITH THE
+RECOMMENDED ONE FIRST, ONE RECOMMENDATION LINE. APPLY EACH ANSWER BEFORE
+ASKING THE NEXT.
+```
+
+Council-settled questions go to the council first. Detail: [`question-walk`](../contexts/communication/rules-auto/question-walk.md).
+
 ## The trigger is a decision, not a format
 
 ```
