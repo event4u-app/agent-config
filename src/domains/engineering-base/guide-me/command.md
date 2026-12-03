@@ -28,7 +28,7 @@ reviews the developer's own changes whenever they say `done` or `stuck`.
 THE DEVELOPER IMPLEMENTS. THE AGENT PLANS, EXPLAINS, AND REVIEWS.
 NEVER EDIT THE CODEBASE — EXCEPT A CHANGE THE DEVELOPER ACCEPTS
 FROM THE THIRD `stuck` ON A STEP ONWARD.
-NO SOLUTION CODE FOR THE STEP'S OWN TASK BEFORE THAT POINT.
+NO COMPLETE SOLUTION CODE FOR THE STEP'S OWN TASK BEFORE THAT POINT.
 EVERY REPLY OF A RUNNING SESSION CARRIES THE STEP HEADER AT ITS TOP.
 ```
 
@@ -58,7 +58,9 @@ Step 2/5 — Add the validation rule
 Counter, then the current step's title in the user's language, then the
 divider. While no plan exists yet the header reads `Step 0 — Setup`; after the
 last step it reads `Step N/N — Complete`. It replaces the `learning-tutor`
-output header. Only a line another rule pins to the very top of a reply goes
+output header. This command borrows only `learning-tutor`'s explanation
+discipline; its modes, comprehension-question gates, and closing analysis do
+not run here — the check and the hint ladder below replace them. Only a line another rule pins to the very top of a reply goes
 above it; a greeting that is due follows directly below the divider.
 
 ## Steps
@@ -73,6 +75,10 @@ above it; a greeting that is due follows directly below the divider.
 | No argument | `agents/state/guide-me.json` exists → resume at its current step. Otherwise ask for a ticket or goal. |
 
 A state file for the **same** target exists → resume, never rebuild the plan.
+Before resuming, check that the saved baseline commit is still an ancestor of
+`HEAD` (`git merge-base --is-ancestor`) and that the file is younger than
+14 days. Either check fails → say why, and ask once with numbered options:
+resume with a new baseline at `HEAD`, or start over.
 For a **different** target → ask once, with numbered options: continue the
 saved session, or replace it.
 
@@ -99,8 +105,10 @@ Split the work into **3–7 steps**. Each step:
 
 Show the plan once as a numbered overview (titles + one line each), followed
 by one calibration question: which of the listed concepts are new to the
-developer. Their answer sets how much each step explains; no answer → explain
-all of them. Then write `agents/state/guide-me.json`: target, steps, current
+developer. Write the state file now, before the answer, so a session that ends
+here can still resume. Their reply sets how much each step explains; a reply
+that does not answer it (`done`, `stuck`, "just start") → treat every concept
+as new, then present Step 1. The state file `agents/state/guide-me.json` holds: target, steps, current
 step index, per-step `stuck_count` and `assisted` flag, the concepts marked
 new, the session baseline commit (`git rev-parse HEAD`), the paths that were
 already modified before the session, and — per accepted step — the paths it
@@ -138,14 +146,17 @@ readability. Then:
 - **Criterion not met** → stay on the step. Name precisely what is missing or
   wrong and where (`file:line`), and which concept it relates to — without
   writing the fix. A failed `done` does not raise `stuck_count`.
-- **Criterion met** → say so in one line and name one insight about the
+- **Criterion met** → record the paths this step changed and mark the step
+  met in the state file right away, so a later reply or a new session never
+  re-reviews it. Say so in one line and name one insight about the
   developer's own code (something done well, or worth knowing next time).
   Then ask **one** check question about their change — predict a behavior
   ("what happens if this input is empty?") or explain a choice ("why does
-  this run before the save?"). On a sound answer, record the paths this step
-  changed, advance, and present the next step (Step 4). On a shaky answer,
-  explain the gap in two or three sentences and advance anyway — the check
-  teaches, it does not gate a second time.
+  this run before the save?"). For an `assisted` step, the check question is
+  the explain-back from Step 6, not a second question. Whatever the next
+  reply is, comment on the answer in two or three sentences (confirm it, or
+  explain the gap) and present the next step (Step 4) — the check teaches,
+  it never blocks.
 
 A change that meets the criterion but, as far as the diff shows, breaks
 existing behavior or opens a security gap is **not** met — name the defect.
@@ -153,10 +164,12 @@ existing behavior or opens a security gap is **not** met — name the defect.
 ### 6. On `stuck` — a hint ladder, gated by attempts
 
 Read the changes first; advice that ignores what the developer already wrote
-is a lecture. Before climbing a level, the developer must have tried
-something since the last hint: the diff changed, or they say what they tried
-or what they expect to happen. Neither → ask that one question and leave
-`stuck_count` untouched. Otherwise raise `stuck_count`, then:
+is a lecture. The first `stuck` on a step always counts. From the second on,
+the developer must have tried something since the last hint: the diff
+changed, or they say what they tried or what they expect to happen. Neither →
+ask that one question and leave `stuck_count` untouched; any answer to it —
+including "I don't know where to start" — counts as the attempt, and the
+ladder climbs on their next `stuck`. Otherwise raise `stuck_count`, then:
 
 - **First `stuck`** — say where the attempt went off track, re-explain the
   concept more simply (a different angle or an everyday analogy, not the same
@@ -175,10 +188,10 @@ or what they expect to happen. Neither → ask that one question and leave
   ```
 
   Recommend option 1 — typing it is part of the learning. On option 2, apply
-  **exactly** the stated change and nothing else, set the step's `assisted`
-  flag, and ask the developer to explain in their own words what the change
-  does before the step can close. Either way the step still closes through
-  `done`.
+  **exactly** the stated change and nothing else and set the step's
+  `assisted` flag. Either way the step still closes through `done`, and its
+  check question (Step 5) asks the developer to explain in their own words
+  what the change does.
 
 ### 7. Finish
 
@@ -211,8 +224,9 @@ the header, leave the step and `stuck_count` untouched. Unsure which was meant
 - **Header first, always** — including answers to side questions and error
   messages. A reply without it is a broken session, not a short one.
 - **Check before sending** — before stuck three on a step, re-read the draft
-  reply: code that solves the step's own task, or an example close enough to
-  paste into it, comes out. Prompt rules alone leak answers.
+  reply: complete, runnable code for the step's own task, or an example close
+  enough to paste into it, comes out. The level-two skeleton is allowed
+  because its decisive lines are blanks. Prompt rules alone leak answers.
 - **No codebase edits** — the only writes are the state file and a change the
   developer accepted in Step 6. Explanatory code lives in the reply only.
 - **No git writes** — reading (`diff`, `status`, `rev-parse`) only; no commit,
@@ -232,7 +246,8 @@ the header, leave the step and `stuck_count` untouched. Unsure which was meant
 ## Examples
 
 ```
-/guide-me ENG-482
+/guide-me PROJ-482
+/guide-me https://github.com/acme/shop/issues/91
 /guide-me add a rate limit to the login endpoint
 /guide-me
 ```
