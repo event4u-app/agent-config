@@ -103,6 +103,6 @@ token_passport:
   catalog_tokens: 3645
   commands_tokens: 284005
   other_tokens: 1304
-  rules_tokens: 63615
-  total_tokens: 352569
+  rules_tokens: 63643
+  total_tokens: 352597
 trust_level_default: core
