@@ -71,7 +71,7 @@ Artefacts that maintain this package (agent-config itself).
 - **`ghostwriter-list`** — List captured ghostwriter profiles under agents/reference/ghostwriter/ as a numbered table with confidence, last-fetched, and stale-warning flags. Read-only.
 - **`ghostwriter-show`** — Render a single ghostwriter profile in full — identity, style fingerprint, voice samples, taboos, source URLs. Read-only.
 - **`ghostwriter-write`** — Draft a markdown post in the voice of a captured public-figure ghostwriter profile; appends the mandatory non-removable disclosure footer.
-- **`guide-me`** — Guide a developer through a Linear ticket or goal in small steps they implement themselves; explains concepts, reviews their diff on done/stuck.
+- **`guide-me`** — Guide a developer through a tracker ticket or goal in small steps they implement themselves; explains concepts, reviews their diff on done/stuck.
 - **`image`** — Character-image fidelity orchestrator — analyse, create, and verify a character image against its canon. Routes to analyse, create, verify.
 - **`image-analyse`** — Analyse a character image down to the smallest mole and diff it against a canon — per-feature spec, OCR tattoo text, severity-ranked drift report.
 - **`image-create`** — Generate a character image to spec — assemble a max-fidelity, anchors-first prompt from a Canon Spec; governance- and provider-gated, dry-run by default.
