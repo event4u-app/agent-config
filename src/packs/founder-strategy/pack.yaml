@@ -14,7 +14,8 @@ owner:
 - founder
 requires: []
 size_class: medium
-suggests: []
+suggests:
+- gtm-marketing
 surface_tier: core
 token_passport:
   basis: chars/4

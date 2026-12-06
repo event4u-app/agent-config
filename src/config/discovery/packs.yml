@@ -278,6 +278,7 @@
   label: Founder — Strategy
   description: Vision, fundraising narrative, competitive moat.
   workspaces: [founder]
+  suggests: [gtm-marketing]
   trust_level_default: core
   domain: founder
   size_class: medium
