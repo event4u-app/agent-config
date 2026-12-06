@@ -82,7 +82,6 @@ Scope terms: `found-and-called`, `tools found`
 
 | Artefact | Kind | Why it exists | Disposition | Evidence |
 |---|---|---|---|---|
-| `agents/roadmaps/later/road-to-tools-found-and-called-at-their-price.md` | roadmap | holds the four steps of this round that no existing roadmap owns | new (replaces: none — no roadmap owns external skill search, code-mode calling, a purpose screen or the council's effort ceiling) | executed: `grep -rlF over agents/roadmaps incl. later/ and stubs/ (see estate_offset_exempt)` |
 | `src/rules/missing-skill-recovery.md` | rule | the in-tree skill-search ladder; 1.1 adds its next rung | keep | read: `src/rules/missing-skill-recovery.md` |
 | `src/skills/supply-chain-intake/SKILL.md` | skill | the intake gate 1.1 routes installs through and 1.3 extends | keep | read: `src/skills/supply-chain-intake/SKILL.md` |
 | `src/skills/mcp-builder/SKILL.md` | skill | gains the one-script section in 1.2 | keep | read: `src/skills/mcp-builder/SKILL.md` |
@@ -90,4 +89,4 @@ Scope terms: `found-and-called`, `tools found`
 | `src/scripts/ai_council/effort.ts` | script | the effort ceiling 1.4 raises under the tier cap | keep | read: `src/scripts/ai_council/effort.ts` |
 | `agents/roadmaps/stubs/road-to-skill-retirement-signal.md` | roadmap | the per-skill cost reading from the same round | keep | read: `agents/roadmaps/stubs/road-to-skill-retirement-signal.md` |
 
-Net estate: +1 -0 (net 1) — growth: parked in `later/`, not active; four steps no existing roadmap owns
+Net estate: +0 -0 (net 0)
