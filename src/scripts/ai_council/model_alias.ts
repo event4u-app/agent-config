@@ -1,3 +1,4 @@
+// egress-content: fixed-corpus — a bodyless GET of the Anthropic /v1/models listing; sends only the api key header, never session content
 /**
  * Band aliases for the Anthropic API transport.
  *
