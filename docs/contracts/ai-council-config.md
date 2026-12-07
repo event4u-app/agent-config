@@ -396,6 +396,18 @@ Implications:
   ladder, and a set value always passes through verbatim — the loader never
   rewrites a pin.
 
+- **Band aliases (`haiku` · `sonnet` · `opus` · `fable`) work on both Anthropic
+  transports.** The `claude` CLI resolves them itself. `/v1/messages` 404s a
+  bare alias, so `AnthropicClient` (api) resolves it at construction to the
+  newest `claude-<band>-…` id in `GET /v1/models` (`model_alias.ts`): a cache
+  under `~/.event4u/agent-config/cache/anthropic-models.json` (24 h), then the
+  live listing, then a stale cache, then a shipped table whose date is stated
+  beside it. The resolved id is what is priced, recorded and sent. An alias
+  ladder works on both transports: on the api transport the size-fit gate
+  resolves its rungs from the same cache, without a request.
+  `DEFAULT_ANTHROPIC_MODEL` is `sonnet` for the same reason — the dated id it
+  replaced 404'd once its model retired.
+
   **The low-impact fast path does not downgrade an unpinned member.** With
   `model_downgrade.enabled` (default `true`) it would otherwise write
   `model_ladder[0]` onto the client immediately before the call, re-creating the
@@ -1217,7 +1229,7 @@ others off, and switch the `low_impact` class to `council`:
 members:
   anthropic:
     enabled: true
-    model: claude-sonnet-4-5
+    model: sonnet
     api_key_ref: file:anthropic.key
     participate_low_impact: true   # eligible for fast-path
   openai:
@@ -1368,8 +1380,8 @@ model_downgrade:
                        # default-ON surface without one); it re-flips to true
                        # when a paired eval (full vs downgraded members,
                        # blind judge) shows held quality. Set true to opt in.
-  model_tier_override: # per-run escape hatch: member -> pinned model id
-    anthropic: claude-sonnet-4-5
+  model_tier_override: # per-run escape hatch: member -> pinned model id or band alias
+    anthropic: sonnet
 ```
 
 - Small / low-complexity artefacts (per `necessity.classify_size_fit`,
@@ -1386,7 +1398,9 @@ model_downgrade:
 - **Cache coupling:** a downgrade is applied only when the model saving beats
   the forfeited model-scoped prompt-cache reads
   (`pricing.downgrade_coupling`: `downgrade_savings > lost_cache_savings`,
-  expected reads = rounds − 1). One-shot paths (the low-impact fast-path)
+  expected reads = rounds − 1). The coupling weighs dollars, so it gates
+  billable seats only: a subscription or manual seat has none at stake on
+  either side, and `0 ≥ 0` used to skip every downgrade there. One-shot paths (the low-impact fast-path)
   have no reads to lose and downgrade to the CHEAPEST ladder rung outright.
 - `model_tier_override` pins a member to a model for the run — classifier and
   coupling both skipped. Set it per artefact when a specific tier is needed.
