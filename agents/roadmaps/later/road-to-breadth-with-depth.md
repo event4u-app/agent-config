@@ -389,7 +389,7 @@ naming and the peer gaps; subsystem-class stages wait on
 ## Code-rendered film — the follow-on to step 5.3a
 
 > **Source:** `agents/tmp.old/inbox-2026-11-e/` (topics t1, t2, t3).
-> **Arrivals:** 2 — latest `inbox-2026-11-k` (2026-11-02); earlier: `inbox-2026-11-e`.
+> **Arrivals:** 3 — latest `inbox-2026-12-h` (2026-12-06: two videos on code-made films with a style library and sound effects → F3.2 note, F2.4); earlier: `inbox-2026-11-k` (2026-11-02), `inbox-2026-11-e`.
 
 The code-rendered film track shipped its witness, audio floor and skill in
 `archive/road-to-a-film-built-from-time.md` (`ui:render --profile film`,
@@ -415,12 +415,13 @@ that ships. Parked: each phase needs the film manifest of
 
 - [ ] **F2.1** Zero-dependency TS beat tracker with `method` reported and a tempo-change warning.
 - [ ] **F2.2** Probe ladder: precomputed cues → installed analyser → 2.1 → energy segmentation → `unavailable`.
-- [ ] **F2.3** TTS by form and an ASR round trip with language passed through (German is the main case).
+- [ ] **F2.3** TTS by form and an ASR round trip with language passed through (German is the main case). The bundle-side ASR language defect is open in `later/road-to-reach-transcribe.md` (round `-h`).
+- [ ] **F2.4** An optional sound-effects adapter (local, CPU, user-installed) behind the audio adapter contract, placing effects against the timeline; installed from its repository only, through `supply-chain-intake` — the same name on PyPI belongs to another project.
 
 ### F3 — Approvals, styles, grounding
 
 - [ ] **F3.1** Approvals as digest records; a stale board stops the export.
-- [ ] **F3.2** Style catalogue (`proven | studied | sketch`), three first-party seeds; anti-copy treatment with six declared axes before a demo is read.
+- [ ] **F3.2** Style catalogue (`proven | studied | sketch`), three first-party seeds; anti-copy treatment with six declared axes before a demo is read. Round `-h` adds: one short demo render per style, and "a style from three reference frames" as a flow; a public style library seen there licenses its texts CC BY-NC, so none is copied.
 - [ ] **F3.3** `launch-film`: project → 15–25 s film; leak rule (no secrets or personal data; real data swapped for stand-ins).
 - [ ] **F3.4** Grounding mechanised: every on-screen string sourced in the project or declared framing; every number has a `FACTS.md` row.
 
