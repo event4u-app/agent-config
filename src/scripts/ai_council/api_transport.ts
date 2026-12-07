@@ -101,6 +101,30 @@ export function curlJsonPost(url: string, extraHeaders: string[], body: unknown)
     return JSON.parse(bodyText);
 }
 
+/** GET a JSON document. No body, so no egress check; short ceilings — a listing, not a generation. */
+export function curlJsonGet(url: string, extraHeaders: string[]): unknown {
+    const args = ['-sS', url];
+    for (const h of extraHeaders) {
+        args.push('-H', h);
+    }
+    args.push('--connect-timeout', '10', '--max-time', '20', '-w', '\n%{http_code}');
+    const r = spawnSync('curl', args, { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: 30_000 });
+    if (r.error) {
+        throw new Error(`curl spawn failed: ${(r.error as Error).message}`);
+    }
+    if (r.status !== 0) {
+        throw new Error(`curl exited ${r.status ?? 'null'}: ${(r.stderr ?? '').toString().slice(0, 500)}`);
+    }
+    const out = (r.stdout ?? '').toString();
+    const nl = out.lastIndexOf('\n');
+    const httpCode = (nl >= 0 ? out.slice(nl + 1) : out).trim();
+    const bodyText = nl >= 0 ? out.slice(0, nl) : out;
+    if (!/^2\d\d$/.test(httpCode)) {
+        throw new Error(`HTTP ${httpCode}: ${bodyText.slice(0, 500)}`);
+    }
+    return JSON.parse(bodyText);
+}
+
 /**
  * `chat.completions.create` over any OpenAI-compatible `/v1/chat/completions`.
  * Used by OpenAI itself and by the two OpenAI-compatible vendors (xAI,
