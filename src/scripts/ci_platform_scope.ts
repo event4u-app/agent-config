@@ -21,7 +21,11 @@
 import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { GIT_MAX_BUFFER } from './_lib/git_env.js';
+
+// Not imported from _lib/spawn_env: tests.yml runs this file on plain node with
+// no tsx, which cannot resolve a `.js` specifier to its `.ts` source. The
+// import made every PR fall back to the full macOS matrix.
+const GIT_MAX_BUFFER = 512 * 1024 * 1024;
 
 export type MacosScope = 'full' | 'tier';
 
