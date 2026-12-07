@@ -10,6 +10,7 @@
 import type { ExternalAIClient } from '../ai_council/clients.js';
 import { type SizeFitVerdict, classify_size_fit, downgrade_message } from '../ai_council/necessity.js';
 import { type PriceTable, downgrade_coupling, estimate_input_tokens } from '../ai_council/pricing.js';
+import { ANTHROPIC_MODEL_CACHE_PATH, resolveLadder } from '../ai_council/model_alias.js';
 import { _isDict, _pyBool } from './py_truthiness.js';
 
 type Dict = Record<string, unknown>;
@@ -74,10 +75,14 @@ export function _size_fit_gate(opts: {
             continue;
         }
         const member_cfg = (members_cfg[member.name] as Dict) || {};
-        const ladder = (member_cfg['model_ladder'] as string[]) || [];
-        if (ladder.length === 0) {
+        const configured = (member_cfg['model_ladder'] as string[]) || [];
+        if (configured.length === 0) {
             continue;
         }
+        const ladder =
+            member.name === 'anthropic'
+                ? resolveLadder(member.model, configured, { cachePath: ANTHROPIC_MODEL_CACHE_PATH, now: () => Date.now() })
+                : configured;
         const verdict = classify_size_fit(opts.prompt, member.model, ladder, opts.lens);
         let applied = false;
         if (!verdict.fit && verdict.suggested_model) {
@@ -85,7 +90,9 @@ export function _size_fit_gate(opts: {
             // prompt cache — downgrade only when the model saving beats the
             // forfeited cache reads. No price table → conservative skip is
             // wrong for the cost goal, so coupling only gates when computable.
-            if (opts.price_table) {
+            // Dollars only: a non-billable (subscription / manual) seat has none
+            // at stake on either side, and `0 >= 0` would skip every downgrade.
+            if (opts.price_table && member.billable) {
                 const prefix_tokens = estimate_input_tokens(opts.prompt);
                 const coupling = downgrade_coupling(
                     member.name,

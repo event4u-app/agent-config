@@ -13,7 +13,7 @@
  */
 
 // YYYY-MM-DD of when this table was last hand-edited.
-export const LAST_UPDATED = '2026-05-14';
+export const LAST_UPDATED = '2026-12-06';
 
 /**
  * (provider, model) -> (input_per_1m_usd, output_per_1m_usd).
@@ -24,6 +24,12 @@ export const LAST_UPDATED = '2026-05-14';
  */
 export const DEFAULT_PRICES_ENTRIES: ReadonlyArray<readonly [string, string, number, number]> = [
     // ── Anthropic ────────────────────────────────────────────────────
+    // Current generation, from the Claude API reference's model table (cached
+    // 2026-11-03) — the ids `model_alias.ts` resolves the band aliases to.
+    ['anthropic', 'claude-fable-5-2', 8.0, 40.0],
+    ['anthropic', 'claude-opus-5-5', 4.0, 20.0],
+    ['anthropic', 'claude-sonnet-5-5', 2.0, 10.0],
+    ['anthropic', 'claude-haiku-5-5', 0.1, 0.5],
     ['anthropic', 'claude-sonnet-4-5', 3.0, 15.0],
     ['anthropic', 'claude-opus-4-1', 15.0, 75.0],
     ['anthropic', 'claude-haiku-4-5', 1.0, 5.0],

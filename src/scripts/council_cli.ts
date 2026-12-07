@@ -31,6 +31,7 @@ import { synthesis_template } from './ai_council/prompts.js';
 import type {
     ExternalAIClient} from './ai_council/clients.js';
 import {
+    DEFAULT_ANTHROPIC_CLI_MODEL, DEFAULT_ANTHROPIC_MODEL, OPENAI_CLI_VENDOR_DEFAULT,
     DEFAULT_MAX_TOKENS,
     UNLIMITED_TOKENS_FALLBACK,
     AnthropicClient,
@@ -931,7 +932,7 @@ function _construct_api_member(
             ? resolve_api_key(api_key_ref, 'ai_council.members.anthropic')
             : load_anthropic_key();
         return new AnthropicClient({
-            model: model || 'claude-sonnet-4-5',
+            model: model || DEFAULT_ANTHROPIC_MODEL,
             api_key,
             enable_prompt_cache: opts.enable_prompt_cache,
             prompt_cache_ttl: opts.prompt_cache_ttl,
@@ -988,8 +989,8 @@ const _CLI_FACTORY: Record<
     string,
     [new (opts: { model: string; binary?: string | null; max_calls_per_day?: number | null; warn_at?: number }) => CliClient, string, string]
 > = {
-    anthropic: [AnthropicCliClient, 'claude-sonnet-4-5', 'Claude'],
-    openai: [OpenAICliClient, 'gpt-5', 'Codex'],
+    anthropic: [AnthropicCliClient, DEFAULT_ANTHROPIC_CLI_MODEL, 'Claude'],
+    openai: [OpenAICliClient, OPENAI_CLI_VENDOR_DEFAULT, 'Codex'],
     gemini: [GeminiCliClient, 'gemini-2.5-pro', 'Gemini'],
     xai: [XAICliClient, 'grok-4', 'Grok (community)'],
     perplexity: [PerplexityCliClient, 'sonar-pro', 'Perplexity (community)'],
