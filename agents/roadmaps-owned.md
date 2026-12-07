@@ -205,6 +205,7 @@ and keep the full search — this file only adds candidates to it.
 | road-to-token-economy-dispatch-followup | later | later | Follow-up to road-to-token-economy-dispatch — the data-window and blocker-gated remainder |
 | road-to-token-proof-and-story | later | later | When the flips ship, the release carries (a) a hardened, un-fakeable gate trail, (b) field-measured before/after numbers from real consumer-shaped … |
 | road-to-tool-results-that-leave-a-handle | later | later | A large tool result can reach the model shorter than the host produced it without losing anything: the bytes the … |
+| road-to-tools-found-and-called-at-their-price | later | later | An agent that needs a skill the tree does not have can find one outside it without installing blind; a … |
 | road-to-touched-files-that-pass-their-own-tools-carried | later | later | The one step road-to-touched-files-that-pass-their-own-tools deferred is either done here or explicitly disposed of — a step that still cannot run … |
 | road-to-trigger-eval-freshness-has-no-writer | later | later | `check_trigger_evals` either measures something a mechanism produces, or it stops claiming to. |
 | road-to-trigger-evals-that-stay-fresh | later | later | `check-trigger-evals` is green on a fresh checkout and stays green without anyone hand-editing a date. |

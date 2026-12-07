@@ -45,7 +45,18 @@ review_by: 2027-01-25
    closure fields (`road-to-a-clean-that-says-what-it-checked`), not only the
    confirmed count. Exit stays: today's single pass does not reach 100 %.
 
-> **Arrivals:** 2 — latest `inbox-2026-11-s` (2026-11-02) added item 9;
+10. **A gate every finding passes before the report** (round `inbox-2026-12-h`: a
+   vendor security plugin and a public bug-hunting skill pack both gate findings):
+   ordered kill-or-downgrade questions — reachable now by an attacker without owner
+   rights; more than two preconditions → downgrade; severity re-checked after the gate;
+   the finding names the last question it passed. With it: stable finding fingerprints
+   and de-duplication across runs, the repository's `SECURITY.md` scope read first, SARIF
+   export beside the existing import, and a proposed fix checked three ways (closes the
+   finding, breaks no test, widens nothing). Measured like the rest: false positives with
+   and without the gate on the seeded corpus.
+
+> **Arrivals:** 3 — latest `inbox-2026-12-h` (2026-12-06) added item 10; before:
+> `inbox-2026-11-s` (2026-11-02) added item 9;
 > earlier: `inbox-2026-10-as` (2026-10-25) added items 6–8.
 
 ## Trigger

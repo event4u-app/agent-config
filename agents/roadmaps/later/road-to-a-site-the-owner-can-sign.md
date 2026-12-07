@@ -13,7 +13,7 @@ entry_condition:
 # Road to a site the owner can sign
 
 > **Source:** `agents/tmp.old/inbox-2026-11-g/` (topic T2 — transcript + two supplied plans).
-> **Arrivals:** 1 — `inbox-2026-11-g` (2026-11-02).
+> **Arrivals:** 2 — latest `inbox-2026-12-h` (2026-12-06, platform repository round: three independent sources — a design generator's sample pages, a de-slop rule set, a German compliance checklist — point at invented proof on generated pages; steps 1.3, 1.4, 2.4–2.6); earlier: `inbox-2026-11-g` (2026-11-02).
 
 ## Goal
 
@@ -41,6 +41,17 @@ no new verb: a mission in the existing container.
 - [ ] **1.2 Deterministic DE form check**: mixed address forms, transliterated
       umlauts, mixed quote styles in one page.
       verify: fixture with each defect flagged; a clean page silent.
+- [ ] **1.3 Tell class "invented proof"** beside 1.1: a number, statistic,
+      testimonial, review, rating, logo wall, award or "trusted by" line that traces
+      to no owner input is flagged; the same check serves `design-review`.
+      verify: a fixture page with an invented statistic, an invented review and a
+      sourced one yields two tells; the finding names UWG Annex No. 23b/23c for reviews.
+- [ ] **1.4 Three rows in `src/config/web-launch-readiness.json`** (orientation, not
+      legal advice): reject as easy as accept, before any non-essential load
+      (§ 25 TDDDG); a Widerrufsbelehrung, and the § 312k BGB cancel button only where a
+      contract renews; no test or invented reviews (UWG). `accessibility-auditor` gains a
+      BFSG scope note (in force since 2025-06-28; micro-enterprise exemption for services).
+      verify: the check script reports each new row on a fixture page that misses it.
 
 ## Phase 2 — Mission `website`
 
@@ -53,6 +64,22 @@ no new verb: a mission in the existing container.
 - [ ] **2.3 Live steps** (deploy, DNS, a real test enquiry) only on this-turn
       owner confirmation.
       verify: the mission step is marked Hard-Floor.
+- [ ] **2.4 De-slop as an ordered pass** in the check phase: after `lint_design_slop`
+      flags a screen, fix it in one fixed order (structure → type → colour → spacing →
+      motion → copy), re-rendering after each pass. The order is AC's own, from the
+      design-antipatterns catalog; no external pass text is copied.
+      verify: a slop fixture reaches zero findings, one diff per pass.
+- [ ] **2.5 Front-end delivery measured first:** Core Web Vitals (LCP, INP, CLS) on the
+      rendered page before any advice; advice only for a metric over its threshold.
+      Backend items stay with `scale-discipline` and `performance`.
+      verify: a page over the LCP threshold gets image and font advice; a page under all
+      three gets none.
+- [ ] **2.6 Design inputs for the direction phase:** (a) a brand's public design
+      language as a reference input to `design-system-capture`, with a guard against
+      copying that brand's marks or wording; (b) a page plan by business kind before
+      layout; (c) a UI-motion lens in `design-review`; (d) a design system that ships its
+      own agent guide or MCP is read first; (e) a Figma rung in the fidelity retrieval order.
+      verify: one fixture each; (a) refuses a page carrying a named brand's logo or tagline.
 
 ## Phase 3 — Forms and re-measurement
 

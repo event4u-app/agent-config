@@ -4,7 +4,8 @@ review_by: 2026-12-24
 ---
 # Stub: the skill-retirement signal
 
-> **Arrivals:** 1 — latest `inbox-2026-10-i` (2026-10-11): an audit names the host's per-skill usage report as a candidate never-triggered input; unprobed here, so condition 1 of the probe below is unchanged.
+> **Arrivals:** 2 — latest `inbox-2026-12-h` (2026-12-06): the host's own skill doctor now lists unused skills that still cost context on every turn and offers to turn them off — a second pointer at the same input. Candidate addition to the probe: the usage report shows, per installed skill, its per-turn context cost (description bytes in the delivered catalogue) beside its use count, and must agree with the host's reading on a fixture install. Still unprobed, so condition 1 is unchanged.
+> Earlier: `inbox-2026-10-i` (2026-10-11): an audit names the host's per-skill usage report as a candidate never-triggered input; unprobed here, so condition 1 of the probe below is unchanged.
 
 > **Stub — not active work, and a DRAIN-RUN TRANSFER** in the sense
 > [`README.md`](README.md) § The two classes defines. **Capability-gated:** the
