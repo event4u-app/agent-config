@@ -170,7 +170,7 @@ jobs:
         run: git fetch --no-tags origin main:refs/remotes/origin/main || git fetch --no-tags origin main
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           # 22 — the package floor since 17.0.0 (`engines: >=22.6.0`, ADR-290),
           # and the line Vitest 5 needs (`engines: ^22.12.0 || ^24.0.0 || >=26.0.0`);
