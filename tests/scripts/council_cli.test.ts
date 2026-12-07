@@ -739,6 +739,52 @@ describe('council_cli size-fit — a downgrade is on the record', () => {
     });
 });
 
+// 2026-12-06 — the A1↔A3 cache coupling weighs DOLLARS. A subscription seat
+// spends none, so both sides were $0 and `0 >= 0` skipped every downgrade on the
+// seat that most often runs. The coupling now gates billable seats only.
+describe('council_cli size-fit — a non-billable seat is not gated on dollars', () => {
+    async function seatWith(billable: boolean) {
+        const { CouncilResponse, ExternalAIClient } = await import('../../src/scripts/ai_council/clients.js');
+        class Seat extends ExternalAIClient {
+            constructor() {
+                super();
+                this.name = 'anthropic';
+                this.model = 'fable';
+                this.billable = billable;
+                this.transport = billable ? 'api' : 'cli';
+            }
+            override ask(): InstanceType<typeof CouncilResponse> {
+                return new CouncilResponse({ provider: this.name, model: this.model, text: 'ok', error: null });
+            }
+        }
+        return new Seat();
+    }
+    const cfg = {
+        model_downgrade: { auto_apply: true },
+        members: { anthropic: { model_ladder: ['haiku', 'sonnet', 'opus', 'fable'] } },
+    };
+    const emptyTable = { last_updated: '2026-12-06', currency: 'USD', unit: 'per_1M_tokens', source: 'test', prices: new Map() };
+
+    it('applies the downgrade on a subscription seat even with a price table present', async () => {
+        const { _size_fit_gate } = await import('../../src/scripts/council_cli.js');
+        const seat = await seatWith(false);
+        const lines: string[] = [];
+        const decisions = _size_fit_gate({ prompt: 'Is two bigger than one?', lens: 'analysis', members: [seat], ai_cfg: cfg, price_table: emptyTable, stdout: (l) => lines.push(l) });
+        expect(decisions.map(([, , applied]) => applied)).toEqual([true]);
+        expect(seat.model).toBe('opus');
+        expect(lines.join('')).not.toContain('downgrade skipped');
+    });
+
+    it('still gates a billable seat on the coupling', async () => {
+        const { _size_fit_gate } = await import('../../src/scripts/council_cli.js');
+        const seat = await seatWith(true);
+        const lines: string[] = [];
+        const decisions = _size_fit_gate({ prompt: 'Is two bigger than one?', lens: 'analysis', members: [seat], ai_cfg: cfg, price_table: emptyTable, stdout: (l) => lines.push(l) });
+        expect(decisions.map(([, , applied]) => applied)).toEqual([false]);
+        expect(lines.join('')).toContain('downgrade skipped');
+    });
+});
+
 describe('council_cli size-fit — suggest unless opted in', () => {
     const ladder = { members: { anthropic: { model_ladder: ['claude-small', 'claude-big'] } } };
     async function seat() {

@@ -58,6 +58,7 @@ import { _cliVersion, _subagentModelCeiling, cliFailureText } from './cli_launch
 export { _resetModelCeilingMemo, _subagentModelCeiling } from './cli_launch_env.js';
 import { resumeBound, seatResumeArgs, type SeatSession } from './seat_resume.js';
 import { councilEgress } from './council_egress.js';
+import { resolveAnthropicApiModel } from './model_alias.js';
 import {
     curlJsonPost as _curlJsonPost,
     geminiRestClient,
@@ -93,7 +94,8 @@ function _resolveKeyPath(filename: string): string {
     return user_global_paths.write_target(filename);
 }
 
-export const DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-4-5';
+// A band alias; the API transport resolves it per `model_alias.ts` (see below).
+export const DEFAULT_ANTHROPIC_MODEL = 'sonnet';
 export const DEFAULT_OPENAI_MODEL = 'gpt-4o';
 export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-pro';
 export const DEFAULT_XAI_MODEL = 'grok-4';
@@ -130,17 +132,10 @@ export const CODEX_MEASURED_UNSERVABLE: ReadonlyMap<string, string> = new Map([
 ]);
 
 export const DEFAULT_OPENAI_CLI_MODEL = OPENAI_CLI_VENDOR_DEFAULT;
-// A vendor ALIAS, not a version. `claude --help` documents 'fable', 'opus' and
-// 'sonnet' as "an alias for the latest model" in their band, so an alias cannot
-// go stale the way a dated id can — which is the whole point of the change that
-// put it here.
-//
-// It was `'claude-sonnet-4-5'`, and this line is the half the roadmap that
-// found the defect did not know about: refreshing only the template's pin would
-// have left every member that omits `model:` falling back to the SAME stale id
-// from code. Read from the provider's own CLI surface on 2026-08-22, never from
-// the agent's recall — the source that road-to-council-seat-selection's own
-// Risk 1 declares inadmissible.
+// Both Anthropic defaults are band aliases, never dated ids: `claude --help`
+// (read 2026-08-22) documents 'fable', 'opus', 'sonnet' as "the latest model", and
+// the API transport resolves the same alias via GET /v1/models. The dated
+// `claude-sonnet-4-5` that stood in both places 404'd once its model retired.
 export const DEFAULT_ANTHROPIC_CLI_MODEL = 'sonnet';
 export const DEFAULT_GEMINI_CLI_MODEL = 'gemini-2.5-pro';
 
@@ -439,6 +434,7 @@ export class AnthropicClient extends ExternalAIClient {
                     'Use load_anthropic_key() — no env-var fallback.',
             );
         }
+        this.model = resolveAnthropicApiModel(this.model, api_key); // `/v1/messages` 404s a bare alias
         // Live transport: curl → Anthropic Messages API (synchronous, no Node
         // SDK, no Python). The HTTP response is the same shape `ask()` reads
         // (`content[0].text`, `usage.{input_tokens,output_tokens}`). Tests still
