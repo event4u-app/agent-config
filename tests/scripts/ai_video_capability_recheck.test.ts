@@ -66,8 +66,14 @@ describe('capability recheck markers', () => {
 
     it('does not warn while the date is in the future — the warning is conditional', () => {
         // Sensitivity: without this the stderr assertion above would pass
-        // against a helper that warns unconditionally.
-        const { res } = capability('fal', 'fal-ai/ltx-2/text-to-video');
+        // against a helper that warns unconditionally. The window is pinned far
+        // out because the default one is measured against the wall clock: the
+        // real trace's recheck date (2026-12-07) passed, and this test went red.
+        const { res, cap } = capability('fal', 'fal-ai/ltx-2/text-to-video', {
+            AIV_TRACE_RECHECK_DAYS: '36500',
+        });
+        expect(res.status, res.stderr).toBe(0);
+        expect(cap?.recheck_by).toBe('2126-05-17');
         expect(res.stderr).not.toMatch(/has PASSED/);
     });
 
