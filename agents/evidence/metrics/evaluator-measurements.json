@@ -1,19 +1,19 @@
 {
     "schema_version": 1,
     "_comment": "Written by src/scripts/record_evaluator_measurements.mjs, invoked from src/scripts/evaluator_umbrella.sh when UMBRELLA_RECORD=1 (the nightly). check_evaluator_budgets.ts --recorded compares a fresh measurement set against this file; a contradiction on a DETERMINISTIC metric warns on main and fails on release. Do not hand-edit — refresh it from a real run.",
-    "recorded_at": "2026-12-07T13:29:16.538Z",
-    "git_sha": "1426afa5b6f98eb8b235cc9697135f66fd1b0243",
-    "run_url": "https://github.com/event4u-app/agent-config/actions/runs/47830618650",
+    "recorded_at": "2026-12-11T19:37:12.598Z",
+    "git_sha": "714b226cbcc67de273263e484bb9085c8546e74f",
+    "run_url": "https://github.com/event4u-app/agent-config/actions/runs/48859649359",
     "conditions": "Linux/x86_64 · node v22.23.2 · npm 10.9.8 · npm install --omit=dev from a LOCAL tarball (no registry round-trip for the package itself; a real first-touch install adds registry latency)",
     "measurements": {
         "cli_help_command_count": 133,
-        "cli_version_cold_ms": 287,
+        "cli_version_cold_ms": 292,
         "cold_start_conditions": "Linux/x86_64 · node v22.23.2 · npm 10.9.8 · npm install --omit=dev from a LOCAL tarball (no registry round-trip for the package itself; a real first-touch install adds registry latency)",
-        "cold_start_install_to_doctor_ms": 11299,
-        "mcp_boot_to_initialize_ms": 393,
+        "cold_start_install_to_doctor_ms": 11925,
+        "mcp_boot_to_initialize_ms": 401,
         "mcp_public_tool_count": 29,
-        "node_modules_mb": 149,
+        "node_modules_mb": 150,
         "runtime_dep_count": 200,
-        "unpacked_size_mb": 76.80611
+        "unpacked_size_mb": 76.806317
     }
 }
