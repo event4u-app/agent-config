@@ -61,7 +61,7 @@ over the override's red check names the record that covers it.
 
 - [x] **1.1** Run the after-the-fact council review of the #3037 bypass. Commit
   it under `agents/evidence/council/` citing subject `b961654c…4477`, and set
-  `council_review` in `2026-11-25-standing-bypass-3037.md`.
+  `council_review` in `2026-11-25-standing-bypass-3037.md`. <!-- receipt: class=R3 · shadow · would-skip=none · bound=override-list path: src/config/gate-violation-baselines.json -->
   verify: `grep -c '^council_review: agents/evidence/council/' agents/evidence/bypass-records/2026-11-25-standing-bypass-3037.md` -> /^1$/
   Due by 2026-12-09.
 
@@ -133,8 +133,7 @@ seats could not see, so none of them reopens the merge.
 - [ ] **5.4** #3049: correct the "global setting" comment on
   `sessions.auto_title` in `hook_manifest.yaml` with the next gated change to
   that file, not as a ratification of its own.
-  verify: `grep -n 'global setting' src/scripts/hook_manifest.yaml` no longer
-  matches that concern.
+  verify: `grep -c 'global setting' src/scripts/hook_manifest.yaml` -> /^0$/
 - [ ] **5.5** #3049: run the first ADR-305 rollback-trigger measurement at the
   30-day mark (window closes around 2026-12-26).
   verify: the measurement is committed under `agents/evidence/`.
@@ -159,13 +158,14 @@ seats could not see, so none of them reopens the merge.
   `agents/evidence/council/bypass-3037-review-20261213.md`.
 
 ## Risk Register
-<!-- risk-review: v1 | reviewed: 2026-11-25 | reviewer: claude/host -->
+<!-- risk-review: v1 | reviewed: 2026-12-13 | reviewer: claude/host -->
 
 | Rank | Item | Risk type | Description | Mitigation | Anchored under |
 |------|------|-----------|-------------|------------|----------------|
 | 1 | The release gate learns to wave red through | product | A rule that accepts a red required check could accept more than the ratification step, or accept a record an agent wrote for itself. | 3.1 accepts only the ratification step, only with a record naming the merge commit and subject, and only for a forge-verified merger; 3.3 tests each refusal. | Phase 3 — a covered override does not stop a release |
 | 2 | Two rules for one question | implementation | If the owner answers `owner-override-satisfies-ratification-ci` with (a) or (b), the release rule and the ratification gate could disagree about the same override. | 3.1 is re-checked against that answer before it is built, and is narrowed to pre-answer overrides if the gate goes green on its own. | Phase 3 — a covered override does not stop a release |
 | 3 | A retry starts two releases | implementation | A dispatch that succeeded but answered 5xx, retried, queues a second release run. | 4.1 checks for a created run before each retry. | Phase 4 — a dispatch error is not a stop |
+| 4 | Carried review findings age into silence | implementation | Phase 5 holds findings two councils left open; a later merge touching the same files could make them moot or worse, unnoticed. | Each 5.x names its file and a verify that can fail; 5.8 reopens the #3037 review on a red. 5.5 is dated (around 2026-12-26). | Phase 5 — what the after-the-fact reviews left open |
 
 ## Done when
 
