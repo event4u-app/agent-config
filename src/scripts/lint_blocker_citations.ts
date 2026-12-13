@@ -157,7 +157,8 @@ function selfTest(): number {
         gates: {
             lint_blocker_citations: {
                 count: 0,
-                landed: '2026-10-13',
+                // Today, not a fixed date: a fixed `landed` ages past the 56-day clause and the accept cases red.
+                landed: new Date().toISOString().slice(0, 10),
                 falsifier: 'self-test fixture — pinned at zero so one planted miss must redden',
                 note: 'Self-test fixture baseline. Not a tree reading.',
             },
