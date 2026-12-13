@@ -59,7 +59,7 @@ over the override's red check names the record that covers it.
 
 ## Phase 1 — close the #3037 case
 
-- [ ] **1.1** Run the after-the-fact council review of the #3037 bypass. Commit
+- [x] **1.1** Run the after-the-fact council review of the #3037 bypass. Commit <!-- receipt: class=R3 · shadow · would-skip=none · bound=override-list path: src/config/gate-violation-baselines.json -->
   it under `agents/evidence/council/` citing subject `b961654c…4477`, and set
   `council_review` in `2026-11-25-standing-bypass-3037.md`.
   verify: `grep -c '^council_review: agents/evidence/council/' agents/evidence/bypass-records/2026-11-25-standing-bypass-3037.md` -> /^1$/
@@ -111,14 +111,61 @@ over the override's red check names the record that covers it.
   verify: a test with a stubbed dispatch that fails twice with 500, then
   succeeds, finishes with exactly one dispatch and logs the retries.
 
+## Phase 5 — what the after-the-fact reviews left open
+
+Sources: `agents/evidence/council/bypass-3049-review-20261213.md` (both seats
+CLOSE) and `agents/evidence/council/bypass-3037-review-20261213.md` (anthropic
+CLOSE, openai REQUEST_CHANGES, neither reopens the merge); findings carried. Each item is in ungated code or record text the
+seats could not see, so none of them reopens the merge.
+
+- [ ] **5.1** #3049, refusing seat's item 9: validate the session id before it
+  is embedded in the nudge command, and resolve symlinks (`realpath`) in the
+  CLI's transcript check — each with a test that reds without the fix.
+  verify: the two new tests fail on the pre-fix code and pass after.
+- [ ] **5.2** #3049: record a disposition for `<>` in `sanitizeTitle` (strip
+  or mandate escaping), make `--show` honour `sessions.auto_title`, and cite the
+  file and test for the hide-on-off claim in Agent Switch and the catalog.
+  verify: each of the three names a file:line or a test in the review record.
+- [ ] **5.3** #3049: state which budgets moved in `evaluator-budgets.json` in
+  that PR and why, and whether a release containing `ab3211c306` shipped while
+  the review was pending.
+  verify: both answers are written into the bypass record.
+- [ ] **5.4** #3049: correct the "global setting" comment on
+  `sessions.auto_title` in `hook_manifest.yaml` with the next gated change to
+  that file, not as a ratification of its own.
+  verify: `grep -c 'global setting' src/scripts/hook_manifest.yaml` -> /^0$/
+- [ ] **5.5** #3049: run the first ADR-305 rollback-trigger measurement at the
+  30-day mark (window closes around 2026-12-26).
+  verify: the measurement is committed under `agents/evidence/`.
+- [ ] **5.6** #3037: one ratified edit to the arena-route entry in
+  `hook_manifest.yaml`. It aligns the rollback trigger with the invariant check
+  (not mere `bracket.json` existence), adds a false-negative trigger, defines
+  "verified refusal", names an owner and removal criterion for the kill switch,
+  and states the worst-case read bound.
+  verify: the ratification record for that edit carries a subject equal to
+  `ratification_subject` over its diff.
+- [ ] **5.7** #3037: put `src/scripts/hooks/arena_route_hook.ts` on the watched
+  set or record why it is excluded. Justify or drop `arena-route` in
+  `EXECUTION_VIEW_GRANTS`. State and measure dedupe, timeout and symlink
+  handling for the state-file reads, and fill the `null` latency row.
+  verify: the latency row is non-null and the decision is written in the
+  arena-route ratification record.
+- [ ] **5.8** #3037: run `consistency.yml` on a throwaway branch at
+  `2404338fff`, quote the two one-line test deletions in the review record, and
+  rerun the 19-script measurement on the merged hook with incidental-"bracket"
+  cases. A red there reopens the review.
+  verify: the run id and the measurement are cited in
+  `agents/evidence/council/bypass-3037-review-20261213.md`.
+
 ## Risk Register
-<!-- risk-review: v1 | reviewed: 2026-11-25 | reviewer: claude/host -->
+<!-- risk-review: v1 | reviewed: 2026-12-13 | reviewer: claude/host -->
 
 | Rank | Item | Risk type | Description | Mitigation | Anchored under |
 |------|------|-----------|-------------|------------|----------------|
 | 1 | The release gate learns to wave red through | product | A rule that accepts a red required check could accept more than the ratification step, or accept a record an agent wrote for itself. | 3.1 accepts only the ratification step, only with a record naming the merge commit and subject, and only for a forge-verified merger; 3.3 tests each refusal. | Phase 3 — a covered override does not stop a release |
 | 2 | Two rules for one question | implementation | If the owner answers `owner-override-satisfies-ratification-ci` with (a) or (b), the release rule and the ratification gate could disagree about the same override. | 3.1 is re-checked against that answer before it is built, and is narrowed to pre-answer overrides if the gate goes green on its own. | Phase 3 — a covered override does not stop a release |
 | 3 | A retry starts two releases | implementation | A dispatch that succeeded but answered 5xx, retried, queues a second release run. | 4.1 checks for a created run before each retry. | Phase 4 — a dispatch error is not a stop |
+| 4 | Carried review findings age into silence | implementation | Phase 5 holds findings two councils left open; a later merge touching the same files could make them moot or worse, unnoticed. | Each 5.x names its file and a verify that can fail; 5.8 reopens the #3037 review on a red. 5.5 is dated (around 2026-12-26). | Phase 5 — what the after-the-fact reviews left open |
 
 ## Done when
 

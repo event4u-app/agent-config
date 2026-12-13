@@ -138,47 +138,11 @@ surfaces:
 #                          dead code wearing a label.
 # ---------------------------------------------------------------------------
 instruments:
-  # --- The two open instances this inventory was built to make findable. ---
-  rejectedTacticRepeat:
-    file: src/scripts/_lib/loop_guards.ts
-    role: >-
-      Identity-keyed repeat suppression, built for the withdrawn
-      run_continuation_hook. Catches what a numeric stall detector cannot see:
-      the same rejected tactic retried while the surrounding prose changes every
-      time.
-    status: experimental
-    expires: '2026-12-12'
-    note: >-
-      Deliberately not wired, and its prospective consumer is now GONE. It was
-      the continuation hook, withdrawn on its own pre-registered kill date by
-      road-to-what-was-built-and-never-ran Phase 4 — so the original reason for
-      not wiring it (do not give that hook a new refusal rung before it has
-      demonstrably engaged more than once) has been overtaken rather than
-      satisfied. The expiry stands unchanged at the date the question comes
-      back; what comes back with it is now whether this instrument has any
-      consumer at all, which no roadmap owns and which this entry does not
-      decide.
-
-  compareTriggers:
-    file: src/scripts/_lib/capsule_trigger.ts
-    role: >-
-      Shadow comparison of two capsule-emission arms — token watermark against
-      novelty saturation — reporting where each WOULD have fired.
-    status: experimental
-    expires: '2026-12-12'
-    note: >-
-      It cannot be wired today and faking it is forbidden by the tree's own
-      recorded position. It needs StepObservation[] — per-step token counts AND
-      per-step surfaced terms — and no payload this tree has observed carries
-      either. subagent_ledger_hook.ts says so in as many words, citing this very
-      module: "inventing a proxy is the move capsule_trigger.ts refuses".
-
-  earlierArm:
-    file: src/scripts/_lib/capsule_trigger.ts
-    role: Which of the two compareTriggers arms fired first, for the paired comparison.
-    status: experimental
-    expires: '2026-12-12'
-    note: Same input gap as compareTriggers — it consumes that function's output.
+  # --- Retired 2026-12-13. rejectedTacticRepeat, compareTriggers and earlierArm
+  # held `status: experimental` until 2026-12-12 and were deleted when it lapsed:
+  # council 2/2 (agents/evidence/council/loop-instruments-expiry-20261213.md),
+  # by lapse, not by measurement — the replay the stub asked for never ran.
+  # Restore from 714b226cb if a real producer and an owned experiment appear. ---
 
   # --- Live instruments, declared so the axis is shown NOT over-firing. ---
   # Called only from inside its own declaring file. A predicate that counted

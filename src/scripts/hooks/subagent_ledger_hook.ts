@@ -622,8 +622,8 @@ export function recordStopIndex(root: string, ts: string, sessionId: string, ref
  *
  * The plan also names a tool-call-count arm. It is NOT implemented and not
  * faked: a hook sees no per-dispatch tool-call count on any payload this tree
- * has observed, and inventing a proxy is the move `capsule_trigger.ts` refuses
- * in the same words ("NOTHING ACTS ON THESE").
+ * has observed, and inventing a proxy is the move the since-deleted
+ * `capsule_trigger.ts` refused in the same words ("NOTHING ACTS ON THESE").
  */
 export const WALL_CLOCK_ARMS_MS: ReadonlyArray<{ label: string; ms: number }> = [
     { label: '5m', ms: 5 * 60 * 1000 },

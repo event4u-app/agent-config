@@ -33,6 +33,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { asOf, localIsoDate } from './_lib/as_of.js';
 import { checkRatchet } from './_lib/gate_baseline.js';
 import { runGateCli, runSelfTest } from './_lib/gate_self_test.js';
 import { reportScanned } from './_lib/scan_scope.js';
@@ -157,7 +158,8 @@ function selfTest(): number {
         gates: {
             lint_blocker_citations: {
                 count: 0,
-                landed: '2026-10-13',
+                // The as-of date, not a fixed one: a fixed `landed` ages past the 56-day clause and the accept cases red.
+                landed: localIsoDate(asOf()),
                 falsifier: 'self-test fixture — pinned at zero so one planted miss must redden',
                 note: 'Self-test fixture baseline. Not a tree reading.',
             },

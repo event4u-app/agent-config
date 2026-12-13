@@ -101,11 +101,12 @@ cannot summarise itself; that headroom is the entire mechanism.
 returns the `BLOCKED` partial result exactly as before; the capsule is recorded,
 never acted on. Behaviour is unchanged on purpose, so the Phase-1 measurement is
 not confounded by the mechanism it is measuring. A second candidate trigger —
-novelty-per-step saturation
-([`capsule_trigger.ts`](../../../../src/scripts/_lib/capsule_trigger.ts),
-term-frequency, no embeddings) — is logged alongside it, and the paired
-comparison is pre-registered as `worker-capsule-trigger-arm` in
-[`docs/CLAIMS.md`](../../../../docs/CLAIMS.md) with both arms losing as an
+novelty-per-step saturation (term-frequency, no embeddings) — was built but
+never logged: it needs per-step token counts and surfaced terms that no observed
+payload carries, and its module was deleted on 2026-12-13 when its exemption
+lapsed (restore from 714b226cb). The paired comparison stays pre-registered,
+unbacked, as `worker-capsule-trigger-arm` in
+[`docs/CLAIMS.md`](../../../../docs/CLAIMS.md), with both arms losing as an
 explicitly publishable outcome.
 
 ## Bundle resolver — bind to the existing surfaces

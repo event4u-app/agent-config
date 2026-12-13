@@ -7,7 +7,7 @@ ruleset_version_before: 56735008
 ruleset_version_after: 56735008
 restore_by: 2026-12-02T14:12:26Z
 restored_at: superseded-by-owner-ruling agents/evidence/owner-directives/2026-10-25-standing-pull-request-bypass.md
-council_review: pending
+council_review: agents/evidence/council/bypass-3037-review-20261213.md
 ---
 <!-- evidence-type: bypass-record -->
 
@@ -34,7 +34,13 @@ on four gated paths: `src/config/hook-latency-budget.json`,
 - **This record was written after the fact:** it was written on 2026-11-25,
   after a release dispatch failed. The release job's source-check gate read
   this red check on `main`'s tip and refused, with "Nothing was released."
-- **Still owed:** the after-the-fact council review of the bypassed change,
-  due seven days after `restore_by`. The follow-up roadmap
-  `road-to-owner-overrides-that-do-not-block-releases` carries that review as
-  its first step.
+- **What "failed only at the ratification step" left out:** the steps after it
+  did not run on the PR head — job 139168868080 ended 1 failed, 13 checks skipped
+  (83-95), 85 passed. All 13 first ran green on a tree containing this merge in
+  run 45744153167 (head `b69298ef71`, 2026-11-26T02:42Z). The hook body
+  `arena_route_hook.ts` was edited after round 3 and sits outside the watched set.
+- **Council review, 2026-12-13, four days past its due date:**
+  `agents/evidence/council/bypass-3037-review-20261213.md`. anthropic CLOSE,
+  openai REQUEST_CHANGES (not REOPEN); neither seat revisits the merge. The
+  subject recomputed at `2404338fff` equals the one above. Open findings are
+  carried as Phase 5 of `road-to-owner-overrides-that-do-not-block-releases`.

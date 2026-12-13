@@ -173,7 +173,11 @@ with an honest-null exit.
       (term-frequency, no embeddings). Log the step at which each trigger WOULD
       have fired. The hypothesis is that a worker near budget should have
       stopped earlier, not summarised harder.
-      <!-- verify: npx vitest run tests/scripts/_lib_capsule_trigger.test.ts -->
+      <!-- DELETED 2026-12-13: `_lib/capsule_trigger.ts` (`compareTriggers`, `earlierArm`)
+           and its test were removed when the `experimental` exemption lapsed on
+           2026-12-12 (council 2/2, agents/evidence/council/loop-instruments-expiry-20261213.md).
+           Restore from 714b226cb once a source yields per-step tokens AND surfaced terms,
+           and fix the `terms` extraction rule and the `tokens` definition before reading data. -->
       <!-- CORRECTED 2026-09-13 from [x] to [ ], by road-to-reachable-loop-instruments 2.3.
            The arm is BUILT and TESTED; it is not LOGGING, and this step asks for the log.
            Found on 2026-09-11 and reproduced on 2026-09-13:
