@@ -59,9 +59,9 @@ over the override's red check names the record that covers it.
 
 ## Phase 1 — close the #3037 case
 
-- [x] **1.1** Run the after-the-fact council review of the #3037 bypass. Commit
+- [x] **1.1** Run the after-the-fact council review of the #3037 bypass. Commit <!-- receipt: class=R3 · shadow · would-skip=none · bound=override-list path: src/config/gate-violation-baselines.json -->
   it under `agents/evidence/council/` citing subject `b961654c…4477`, and set
-  `council_review` in `2026-11-25-standing-bypass-3037.md`. <!-- receipt: class=R3 · shadow · would-skip=none · bound=override-list path: src/config/gate-violation-baselines.json -->
+  `council_review` in `2026-11-25-standing-bypass-3037.md`.
   verify: `grep -c '^council_review: agents/evidence/council/' agents/evidence/bypass-records/2026-11-25-standing-bypass-3037.md` -> /^1$/
   Due by 2026-12-09.
 
