@@ -237,7 +237,7 @@ export interface RecordInput {
     // The three trigger-comparison fields that used to sit here —
     // `watermark_step`, `saturation_step`, `trigger_arm_earlier` — were removed
     // on 2026-09-13. They were accepted by the CLI and no caller could ever
-    // compute them: `capsule_trigger.compareTriggers` needs per-step token
+    // compute them: `capsule_trigger.compareTriggers` (deleted 2026-12-13) needed per-step token
     // counts AND per-step surfaced terms, and no payload this tree has observed
     // carries either. `subagent_ledger_hook.ts` names that gap and refuses to
     // invent a proxy, citing this exact module. A flag nothing can fill is the

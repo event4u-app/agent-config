@@ -10,15 +10,22 @@ review_by: 2026-12-01
 > 2026-12-12 and states that no roadmap owns the question after it. This stub
 > is that owner. Source: `agents/tmp.old/inbox-2026-11-m/` T2 (0.1, 0.2, 2.1-2.3, 4.1-4.3).
 
-## 1. Wire or delete `rejectedTacticRepeat` before 2026-12-12
+## 1. Replay the transcript store for tool loops
 
-- Offline replay first: a `--loops` reading over the local transcript store,
+> **Decided 2026-12-13, by lapse:** `rejectedTacticRepeat` was deleted when its
+> exemption expired, without this replay having run (council 2/2,
+> `agents/evidence/council/loop-instruments-expiry-20261213.md`). Both seats
+> also found the replay could not have justified wiring it: the replay keys on
+> tool + input + result digest, the function on a rejected `tactic_id`. The
+> replay stands on its own; a confirmed loop now motivates a new detector, not
+> the restore of that one (restorable from 714b226cb).
+
+- Offline replay: a `--loops` reading over the local transcript store,
   fingerprint = tool + canonical input + result digest, waits and polls
   (`sleep`, `ci_settle`, `gh pr checks`, `gh run watch`) excluded; report
   sessions, calls, 2/3/4-repeat streaks, the store window, at most 10 digests.
 - At least one hand-confirmed real loop → wire it into `context_hygiene_hook`
-  as a shadow verdict (nothing to the model). Otherwise delete the function,
-  its contract test and its `loop-surfaces.yaml` entry, and say in
+  as a shadow verdict (nothing to the model). Otherwise say in
   `context-hygiene` that tool-loop detection is model-carried.
 - Fail: the expiry is extended without the replay report.
 
