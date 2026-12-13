@@ -111,6 +111,33 @@ over the override's red check names the record that covers it.
   verify: a test with a stubbed dispatch that fails twice with 500, then
   succeeds, finishes with exactly one dispatch and logs the retries.
 
+## Phase 5 — what the after-the-fact reviews left open
+
+Source: `agents/evidence/council/bypass-3049-review-20261213.md` (both seats
+CLOSE, findings carried). Each item is in ungated code or record text the
+seats could not see, so none of them reopens the merge.
+
+- [ ] **5.1** #3049, refusing seat's item 9: validate the session id before it
+  is embedded in the nudge command, and resolve symlinks (`realpath`) in the
+  CLI's transcript check — each with a test that reds without the fix.
+  verify: the two new tests fail on the pre-fix code and pass after.
+- [ ] **5.2** #3049: record a disposition for `<>` in `sanitizeTitle` (strip
+  or mandate escaping), make `--show` honour `sessions.auto_title`, and cite the
+  file and test for the hide-on-off claim in Agent Switch and the catalog.
+  verify: each of the three names a file:line or a test in the review record.
+- [ ] **5.3** #3049: state which budgets moved in `evaluator-budgets.json` in
+  that PR and why, and whether a release containing `ab3211c306` shipped while
+  the review was pending.
+  verify: both answers are written into the bypass record.
+- [ ] **5.4** #3049: correct the "global setting" comment on
+  `sessions.auto_title` in `hook_manifest.yaml` with the next gated change to
+  that file, not as a ratification of its own.
+  verify: `grep -n 'global setting' src/scripts/hook_manifest.yaml` no longer
+  matches that concern.
+- [ ] **5.5** #3049: run the first ADR-305 rollback-trigger measurement at the
+  30-day mark (window closes around 2026-12-26).
+  verify: the measurement is committed under `agents/evidence/`.
+
 ## Risk Register
 <!-- risk-review: v1 | reviewed: 2026-11-25 | reviewer: claude/host -->
 
