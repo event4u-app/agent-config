@@ -59,7 +59,7 @@ over the override's red check names the record that covers it.
 
 ## Phase 1 — close the #3037 case
 
-- [ ] **1.1** Run the after-the-fact council review of the #3037 bypass. Commit
+- [x] **1.1** Run the after-the-fact council review of the #3037 bypass. Commit
   it under `agents/evidence/council/` citing subject `b961654c…4477`, and set
   `council_review` in `2026-11-25-standing-bypass-3037.md`.
   verify: `grep -c '^council_review: agents/evidence/council/' agents/evidence/bypass-records/2026-11-25-standing-bypass-3037.md` -> /^1$/
@@ -113,8 +113,9 @@ over the override's red check names the record that covers it.
 
 ## Phase 5 — what the after-the-fact reviews left open
 
-Source: `agents/evidence/council/bypass-3049-review-20261213.md` (both seats
-CLOSE, findings carried). Each item is in ungated code or record text the
+Sources: `agents/evidence/council/bypass-3049-review-20261213.md` (both seats
+CLOSE) and `agents/evidence/council/bypass-3037-review-20261213.md` (anthropic
+CLOSE, openai REQUEST_CHANGES, neither reopens the merge); findings carried. Each item is in ungated code or record text the
 seats could not see, so none of them reopens the merge.
 
 - [ ] **5.1** #3049, refusing seat's item 9: validate the session id before it
@@ -137,6 +138,25 @@ seats could not see, so none of them reopens the merge.
 - [ ] **5.5** #3049: run the first ADR-305 rollback-trigger measurement at the
   30-day mark (window closes around 2026-12-26).
   verify: the measurement is committed under `agents/evidence/`.
+- [ ] **5.6** #3037: one ratified edit to the arena-route entry in
+  `hook_manifest.yaml`. It aligns the rollback trigger with the invariant check
+  (not mere `bracket.json` existence), adds a false-negative trigger, defines
+  "verified refusal", names an owner and removal criterion for the kill switch,
+  and states the worst-case read bound.
+  verify: the ratification record for that edit carries a subject equal to
+  `ratification_subject` over its diff.
+- [ ] **5.7** #3037: put `src/scripts/hooks/arena_route_hook.ts` on the watched
+  set or record why it is excluded. Justify or drop `arena-route` in
+  `EXECUTION_VIEW_GRANTS`. State and measure dedupe, timeout and symlink
+  handling for the state-file reads, and fill the `null` latency row.
+  verify: the latency row is non-null and the decision is written in the
+  arena-route ratification record.
+- [ ] **5.8** #3037: run `consistency.yml` on a throwaway branch at
+  `2404338fff`, quote the two one-line test deletions in the review record, and
+  rerun the 19-script measurement on the merged hook with incidental-"bracket"
+  cases. A red there reopens the review.
+  verify: the run id and the measurement are cited in
+  `agents/evidence/council/bypass-3037-review-20261213.md`.
 
 ## Risk Register
 <!-- risk-review: v1 | reviewed: 2026-11-25 | reviewer: claude/host -->
