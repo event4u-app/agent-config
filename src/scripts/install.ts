@@ -2766,7 +2766,7 @@ function _deploy_claude_desktop(
  * and their flat command file is dropped from the claude-code anchor —
  * single source, so no duplicate `/name` appears once upstream fixes flat
  * discovery (revert = one package release, no per-machine gating).
- * Tier-2/internal flat commands stay command files. A command whose name
+ * Other tier-2/internal flat commands stay command files. A command whose name
  * collides with a real skill is skipped (the skill already owns `/name`).
  *
  * Reserved-name floor: a flat `/name` that equals a Claude Code BUILT-IN
@@ -2777,7 +2777,7 @@ function _deploy_claude_desktop(
  * is removed so a future upstream flat-discovery fix cannot resurrect the
  * shadowing. The suite complements the host — it never overlays built-ins.
  */
-const _CLAUDE_FLAT_WRAPPER_EXTRA = new Set(['commit']); // essential; absent from the manifest
+const _CLAUDE_FLAT_WRAPPER_EXTRA = new Set(['commit', 'guide-me']); // commit: essential, absent from the manifest · guide-me: internal only for its pack's budget, yet user-typed
 export function _apply_claude_flat_command_wrappers(
     anchor: string,
     package_root: string,

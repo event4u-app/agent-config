@@ -65,6 +65,11 @@ Entry-shape contract: [`docs/contracts/CHANGELOG-conventions.md`](docs/contracts
 
 ### Fixed
 
+* **install:** `/guide-me` could not be typed in Claude Code. It is an internal
+  flat command, and the installer only turned visible and advanced flat commands
+  into the skill wrappers Claude Code registers. The installer now wraps
+  `guide-me` by name as well; re-run the install to get it.
+
 * **install:** the claude-code rule rewrite and the thin-layer stubbing touched
   every file in `.claude/rules`, not only the ones the run deployed. A rule the
   package had retired was rewritten into a stub before the reaper ran, its bytes

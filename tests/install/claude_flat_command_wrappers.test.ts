@@ -101,7 +101,22 @@ describe('_apply_claude_flat_command_wrappers', () => {
         expect(existsSync(join(anchor, 'skills', 'commit', 'SKILL.md'))).toBe(true);
     });
 
-    // Reserved-name floor: a flat /name equal to a Claude Code built-in
+    // `guide-me` is internal (its pack is over the visible-command budget) and
+    // user-invoked only, so the flat file alone would leave it unreachable.
+    it('wraps guide-me although the manifest marks it internal', () => {
+        writeManifest([{ slug: 'guide-me', tier: 2, visibility: 'internal' }]);
+        writeCommand('guide-me', 'Guide a developer through a ticket.');
+        const current = new Set(['commands/guide-me.md']);
+
+        const res = _apply_claude_flat_command_wrappers(anchor, pkgRoot, current);
+
+        expect(res.wrapped).toEqual(['guide-me']);
+        const skill = readFileSync(join(anchor, 'skills', 'guide-me', 'SKILL.md'), 'utf8');
+        expect(skill).toContain('name: guide-me');
+        expect(existsSync(join(anchor, 'commands', 'guide-me.md'))).toBe(false);
+        expect(current.has('skills/guide-me/SKILL.md')).toBe(true);
+    });
+
     // (review, agents, memory, …) must never ship on the claude-code anchor —
     // neither as a skill wrapper nor as a flat command file — or it shadows
     // the host's own command (observed with /mcp, 2026-07-10).

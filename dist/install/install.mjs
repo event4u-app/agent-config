@@ -25789,7 +25789,7 @@ function _deploy_claude_desktop(force, package_root, lockfile_path2) {
   recordGlobalDeploy({ toolId: "claude-desktop", anchorRaw: USER_SCOPE_PATHS2["claude-desktop"], anchor: expanduser8(USER_SCOPE_PATHS2["claude-desktop"]), currentFiles: /* @__PURE__ */ new Set(["agent-config.md"]), destSubs: [], packageTag: PACKAGE_TAG_ID, preserved: tracker.conflictState.preserved, staged: tracker.conflictState.staged, recordedFor: tracker.recordedDigest });
   return [bundle_count, 0, "deployed", [bundles_dir, ...marker_paths]];
 }
-var _CLAUDE_FLAT_WRAPPER_EXTRA = /* @__PURE__ */ new Set(["commit"]);
+var _CLAUDE_FLAT_WRAPPER_EXTRA = /* @__PURE__ */ new Set(["commit", "guide-me"]);
 function _apply_claude_flat_command_wrappers(anchor2, package_root, current_files, recorded_files = /* @__PURE__ */ new Set()) {
   const wrapped = [];
   const collisions = [];
