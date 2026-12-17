@@ -34,6 +34,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
     type DefectFinding,
     detectUserReport,
+    isHeadlessRun,
     isNonUserPrompt,
     runDetectors,
     type TurnSnapshot,
@@ -211,8 +212,8 @@ export function main(): number {
 
     if (slot === 'user_prompt_submit') {
         const prompt = field('prompt', 'user_prompt', 'text');
-        // A subagent or peer hand-back is not the user speaking (#2994).
-        const f = isNonUserPrompt(prompt, payload, env) ? null : detectUserReport(prompt);
+        // A subagent or peer hand-back is not the user speaking (#2994), nor is a headless run's brief.
+        const f = isNonUserPrompt(prompt, payload, env) || isHeadlessRun() ? null : detectUserReport(prompt);
         if (f !== null) {
             findings.push(f);
         }

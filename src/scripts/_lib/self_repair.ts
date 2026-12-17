@@ -619,7 +619,19 @@ function reportSubject(prompt: string, matchStart: number, matchEnd: number): st
 // A deny-list, not "anything but user": an unknown kind a host uses for a real
 // prompt must not silence the user's own complaint.
 const NON_USER_ORIGINS = new Set(['peer', 'subagent', 'agent', 'sidechain']);
-const HANDBACK_FRAME_RE = /^\s*\[(?:subagent|peer|agent)[\s-]+hand-?back\]/i;
+// The peer-message and background-task frames are the same case in another
+// shape: each wraps report prose the host injected (live store: two records).
+const HANDBACK_FRAME_RE =
+    /^\s*(?:\[(?:subagent|peer|agent)[\s-]+hand-?back\]|(?:another claude session sent a message:\s*)?<(?:agent-message|task-notification)\b)/i;
+
+/**
+ * A headless run (`claude -p`, the SDKs) is driven by a script or an orchestrating
+ * agent, so its prompt is a brief, not the user objecting. Claude Code marks it
+ * with `CLAUDE_CODE_ENTRYPOINT=sdk-*`; an interactive session is `cli`.
+ */
+export function isHeadlessRun(procEnv: Readonly<Record<string, string | undefined>> = process.env): boolean {
+    return /^sdk-/.test(procEnv['CLAUDE_CODE_ENTRYPOINT'] ?? '');
+}
 
 /**
  * True when a `user_prompt_submit` payload did not come from the user: a host
