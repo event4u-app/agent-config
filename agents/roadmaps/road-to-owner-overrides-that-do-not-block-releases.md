@@ -113,7 +113,7 @@ over the override's red check names the record that covers it.
 
 ## Phase 5 — what the after-the-fact reviews left open
 
-Sources: `agents/evidence/council/bypass-3049-review-20261213.md` (both seats
+Sources: `agents/evidence/council/bypass-3056-review-20261217.md` (anthropic CLOSE, openai no verdict line, neither reopens the merge), `agents/evidence/council/bypass-3049-review-20261213.md` (both seats
 CLOSE) and `agents/evidence/council/bypass-3037-review-20261213.md` (anthropic
 CLOSE, openai REQUEST_CHANGES, neither reopens the merge); findings carried. Each item is in ungated code or record text the
 seats could not see, so none of them reopens the merge.
@@ -156,6 +156,22 @@ seats could not see, so none of them reopens the merge.
   cases. A red there reopens the review.
   verify: the run id and the measurement are cited in
   `agents/evidence/council/bypass-3037-review-20261213.md`.
+- [ ] **5.9** #3056, `block_agent_artifact_commits.ts`: reproduce with real git
+  (temp repositories, not mocks) the refusing seat's pathspec-file scenario,
+  the empty `--pathspec-from-file` early return on `commit` / `add -A`, and
+  quoted pathspec-file entries. Fix each one that reproduces, with a test that
+  reds without the fix.
+  verify: each scenario has a real-git test, and the review record names the
+  outcome per scenario.
+- [ ] **5.10** #3056, same guard: drop `S` from `COMMIT_VALUE_SHORT`, add a
+  per-segment catch so one throwing or timed-out segment cannot allow the whole
+  command, follow a `cd` from an earlier segment, and check the two possible
+  false refusals (concluding a conflicted merge, a non-root `agents` segment).
+  verify: one test per item, each red on the pre-fix code.
+- [ ] **5.11** #3056: restate the "at most five" subprocess bound as per git
+  segment, or measure and state a per-command bound.
+  verify: the latency note in `src/config/hook-latency-budget.json` names its
+  scope.
 
 ## Risk Register
 <!-- risk-review: v1 | reviewed: 2026-12-13 | reviewer: claude/host -->

@@ -7,7 +7,7 @@ ruleset_version_before: 56735008
 ruleset_version_after: 56735008
 restore_by: 2026-12-08T11:11:10Z
 restored_at: superseded-by-owner-ruling agents/evidence/owner-directives/2026-10-25-standing-pull-request-bypass.md
-council_review: pending
+council_review: agents/evidence/council/bypass-3056-review-20261217.md
 ---
 <!-- evidence-type: bypass-record -->
 
@@ -69,7 +69,9 @@ record's accuracy. The frontmatter is unchanged.
     at `4ea182be09`, it reports "gated files covered (5)" for the same paths.
     Its subject equals the one above.
   - **This amendment.** `concern_registry.ts` changed in the merge, but neither
-    tool counts it as gated.
+    tool counts it as gated. *(Corrected after round 2: this is an observation
+    about the first two, not a third source. The two sources may share one gate
+    definition.)*
 - **What "failed only at the ratification step" left out.** The steps after the
   failed one did not run on the PR head. Job 142180546272 failed at step 82 and
   skipped steps 83-95. Those steps are:
@@ -103,3 +105,19 @@ record's accuracy. The frontmatter is unchanged.
   leaves a record, and every record owes a council review.
   `check_platform_anchor` reads these records and reports one whose review is
   missing seven days after `restore_by`.
+
+### Second amendment 2026-12-17 — after round 2
+
+- **The check counts are verified.** `gh pr checks 3056` on 2026-12-17 shows
+  41 pass, 3 skipping and 1 fail, matching the text above.
+- **"Nor any release script" is sourced.** At `4ea182be09`, a
+  `git grep -il 'bypass-records|bypass_record|bypassRecord'` over
+  `.github/workflows`, `src/scripts` and `scripts` matches only
+  `src/scripts/_lib/platform_anchor.ts` and
+  `src/scripts/check_platform_anchor.ts`. That is the local anchor check, not
+  any release path.
+- **The council review is closed** in
+  `agents/evidence/council/bypass-3056-review-20261217.md`. It ran two rounds,
+  and neither seat asks for the merge to be revisited. The guard findings are
+  carried in Phase 5 of
+  `agents/roadmaps/road-to-owner-overrides-that-do-not-block-releases.md`.
