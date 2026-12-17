@@ -174,14 +174,14 @@ seats could not see, so none of them reopens the merge.
   scope.
 
 ## Risk Register
-<!-- risk-review: v1 | reviewed: 2026-12-13 | reviewer: claude/host -->
+<!-- risk-review: v1 | reviewed: 2026-12-17 | reviewer: claude/host -->
 
 | Rank | Item | Risk type | Description | Mitigation | Anchored under |
 |------|------|-----------|-------------|------------|----------------|
 | 1 | The release gate learns to wave red through | product | A rule that accepts a red required check could accept more than the ratification step, or accept a record an agent wrote for itself. | 3.1 accepts only the ratification step, only with a record naming the merge commit and subject, and only for a forge-verified merger; 3.3 tests each refusal. | Phase 3 — a covered override does not stop a release |
 | 2 | Two rules for one question | implementation | If the owner answers `owner-override-satisfies-ratification-ci` with (a) or (b), the release rule and the ratification gate could disagree about the same override. | 3.1 is re-checked against that answer before it is built, and is narrowed to pre-answer overrides if the gate goes green on its own. | Phase 3 — a covered override does not stop a release |
 | 3 | A retry starts two releases | implementation | A dispatch that succeeded but answered 5xx, retried, queues a second release run. | 4.1 checks for a created run before each retry. | Phase 4 — a dispatch error is not a stop |
-| 4 | Carried review findings age into silence | implementation | Phase 5 holds findings two councils left open; a later merge touching the same files could make them moot or worse, unnoticed. | Each 5.x names its file and a verify that can fail; 5.8 reopens the #3037 review on a red. 5.5 is dated (around 2026-12-26). | Phase 5 — what the after-the-fact reviews left open |
+| 4 | Carried review findings age into silence | implementation | Phase 5 holds findings three councils left open; a later merge touching the same files could make them moot or worse, unnoticed. | Each 5.x names its file and a verify that can fail; 5.8 reopens the #3037 review on a red. 5.5 is dated (around 2026-12-26). 5.9-5.11 (#3056 guard) each need a test that reds on the pre-fix code, and 5.9 keeps the dissenting seat's real-git reproduction ask open rather than settled. | Phase 5 — what the after-the-fact reviews left open |
 
 ## Done when
 
