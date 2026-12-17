@@ -273,6 +273,12 @@
       "load_context": [],
       "load_context_eager": []
     },
+    ".agent-src.uncondensed/contexts/execution/orchestration-telemetry-fields.md": {
+      "kind": "context",
+      "rule_type": null,
+      "load_context": [],
+      "load_context_eager": []
+    },
     ".agent-src.uncondensed/contexts/execution/orchestration-telemetry.md": {
       "kind": "context",
       "rule_type": null,
@@ -5303,8 +5309,29 @@
       "depth": 1
     },
     {
+      "source": ".agent-src.uncondensed/contexts/execution/orchestration-telemetry-fields.md",
+      "target": ".agent-src.uncondensed/contexts/execution/orchestration-telemetry-fields.md",
+      "type": "WRITE",
+      "via": "self",
+      "depth": 0
+    },
+    {
+      "source": ".agent-src.uncondensed/contexts/execution/orchestration-telemetry-fields.md",
+      "target": ".agent-src.uncondensed/contexts/execution/orchestration-telemetry.md",
+      "type": "READ_ONLY",
+      "via": "body_link",
+      "depth": 1
+    },
+    {
       "source": ".agent-src.uncondensed/contexts/execution/orchestration-telemetry.md",
       "target": ".agent-src.uncondensed/contexts/execution/host-capability-manifest.md",
+      "type": "READ_ONLY",
+      "via": "body_link",
+      "depth": 1
+    },
+    {
+      "source": ".agent-src.uncondensed/contexts/execution/orchestration-telemetry.md",
+      "target": ".agent-src.uncondensed/contexts/execution/orchestration-telemetry-fields.md",
       "type": "READ_ONLY",
       "via": "body_link",
       "depth": 1
