@@ -5,8 +5,8 @@
 
 - Schema version: `1`
 - Source of truth: `.agent-src.uncondensed/`
-- Files indexed: **656**
-- Edges (incl. self-WRITE): **2505**
+- Files indexed: **657**
+- Edges (incl. self-WRITE): **2508**
 
 ## READ_ONLY edges
 
@@ -155,7 +155,9 @@
 | `.agent-src.uncondensed/contexts/execution/orchestration-benchmark-gate.md` | `.agent-src.uncondensed/contexts/execution/auto-orchestration-activation.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/orchestration-benchmark-gate.md` | `.agent-src.uncondensed/contexts/execution/host-capability-manifest.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/orchestration-benchmark-gate.md` | `.agent-src.uncondensed/contexts/execution/orchestration-telemetry.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/contexts/execution/orchestration-telemetry-fields.md` | `.agent-src.uncondensed/contexts/execution/orchestration-telemetry.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/orchestration-telemetry.md` | `.agent-src.uncondensed/contexts/execution/host-capability-manifest.md` | `body_link` | 1 |
+| `.agent-src.uncondensed/contexts/execution/orchestration-telemetry.md` | `.agent-src.uncondensed/contexts/execution/orchestration-telemetry-fields.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/plan-confidence-gate.md` | `.agent-src.uncondensed/contexts/execution/contract-decision-sheet.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/plan-confidence-gate.md` | `.agent-src.uncondensed/contexts/execution/roadmap-execution-contract.md` | `body_link` | 1 |
 | `.agent-src.uncondensed/contexts/execution/plan-confidence-gate.md` | `.agent-src.uncondensed/rules/ask-when-uncertain.md` | `body_link` | 1 |
@@ -1866,7 +1868,7 @@
 
 | Kind | Count |
 |---|---:|
-| `context` | 83 |
+| `context` | 84 |
 | `persona` | 36 |
 | `rule` | 122 |
 | `skill` | 415 |
