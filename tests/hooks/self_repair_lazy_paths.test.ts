@@ -91,6 +91,54 @@ describe('self-repair through both dispatch paths', () => {
         expect(listRecords(root)).toHaveLength(0);
     });
 
+    // Two more host frames carry text the user never typed: a peer session's
+    // message and a background-task notification. Measured in a live store:
+    // both raised user-reported records from report prose.
+    it.each([
+        [
+            'a peer session message',
+            'Another Claude session sent a message: <agent-message from="ab469f">\nAdditions you didn\'t ask for: a flag.</agent-message>',
+        ],
+        ['a task notification', '<task-notification>\n<result>It added a flag which you did not ask for.</result>\n</task-notification>'],
+    ])('does not queue %s carrying a complaint phrase', (_label, prompt) => {
+        const root = path.join(tmp, 'frame');
+        vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+        setHookStdinOverride(JSON.stringify({ event: 'user_prompt_submit', workspace_root: root, payload: { prompt } }));
+        expect(resolveConcernMain(SCRIPT)!([])).toBe(0);
+        expect(listRecords(root)).toHaveLength(0);
+    });
+
+    // A headless `claude -p` run is driven by a script or an orchestrating agent:
+    // its prompt is a brief ("list the steps you did NOT take"), not the user
+    // objecting. The host marks it with CLAUDE_CODE_ENTRYPOINT=sdk-*.
+    it.each(['sdk-cli', 'sdk-ts', 'sdk-py'])('does not queue a headless prompt (entrypoint %s)', (entry) => {
+        const root = path.join(tmp, `headless-${entry}`);
+        vi.stubEnv('CLAUDE_CODE_ENTRYPOINT', entry);
+        vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+        setHookStdinOverride(
+            JSON.stringify({ event: 'user_prompt_submit', workspace_root: root, payload: { prompt: 'List the doable steps you did NOT take.' } }),
+        );
+        try {
+            expect(resolveConcernMain(SCRIPT)!([])).toBe(0);
+            expect(listRecords(root)).toHaveLength(0);
+        } finally {
+            vi.unstubAllEnvs();
+        }
+    });
+
+    it('still queues the phrase in an interactive session (entrypoint cli)', () => {
+        const root = path.join(tmp, 'interactive');
+        vi.stubEnv('CLAUDE_CODE_ENTRYPOINT', 'cli');
+        vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+        setHookStdinOverride(JSON.stringify({ event: 'user_prompt_submit', workspace_root: root, payload: { prompt: PROMPT } }));
+        try {
+            expect(resolveConcernMain(SCRIPT)!([])).toBe(2);
+            expect(listRecords(root)).toHaveLength(1);
+        } finally {
+            vi.unstubAllEnvs();
+        }
+    });
+
     it('still queues the same phrase when the user typed it', () => {
         const root = path.join(tmp, 'user');
         vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
