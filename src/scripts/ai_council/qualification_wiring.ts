@@ -134,6 +134,19 @@ export function absenceReasonFor(_q: MemberQualification): 'unavailable' {
     return 'unavailable';
 }
 
+/**
+ * The absence entry an unqualified seat is recorded under. `dispatched` marks
+ * it as still asked, so the pre-run banner does not render it as a skip.
+ */
+export function absenceEntryFor(q: MemberQualification): {
+    member: string;
+    reason: 'unavailable';
+    detail: string;
+    dispatched: true;
+} {
+    return { member: q.name, reason: absenceReasonFor(q), detail: formatQualificationLine(q), dispatched: true };
+}
+
 /** The `qualification` block a status payload publishes. */
 export function qualificationJson(
     qualifications: readonly MemberQualification[],
@@ -160,6 +173,7 @@ export function qualificationJson(
  */
 export function qualificationStatusLines(
     qualifications: readonly MemberQualification[],
+    probeStorePath?: string,
 ): string[] {
     const lines = qualifications.map((q) => `  qualification    ${formatQualificationLine(q)}`);
     const total = String(qualifications.length);
@@ -170,6 +184,16 @@ export function qualificationStatusLines(
             `  ⚠️  ${String(unknown)} of ${total} seat(s) have no recorded exchange and read \`unknown\`, so they are`,
             '     not counted toward a quorum. Run a council pass and this resolves itself.',
         );
+        // The record is per project root, resolved from the working directory:
+        // a run from a scratch directory reads an empty record and every seat
+        // reads `unknown` there, while the same seats are `available` in the
+        // project. Naming the file is what makes that visible.
+        if (probeStorePath !== undefined) {
+            lines.push(
+                `     Probe record read: ${probeStorePath} — it is per project root, so a run from`,
+                '     another directory reads a different record. `unknown` seats are still dispatched.',
+            );
+        }
     }
     if (unavailable > 0) {
         lines.push(

@@ -618,7 +618,8 @@ function reportSubject(prompt: string, matchStart: number, matchEnd: number): st
 // so it is refused before the patterns run (#2994).
 // A deny-list, not "anything but user": an unknown kind a host uses for a real
 // prompt must not silence the user's own complaint.
-const NON_USER_ORIGINS = new Set(['peer', 'subagent', 'agent', 'sidechain']);
+// `task-notification` is a background job finishing, injected as a user row.
+const NON_USER_ORIGINS = new Set(['peer', 'subagent', 'agent', 'sidechain', 'task-notification']);
 // The peer-message and background-task frames are the same case in another
 // shape: each wraps report prose the host injected (live store: two records).
 const HANDBACK_FRAME_RE =
@@ -757,8 +758,27 @@ export function detectLanguageMirror(turn: TurnSnapshot): DefectFinding | null {
 // A promise that something will hold beyond this session. The strong forms
 // promise it outright; the weak ones ("noted") only promise it when the user
 // asked for something durable, otherwise "noted" means "observed" and is prose.
-const STRONG_PERSISTENCE_RE =
-    /\b(ab jetzt|ab sofort|von nun an|für immer|künftig|(ich )?merke? (ich )?(mir|es mir)|gemerkt|from now on|going forward|I(['’]ll| will) remember)\b/i;
+// Two kinds of strong claim. A remember-verb is a promise by itself. A temporal
+// adverb is only a promise when the agent is its subject, or when the user asked
+// for something durable: "das gilt ab jetzt als Grundsatz" acknowledging a
+// principle the user scoped to this review, and "für alle Bilder gilt künftig X"
+// stating a product rule, are not the agent promising to remember anything —
+// both opened records.
+const SELF_PERSISTENCE_RE =
+    /\b((ich )?merke? (ich )?(mir|es mir)|gemerkt|I(['’]ll| will) remember)\b/i;
+const TEMPORAL_PERSISTENCE_RE =
+    /\b(ab jetzt|ab sofort|von nun an|für immer|künftig|from now on|going forward)\b/i;
+const FIRST_PERSON_RE = /\b(ich|wir|I|we|I['’]ll|we['’]ll)\b/i;
+const CLAUSE_SPLIT_RE = /[.!?\n:;]/;
+
+/** A temporal claim whose own clause names the agent as the one acting. */
+function firstPersonTemporal(opening: string): RegExpExecArray | null {
+    for (const clause of opening.split(CLAUSE_SPLIT_RE)) {
+        const m = TEMPORAL_PERSISTENCE_RE.exec(clause);
+        if (m !== null && FIRST_PERSON_RE.test(clause)) return m;
+    }
+    return null;
+}
 const WEAK_PERSISTENCE_RE = /\b(notiert|noted)\b/i;
 const DURABLE_ASK_RE =
     /\b(immer|nie|niemals|ab jetzt|ab sofort|künftig|in zukunft|merk dir|merke dir|always|never|from now on|going forward|in future|remember)\b/i;
@@ -785,7 +805,11 @@ export function writesCarrier(toolCommand: string): boolean {
  */
 export function detectPersistenceClaim(turn: TurnSnapshot): DefectFinding | null {
     const opening = proseOpening(turn.reply);
-    const m = STRONG_PERSISTENCE_RE.exec(opening) ?? (DURABLE_ASK_RE.test(turn.prompt) ? WEAK_PERSISTENCE_RE.exec(opening) : null);
+    const durableAsk = DURABLE_ASK_RE.test(turn.prompt);
+    const m =
+        SELF_PERSISTENCE_RE.exec(opening) ??
+        (durableAsk ? TEMPORAL_PERSISTENCE_RE.exec(opening) : firstPersonTemporal(opening)) ??
+        (durableAsk ? WEAK_PERSISTENCE_RE.exec(opening) : null);
     if (m === null || turn.toolCommands.some(writesCarrier)) {
         return null;
     }
