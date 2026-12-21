@@ -13637,7 +13637,12 @@ var MERGEABLE_KEYS = [
   // session, so it is set once, user-global. The CLI global install reads
   // the global doc directly; the wizard resolves through this cascade, and
   // without this row the two would ship different rule sets.
-  "projection.rule_exclude"
+  "projection.rule_exclude",
+  // `personal.reply_language` is the language one person wants to be answered
+  // in, in every checkout, so the user-global file is where it is set; without
+  // this row it would be dropped at the merge (ADR-306). A project value that
+  // names a language still wins.
+  "personal.reply_language"
 ];
 var TEMPLATE_RELATIVE = path28.join("src", "config", "agent-settings.template.yml");
 var _PACKAGE_ROOT = resolvePackageRoot(import.meta.url);
@@ -22410,6 +22415,7 @@ var ruleLoadingTier = _enum(["minimal", "balanced", "full", "custom"]);
 var disciplineProfile = _enum(["auto", "off", "essential", "full"]);
 var enforcementMode = _enum(["advisory", "hard-stop"]);
 var autonomyMode = _enum(["on", "off", "auto"]);
+var replyLanguage = _enum(["", "de", "en"]);
 var userType = _enum(["", "consultant", "creator", "developer", "finance", "founder", "gtm", "ops"]);
 var profileId = _enum(["developer", "content_creator", "founder", "agency", "finance", "ops"]);
 var accessStyle = _enum(["getters_setters", "get_attribute", "magic_properties"]);
@@ -22489,6 +22495,9 @@ var settingsSchema = object({
     ),
     canary_name: string2().default("").describe(
       'Session canary \u2014 the name the agent addresses you with at the start of every new task (e.g. "Alex"). When the greeting silently disappears, the context window is degrading: start a fresh conversation. Also keeps the reply-close markers (end-summary, PR URL as literal last line) alive. Empty = fall back to the user-global canary_name, then to identity.name from the setup wizard; no name anywhere = off. See rules/session-canary.md.'
+    ),
+    reply_language: replyLanguage.default("").describe(
+      "Fixed reply language. Empty (default) = the agent mirrors the language of each prompt. de / en = every reply is in that language, whatever language a prompt is in \u2014 for sessions that receive prompts you did not type (reports, scheduled tasks, briefs from other tools). The turn-end check never refuses a reply in the fixed language. The agent is told to follow an explicit request for another language, but the check does not recognise one and may refuse such a reply, once per turn, while your own latest prose is in the fixed language. Set it once in the user-global settings; an empty project value falls back to it."
     ),
     pr_progress_comments: boolean2().default(false).describe(
       'Permit the agent to post unsolicited progress / status comments on an open PR (e.g. "CI fix iteration #2", "still blocked on workflow scope"). Default off \u2014 most teammates find them noisy. User-invoked flows (/fix:pr-comments, /pr:create, /code-review, explicit "post a comment that \u2026") are NOT gated by this setting. See rules/no-pr-progress-comments.md.'

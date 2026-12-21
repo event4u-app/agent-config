@@ -39,6 +39,11 @@
         "autonomy": {
           "type": "string",
           "enum": ["on", "off", "auto"]
+        },
+        "reply_language": {
+          "type": "string",
+          "enum": ["", "de", "en"],
+          "description": "Fixed reply language. Empty = mirror each prompt. The agent is told to follow an explicit request for another language; the turn-end check does not recognise one and may refuse such a reply, once per turn, while the user's own latest prose is in the fixed language."
         }
       }
     },

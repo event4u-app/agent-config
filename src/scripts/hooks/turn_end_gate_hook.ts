@@ -167,6 +167,7 @@ import {
     statePathFor as languageStatePathFor,
     type Verdict,
 } from '../language_mirror_hook.js';
+import { livePinLanguage, unlessFixedLanguage } from './language_pin_gate.js';
 // Round 7 § Phase 1 — the CI-settle producer. Imported for its path BUILDER, not
 // for a path constant: "the consumer cannot read a path the producer does not
 // write" is only true while the two agree, and importing a constant made that
@@ -651,8 +652,7 @@ export function readLanguagePin(workspaceRoot: string, session_id: string): Verd
         // accepting it is the cross-session read the split closed.
         if (!ownsSessionState(decoded, session_id)) return 'und';
         if (typeof decoded === 'object' && decoded !== null && !Array.isArray(decoded)) {
-            const lang = (decoded as Record<string, unknown>)['language'];
-            if (lang === 'de' || lang === 'en') return lang;
+            return livePinLanguage(decoded as Record<string, unknown>);
         }
     } catch {
         // no pin, unreadable pin, malformed pin — all mean "no obligation"
@@ -706,6 +706,10 @@ export function detectLanguage(reply: string, pinned: Verdict): Finding | null {
             'by the same classifier that sets the pin)',
     };
 }
+
+/** Detector B as the gate runs it: never a finding on a reply in the fixed language. */
+export const languageFinding = (root: string, reply: string, pinned: Verdict): Finding | null =>
+    unlessFixedLanguage(root, pinned, detectLanguage(reply, pinned));
 
 // ---------------------------------------------------------------------------
 // Detector 3 — an edit the turn never verified
@@ -1251,7 +1255,7 @@ function runDetectors(inputs: DetectorInputs): Finding[] {
         // (Phase 3 Step 2, narrowed by R2 round 2 finding 2). B and C are not
         // excused by anything about a dispatch and run unchanged.
         dispatchOpen ? null : detectPromissory(lastAssistant),
-        detectLanguage(lastAssistant, readLanguagePin(workspaceRoot, rawSessionId)),
+        languageFinding(workspaceRoot, lastAssistant, readLanguagePin(workspaceRoot, rawSessionId)),
         detectUnverifiedEdit(toolCalls, runState),
         // Round 7 § Phase 1 — detector D. It is NOT unconditional: A and D are
         // both excused by an open dispatch, per the note above. It shipped with

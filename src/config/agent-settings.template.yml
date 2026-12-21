@@ -206,6 +206,19 @@ personal:
   # See rules/session-canary.md.
   canary_name: ""
 
+  # Fixed reply language (de, en). Empty = the agent mirrors the language of
+  # each prompt. Set it when prompts reach your sessions that you did not type —
+  # reports, scheduled tasks, briefs from other tools, usually in English — and
+  # you want one language regardless: every language notice then names this one,
+  # and the turn-end check never refuses a reply written in it.
+  # The agent is told to follow an explicit request for another language, but
+  # the check does not recognise one: it may refuse such a reply, once per turn,
+  # while your own latest prose is in the fixed language.
+  # Set it once, user-globally (~/.event4u/agent-config/settings/.agent-settings.yml);
+  # empty in a project falls back to the user-global value.
+  # See docs/guidelines/agent-infra/language-and-tone-examples.md.
+  reply_language: ""
+
   # Allow the agent to post unsolicited progress / status comments on
   # an open PR (e.g. "CI fix iteration #2", "blocked on workflow scope").
   # true  = agent may narrate work on the PR via `gh pr comment` etc.

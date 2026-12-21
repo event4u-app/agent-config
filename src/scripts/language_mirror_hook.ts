@@ -37,9 +37,10 @@
  * context does not otherwise contain — which language the human wrote in.
  *
  * State: `agents/state/language-mirror.json`
- *   { "language": "de"|"en"|"und", "source": "prompt"|"system-locale",
+ *   { "language": "de"|"en"|"und", "source": "prompt"|"system-locale"|"setting",
  *     "detected_at": iso8601, "prompt_chars": int, "de_markers": int,
- *     "en_markers": int, "session_id": str }
+ *     "en_markers": int, "session_id": str,
+ *     "prompt_language", "owner_language": "de"|"en"|"und"   (source "setting" only) }
  *
  * Undetermined prompts (a bare "1", "ok", a pasted URL) leave a previous pin
  * UNTOUCHED rather than clearing it — a short continuation does not change the
@@ -65,6 +66,9 @@
  * Locales outside the classifier's two languages stay `und` on purpose. Mapping
  * `fr_FR` to English because the classifier has no French would pin a language
  * the user never wrote, which is worse than carrying no pin.
+ *
+ * A FIXED LANGUAGE — `personal.reply_language` replaces the prompt as the source
+ * of every pin; reasons and rules in `_lib/reply_language_pin.ts`.
  *
  * SESSION PINS ride the same marker (road-to-state-and-pins-across-compaction
  * Phase 2): a prompt line starting `pin:` is captured on this event, and the one
@@ -96,6 +100,9 @@ import {
   stripInjectedRegions,
 } from "./_lib/prompt_shape.js";
 import { loadSessionPins } from "./hooks/session_pins_loader.js";
+import { readReplyLanguage } from "./_lib/reply_language.js";
+// Imports the classifier back from here; both sides use the other at call time only.
+import { rejectReplyLanguage, settingNotice, settingPinText, settingState, standingPin, withoutSetting } from "./_lib/reply_language_pin.js";
 import { admitStamp, readRestoreRecord, restoreOwed } from "./_lib/session_pins_record.js";
 import type { SessionPins } from "./_lib/session_pins.js";
 import { release, tryAcquire, type Held } from "./_lib/generation_lock.js";
@@ -357,9 +364,10 @@ const LANGUAGE_NAME: Record<Exclude<Verdict, "und">, string> = {
  * means they did not and the environment answered instead. The distinction is
  * load-bearing rather than decorative: a locale pin is the one a user may
  * legitimately want to contradict, and the notice says which it is so that
- * contradicting it does not require guessing where it came from.
+ * contradicting it does not require guessing where it came from. `setting` means
+ * the user fixed the language, and no prompt was asked.
  */
-export type PinSource = "prompt" | "system-locale";
+export type PinSource = "prompt" | "system-locale" | "setting";
 
 /**
  * The env vars that carry a POSIX locale, most specific first.
@@ -422,6 +430,9 @@ export function noticeText(language: Exclude<Verdict, "und">, source: PinSource)
       `language and the next turn follows the prompt instead.`
     );
   }
+  if (source === "setting") {
+    return settingNotice(name);
+  }
   return `Reply language for this turn: ${name}.`;
 }
 
@@ -453,6 +464,9 @@ export function pinText(language: Exclude<Verdict, "und">, source: PinSource = "
       `</language-pin>`
     );
   }
+  if (source === "setting") {
+    return settingPinText(name);
+  }
   return (
     `<language-pin>\n` +
     `The user submitted this turn's prompt in ${name}. That is the mirror target ` +
@@ -480,6 +494,12 @@ export interface PinState extends JsonObject {
   tool_calls_since_pin?: number;
   /** Owner-prose characters behind the pin; 0 on a locale pin. Not written by this hook yet (road-to-a-language-pin-from-owner-prose-live-wiring). */
   owner_prose_chars?: number;
+  /** On a `setting` pin: what the pin would be without the setting; it returns when the setting is removed. */
+  prompt_language?: Verdict;
+  /** On a `setting` pin: the language of the user's own prose, the only one that binds the gate. */
+  owner_language?: Verdict;
+  /** The unusable `personal.reply_language` value already reported to this session. */
+  reply_language_rejected?: string;
 }
 
 function _loadState(target: string): Partial<PinState> {
@@ -757,8 +777,6 @@ export function _reEmitAfterCompaction(
 
   function restoreTaken(takenStamp: string): number {
     const previous = _loadState(path.join(consumer_root, statePathFor(session_id)));
-    const language = previous.language as Verdict | undefined;
-    const source: PinSource = previous.source === "system-locale" ? "system-locale" : "prompt";
     // Session pins ride the same marker (road-to-state-and-pins-across-compaction
     // 2.2): one restore per compaction event, no second mechanism. They are
     // owned by their own per-session file, so they restore even when no
@@ -777,8 +795,10 @@ export function _reEmitAfterCompaction(
     }
     // A foreign session's pin is not this session's to restore — same reading as
     // `nextState`, for the same shared-state reason.
-    let restoreLanguage =
-      (language === "de" || language === "en") && _ownsPin(previous, session_id);
+    let restored =
+      (previous.language === "de" || previous.language === "en") && _ownsPin(previous, session_id)
+        ? standingPin(consumer_root, previous)
+        : null;
     // The pin is about to be fresh in context again, so the distance counter
     // starts over. Without this the two re-emit triggers would drift apart and
     // a post-compaction session could re-state the pin twice in a row.
@@ -788,18 +808,17 @@ export function _reEmitAfterCompaction(
     // tool-hook write reaches 150 and emits a SECOND reminder — which contradicts
     // the "compaction wins" invariant this file documents. Same fail-closed policy
     // as the distance path: no durable reset, no language emit.
-    if (restoreLanguage && !_resetDistance(consumer_root, previous, session_id, write_json)) {
-      restoreLanguage = false;
+    if (restored !== null && !_resetDistance(consumer_root, previous, session_id, write_json)) {
+      restored = null;
     }
-    if (!restoreLanguage && pins === "") {
+    if (restored === null && pins === "") {
       return EXIT_ALLOW;
     }
-    const lang = language as Exclude<Verdict, "und">;
     process.stdout.write(
       `${JSON.stringify({
         decision: "warn",
-        reason: restoreLanguage ? noticeText(lang, source) : "Session pins restored after compaction.",
-        additional_context: [restoreLanguage ? pinText(lang, source) : "", pins]
+        reason: restored !== null ? noticeText(restored.language, restored.source) : "Session pins restored after compaction.",
+        additional_context: [restored !== null ? pinText(restored.language, restored.source) : "", pins]
           .filter((part) => part !== "")
           .join("\n\n"),
       })}\n`,
@@ -1072,12 +1091,15 @@ export function _reEmitAfterDistance(
     if (!written) {
       return EXIT_ALLOW;
     }
-    const source: PinSource = previous.source === "system-locale" ? "system-locale" : "prompt";
+    const pin = standingPin(consumer_root, previous);
+    if (pin === null) {
+      return EXIT_ALLOW;
+    }
     process.stdout.write(
       `${JSON.stringify({
         decision: "warn",
-        reason: noticeText(language, source),
-        additional_context: pinText(language, source),
+        reason: noticeText(pin.language, pin.source),
+        additional_context: pinText(pin.language, pin.source),
       })}\n`,
     );
     return EXIT_WARN;
@@ -1254,19 +1276,25 @@ export function run(
   // terse-continuation inheritance and the distance counter are both off, since
   // both would have to share one bucket with every other id-less invocation.
   const target = stateful ? path.join(options.consumer_root, statePathFor(session_id)) : "";
-  const previous = stateful ? _loadState(target) : {};
+  const stored = stateful ? _loadState(target) : {};
+  const setting = readReplyLanguage(options.consumer_root);
+  const previous = withoutSetting(stored);
   const classification = classify(prompt);
-  const next = nextState(
-    previous,
-    classification,
-    prompt.length,
-    session_id,
-    new Date().toISOString(),
-    // Injectable so the suite can pin a locale instead of inheriting the
-    // machine's — a test whose verdict depends on the developer's `LANG` is a
-    // test that passes here and fails in CI for reasons unrelated to the diff.
-    systemLocaleVerdict(options.env ?? process.env),
-  );
+  const now_iso = new Date().toISOString();
+  let next =
+    setting.language !== null
+      ? settingState(stored, classification, prompt, setting.language, session_id, now_iso)
+      : nextState(
+          previous,
+          classification,
+          prompt.length,
+          session_id,
+          now_iso,
+          // Injectable so the suite can pin a locale instead of inheriting the
+          // machine's — a test whose verdict depends on the developer's `LANG` is a
+          // test that passes here and fails in CI for reasons unrelated to the diff.
+          systemLocaleVerdict(options.env ?? process.env),
+        );
 
   // A foreign session's pin is never inherited — see `nextState`. Without this,
   // the `null` "keep" return and a cross-session read are indistinguishable
@@ -1281,6 +1309,9 @@ export function run(
   // for every pre-existing session.
   const effectiveSource: PinSource =
     next?.source ?? (previous.source === "system-locale" ? "system-locale" : "prompt");
+  // The setting is gone and a terse prompt keeps the pin: store the ordinary pin it falls back to.
+  if (next === null && stored.source === "setting" && inherited !== undefined) next = previous as PinState;
+  if (setting.invalid !== null) next = rejectReplyLanguage(setting.invalid, stored, next, session_id);
   if (next && stateful) {
     try {
       atomic_write_json(target, next);

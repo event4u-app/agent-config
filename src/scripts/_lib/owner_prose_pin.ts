@@ -1,11 +1,12 @@
 /**
  * The owner-prose language pin (road-to-a-language-pin-from-owner-prose, D1/D5),
- * as a library the live hooks do NOT import yet.
+ * as a library the live PROMPT pin does not use yet.
  *
- * The owner withdrew the hook-bundle raise this needs (option 2, 2026-11-21):
+ * The owner withdrew the hook-bundle raise this needed (option 2, 2026-11-21):
  * the classifier, the pin-state step and the gate rule are landed here, used by
- * `measure_turn_end_gate --language-split` and the tests, and kept off the
- * dispatch bundle. Wiring them into `language_mirror_hook` and
+ * `measure_turn_end_gate --language-split` and the tests. The live hooks read
+ * the classifier in one case only — under `personal.reply_language`, to record
+ * whether the user's own prose was in the fixed language. Wiring them into `language_mirror_hook` and
  * `turn_end_gate_hook` is road-to-a-language-pin-from-owner-prose-live-wiring,
  * which carries the bundle raise with it.
  */
