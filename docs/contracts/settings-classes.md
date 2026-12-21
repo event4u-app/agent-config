@@ -535,7 +535,7 @@ Rows follow template order, so a diff against the template reads straight down.
 | `personal.open_edited_files` | B | `false` | starts invoking that binary on every edit | consent |
 | `personal.rtk_installed` | A | `false` | auto-detected machine fact | derivable — the wizard's own two-stage PATH probe (`which rtk` plus an identity check), which already overwrites the key |
 | `personal.canary_name` | B | `""` | arms the session-degradation canary | un-inferrable |
-| `personal.reply_language` | A | `""` | fixes the language every reply is in, instead of mirroring each prompt; the agent is told to follow an explicit request for another language, which the turn-end check does not recognise | un-inferrable |
+| `personal.reply_language` | A | `""` | fixes the language every reply is in, instead of mirroring each prompt; the agent is told to follow an explicit request for another language, which the turn-end check does not recognise: it may refuse such a reply, once per turn, while the user's own latest prose is in the fixed language | un-inferrable |
 | `personal.pr_progress_comments` | C | `false` | authorises unsolicited outbound comments on a PR | consent |
 | `personal.autonomy` | C | `auto` | suppresses confirmation questions | derivable — `no-cheap-questions`' mode-independent Pre-Send Self-Check decides per question |
 | `personal.user_type` | C | `"__USER_TYPE__"` | master axis filtering the projected surface | derivable — `profile.id` already carries the persona axis over a near-identical value set |

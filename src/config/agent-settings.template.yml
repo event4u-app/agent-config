@@ -212,8 +212,8 @@ personal:
   # you want one language regardless: every language notice then names this one,
   # and the turn-end check never refuses a reply written in it.
   # The agent is told to follow an explicit request for another language, but
-  # the check does not recognise one: written in the fixed language, such a
-  # request can still have its reply refused once.
+  # the check does not recognise one: it may refuse such a reply, once per turn,
+  # while your own latest prose is in the fixed language.
   # Set it once, user-globally (~/.event4u/agent-config/settings/.agent-settings.yml);
   # empty in a project falls back to the user-global value.
   # See docs/guidelines/agent-infra/language-and-tone-examples.md.

@@ -42,7 +42,8 @@ export const settingPinText = (name: string): string =>
     `injected skill body does not change it.\n\n` +
     `If the user explicitly asks for another language in this conversation, ` +
     `follow that request. The turn-end check does not recognise such a request ` +
-    `and may refuse the reply once.\n` +
+    `and may refuse the reply, once per turn, while the user's own latest prose ` +
+    `is in ${name}.\n` +
     `</language-pin>`;
 
 /**
