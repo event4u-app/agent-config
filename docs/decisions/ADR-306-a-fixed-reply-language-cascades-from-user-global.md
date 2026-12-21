@@ -1,10 +1,11 @@
 ---
 adr: 306
-status: proposed
+status: accepted
 date: 2026-12-21
 decision: a-fixed-reply-language-cascades-from-user-global
 supersedes: —
 superseded_by: —
+phase: owner directive 2026-12-21
 type: structural
 reopen_policy: unclassified
 protected_dimensions: none
@@ -12,11 +13,11 @@ provenance:
   kind: agentic
   agentic_mode: single
   decision_makers: [agent]
-  human_directed: unknown
+  human_directed: true
 evidence:
-  strength: E0
-  discovery: incomplete
-  basis: []
+  strength: E1
+  basis:
+    - agents/evidence/owner-directives/2026-12-21-fixed-reply-language.md
 review_trigger: >-
   Reopened when the prompt pin itself is set from owner prose only
   (road-to-a-language-pin-from-owner-prose-live-wiring) and a measured window
@@ -57,6 +58,10 @@ adding a key to it requires an ADR.
 4. **Class A, `un-inferrable`.** The worst case is a reply in the wrong one of
    two languages, undone by one sentence.
 
+The owner directed the setting and its behaviour (1 and 2). The key name, the
+`prompt_language` field, the `MERGEABLE_KEYS` row (3) and the class (4) are the
+agent's technical choices.
+
 ## Consequences
 
 - An unusable value is reported once per session on stderr and ignored.
@@ -71,11 +76,23 @@ adding a key to it requires an ADR.
 
 ## Evidence
 
-None graded. The refusals that prompted the change were reported with the task
-and were not re-measured for this record.
+One local measurement, hence `E1`. Over the transcripts touched in the 14 days
+before 2026-12-21 on the owner's machine (956 files) there were 519 stop-hook
+refusals of the shape `pinned reply language is "en" but the reply classifies as
+"de"`. The last user-role prompt before them came from scheduled tasks at least
+81 times, from merge-request reports at least 78, from CI monitor events at least
+63 and from English review orders at least 62.
+
+Its limits: one machine and one user; prompts were grouped by their first 45
+characters and read off the top of the list, so the per-sender numbers are lower
+bounds; it does not say how many refusals were wrong for another reason; and the
+transcripts are not in this repository, so a clone cannot repeat it. The
+directive and the count are recorded in basis 1.
 
 ## Alternatives
 
+- **Exempting only the reports that had just caused it** — the smaller change the
+  owner was offered beside the setting, and did not take.
 - **More envelopes in `isSyntheticPrompt`** — covers the sender after it has
   already caused refusals, never the next one.
 - **`language:` in `.agent-user.yml`** — already present in every profile as a
