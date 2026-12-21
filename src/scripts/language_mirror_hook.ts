@@ -40,7 +40,7 @@
  *   { "language": "de"|"en"|"und", "source": "prompt"|"system-locale"|"setting",
  *     "detected_at": iso8601, "prompt_chars": int, "de_markers": int,
  *     "en_markers": int, "session_id": str,
- *     "prompt_language": "de"|"en"|"und"   (source "setting" only) }
+ *     "prompt_language", "owner_language": "de"|"en"|"und"   (source "setting" only) }
  *
  * Undetermined prompts (a bare "1", "ok", a pasted URL) leave a previous pin
  * UNTOUCHED rather than clearing it — a short continuation does not change the
@@ -494,8 +494,10 @@ export interface PinState extends JsonObject {
   tool_calls_since_pin?: number;
   /** Owner-prose characters behind the pin; 0 on a locale pin. Not written by this hook yet (road-to-a-language-pin-from-owner-prose-live-wiring). */
   owner_prose_chars?: number;
-  /** On a `setting` pin: the language the user's own prose was in, `und` when no prompt has shown it. */
+  /** On a `setting` pin: what the pin would be without the setting; it returns when the setting is removed. */
   prompt_language?: Verdict;
+  /** On a `setting` pin: the language of the user's own prose, the only one that binds the gate. */
+  owner_language?: Verdict;
   /** The unusable `personal.reply_language` value already reported to this session. */
   reply_language_rejected?: string;
 }
@@ -1307,6 +1309,8 @@ export function run(
   // for every pre-existing session.
   const effectiveSource: PinSource =
     next?.source ?? (previous.source === "system-locale" ? "system-locale" : "prompt");
+  // The setting is gone and a terse prompt keeps the pin: store the ordinary pin it falls back to.
+  if (next === null && stored.source === "setting" && inherited !== undefined) next = previous as PinState;
   if (setting.invalid !== null) next = rejectReplyLanguage(setting.invalid, stored, next, session_id);
   if (next && stateful) {
     try {

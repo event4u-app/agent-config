@@ -20,7 +20,7 @@ Owner, verbatim:
 > Ja, bauen <!-- md-language-check: ignore -->
 
 **What it does not cover.** The key name `personal.reply_language`, the
-`prompt_language` field on the pin, the `MERGEABLE_KEYS` row and class A are the
+extra fields on the pin, the `MERGEABLE_KEYS` row and class A are the
 agent's technical choices. The owner was not asked about them.
 
 **How this was recorded.** The exchange took place in the session that ordered

@@ -45,25 +45,31 @@ adding a key to it requires an ADR.
 1. **`personal.reply_language`** (`de`, `en`, default empty). Empty keeps the
    behaviour before this record. Set, every pin and every re-statement of it
    carries the configured language with `source: "setting"`, whatever language
-   the prompt was in. An explicit request in the conversation still wins, and the
-   injected text says so.
+   the prompt was in. The injected text tells the agent to follow an explicit
+   request for another language.
 2. **The gate never refuses a reply in the configured language.** It refuses the
    other one only where it did before and the user's own prose was in the
-   configured language. The pin records that as `prompt_language`.
+   configured language. The pin records that as `owner_language`, decided without
+   regard to the configured value, and keeps the whole-prompt reading apart from
+   it as `prompt_language`, which is what the pin returns to without the setting.
 3. **The key is on `MERGEABLE_KEYS`.** The language a person wants to be answered
    in is a fact about the person, not about one checkout, and `settings:set`
    writes it user-global; without the row that value would be dropped silently. A
    project value that names a language wins. An empty one means "not set here",
    because installs materialise the template default.
 4. **Class A, `un-inferrable`.** The worst case is a reply in the wrong one of
-   two languages, undone by one sentence.
+   two languages, undone by changing one value.
 
 The owner directed the setting and its behaviour (1 and 2). The key name, the
-`prompt_language` field, the `MERGEABLE_KEYS` row (3) and the class (4) are the
+two pin fields, the `MERGEABLE_KEYS` row (3) and the class (4) are the
 agent's technical choices.
 
 ## Consequences
 
+- The gate does not recognise a request for another language. While the user's own
+  latest prose is in the configured language, as when the request itself was, it
+  may still refuse the requested reply, once per turn. Without the setting the same request is refused the
+  same way; recognising requests is not part of this record.
 - An unusable value is reported once per session on stderr and ignored.
 - The kernel rule `language-and-tone` still states mirroring without an
   exception; the pin text is what tells the agent of the setting. Naming the

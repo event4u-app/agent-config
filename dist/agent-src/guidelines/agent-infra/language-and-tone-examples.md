@@ -38,7 +38,10 @@ personal:
   including the re-statements after a compaction and after a long tool block.
 - The turn-end gate never refuses a reply in the fixed language. It refuses the
   other one only when the user's own prose was in the fixed language.
-- An explicit request in the conversation for another language still wins.
+- The agent is told to follow an explicit request for another language. The gate
+  does not recognise such a request: while the user's own latest prose is in the
+  fixed language, as when the request itself was, it may still refuse the
+  requested reply, once per turn.
 - A project value wins over the user-global one; an empty project value does not.
 - Any other value is reported once per session and ignored.
 

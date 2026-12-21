@@ -13,7 +13,7 @@ import type { Verdict } from '../language_mirror_hook.js';
  * also say `source: prompt`, and a locale pin is exempt either way.
  *
  * A `setting` pin (`personal.reply_language`) carries the language the user
- * fixed, not the one they wrote in, so it obliges only when `prompt_language`
+ * fixed, not the one they wrote in, so it obliges only when `owner_language`
  * says their own prose was in it as well: an English reply to an English prompt
  * is the model's choice to correct, not a turn to refuse.
  *
@@ -24,7 +24,7 @@ export function gatePinLanguage(pin: Record<string, unknown>): Verdict {
     const lang = pin['language'];
     if (lang !== 'de' && lang !== 'en') return 'und';
     const source = pin['source'];
-    if (source === 'setting') return pin['prompt_language'] === lang ? lang : 'und';
+    if (source === 'setting') return pin['owner_language'] === lang ? lang : 'und';
     const chars = pin['owner_prose_chars'];
     if (source !== 'prompt' && (source !== undefined || chars !== undefined)) return 'und';
     if (chars !== undefined && !(typeof chars === 'number' && Number.isInteger(chars) && chars > 0)) return 'und';

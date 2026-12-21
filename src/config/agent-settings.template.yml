@@ -210,8 +210,10 @@ personal:
   # each prompt. Set it when prompts reach your sessions that you did not type —
   # reports, scheduled tasks, briefs from other tools, usually in English — and
   # you want one language regardless: every language notice then names this one,
-  # and the turn-end check never refuses a reply written in it. Asking for
-  # another language in the conversation still wins.
+  # and the turn-end check never refuses a reply written in it.
+  # The agent is told to follow an explicit request for another language, but
+  # the check does not recognise one: written in the fixed language, such a
+  # request can still have its reply refused once.
   # Set it once, user-globally (~/.event4u/agent-config/settings/.agent-settings.yml);
   # empty in a project falls back to the user-global value.
   # See docs/guidelines/agent-infra/language-and-tone-examples.md.

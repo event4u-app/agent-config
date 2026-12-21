@@ -28,6 +28,10 @@ const PROGRAM_REPORT =
     'The checks are green and there are no open comments. Please merge when the review is done.';
 const GERMAN_PROMPT = 'Bitte prüfe die Datei und mach dann weiter mit den Tests.';
 const ENGLISH_PROMPT = 'Please check the file and make sure that the tests are passing.';
+const GERMAN_PASTE =
+    'Summarise this.\n\n# Bericht\n\nDie Tests sind nicht grün und der Fehler ist noch da, aber wir haben alle Regeln.';
+const ENGLISH_PASTE =
+    'Fass das zusammen.\n\n# Report\n\nThe tests are not green and the error is still there, but we have all of the rules.';
 const SYNTHETIC = '<task-notification>\n<status>completed</status>\nThe tests are done and the results were written.\n</task-notification>';
 const GERMAN_REPLY =
     'Ich habe die Datei geprüft und die Tests laufen jetzt wieder, das war ein Fehler in der Konfiguration.';
@@ -156,7 +160,7 @@ describe('the notice', () => {
         expect(e.reason).toContain('German');
         expect(e.reason).toContain('personal.reply_language');
         expect(e.additional_context).toBe(pinText('de', 'setting'));
-        expect(state()).toMatchObject({ language: 'de', source: 'setting', prompt_language: 'en' });
+        expect(state()).toMatchObject({ language: 'de', source: 'setting', prompt_language: 'en', owner_language: 'en' });
     });
 
     it('without the setting the same prompt is unchanged: an English prompt pin', () => {
@@ -164,14 +168,16 @@ describe('the notice', () => {
         expect(emitted().reason).toBe(noticeText('en', 'prompt'));
         expect(state()).toMatchObject({ language: 'en', source: 'prompt' });
         expect(state()).not.toHaveProperty('prompt_language');
+        expect(state()).not.toHaveProperty('owner_language');
         expect(refused(GERMAN_REPLY)).toBe(true);
     });
 
-    it('says the setting fixed it, that an explicit request wins, and does not claim the prompt language', () => {
+    it('says the setting fixed it, to follow an explicit request, that the check may refuse it, and does not claim the prompt language', () => {
         for (const lang of ['de', 'en'] as const) {
             const text = pinText(lang, 'setting');
             expect(text).toContain('personal.reply_language');
             expect(text).toMatch(/explicitly asks for another language/);
+            expect(text).toMatch(/turn-end check/);
             expect(text).not.toMatch(/submitted this turn's prompt in/);
             expect(text.length).toBeLessThanOrEqual(640);
         }
@@ -181,7 +187,7 @@ describe('the notice', () => {
         setGlobal('de');
         expect(prompt('1', { LANG: 'en_US.UTF-8' })).toBe(2);
         expect(emitted().reason).toBe(noticeText('de', 'setting'));
-        expect(state()).toMatchObject({ language: 'de', source: 'setting', prompt_language: 'und' });
+        expect(state()).toMatchObject({ language: 'de', source: 'setting', prompt_language: 'und', owner_language: 'und' });
     });
 
     it('works for en over a German prompt', () => {
@@ -244,7 +250,7 @@ describe('the re-emit paths', () => {
         setGlobal('de');
         prompt(GERMAN_PROMPT);
         tools(3);
-        expect(state()).toMatchObject({ source: 'setting', prompt_language: 'de', tool_calls_since_pin: 3 });
+        expect(state()).toMatchObject({ source: 'setting', owner_language: 'de', tool_calls_since_pin: 3 });
     });
 });
 
@@ -255,7 +261,47 @@ describe('the setting is removed again', () => {
         fs.rmSync(globalFile());
         expect(prompt('1')).toBe(2);
         expect(emitted().reason).toBe(noticeText('en', 'prompt'));
-        expect(refused(GERMAN_REPLY)).toBe(false);
+    });
+
+    it('state, notice and gate are then what they would be had it never been set', () => {
+        const paths: [string, string[]][] = [
+            ['en', [GERMAN_PASTE, '1']],
+            ['de', [ENGLISH_PASTE, '1']],
+            ['de', [GERMAN_PASTE, '1']],
+            ['de', [GERMAN_PROMPT, 'weiter']],
+            ['de', [ENGLISH_PROMPT, 'ok']],
+        ];
+        const observe = (value: string | null, [first, terse]: string[]): unknown => {
+            fs.rmSync(path.join(root, statePathFor(SID)), { force: true });
+            if (value !== null) setGlobal(value);
+            prompt(first!);
+            fs.rmSync(globalFile(), { force: true });
+            prompt(terse!);
+            const { detected_at: _at, ...pin } = state();
+            return { pin, notice: emitted(), de: refused(GERMAN_REPLY), en: refused(ENGLISH_REPLY) };
+        };
+        for (const [value, prompts] of paths) {
+            expect(observe(value, prompts)).toEqual(observe(null, prompts));
+        }
+    });
+
+    it('a pin from before the setting survives switching it on and off again', () => {
+        prompt(GERMAN_PASTE);
+        setGlobal('en');
+        prompt('1');
+        fs.rmSync(globalFile());
+        prompt('1');
+        expect(emitted().reason).toBe(noticeText('de', 'prompt'));
+        expect(refused(ENGLISH_REPLY)).toBe(true);
+    });
+
+    it('replacing it with an unusable value reads as removing it', () => {
+        setGlobal('de');
+        prompt(ENGLISH_PROMPT);
+        setGlobal('german');
+        prompt('1');
+        expect(emitted().reason).toBe(noticeText('en', 'prompt'));
+        expect(state()).toMatchObject({ language: 'en', source: 'prompt', reply_language_rejected: 'german' });
     });
 
     it('with no prompt language on record nothing is re-stated', () => {
@@ -315,8 +361,47 @@ describe('the turn-end gate', () => {
 
     it('a German paste under an English instruction is not owner prose in German', () => {
         setGlobal('de');
-        prompt('Summarise this.\n\n# Bericht\n\nDie Tests sind nicht grün und der Fehler ist noch da, aber wir haben alle Regeln.');
+        prompt(GERMAN_PASTE);
         expect(refused(ENGLISH_REPLY)).toBe(false);
+    });
+
+    it('a German paste stored under en never binds after a switch to de (review R1-1)', () => {
+        setGlobal('en');
+        prompt(GERMAN_PASTE);
+        setGlobal('de');
+        prompt('1');
+        expect(refused(ENGLISH_REPLY)).toBe(false);
+    });
+
+    it('an English paste stored under de never binds after a switch to en (review R1-1)', () => {
+        setGlobal('de');
+        prompt(ENGLISH_PASTE);
+        setGlobal('en');
+        prompt('1');
+        expect(refused(GERMAN_REPLY)).toBe(false);
+    });
+
+    it('the owner\'s own prose does bind after such a switch', () => {
+        setGlobal('en');
+        prompt(GERMAN_PROMPT);
+        setGlobal('de');
+        prompt('1');
+        expect(refused(ENGLISH_REPLY)).toBe(true);
+    });
+
+    it('a prompt pin from before the setting is not owner evidence for a terse prompt', () => {
+        prompt(GERMAN_PASTE);
+        expect(refused(ENGLISH_REPLY)).toBe(true);
+        setGlobal('de');
+        prompt('1');
+        expect(refused(ENGLISH_REPLY)).toBe(false);
+        expect(refused(GERMAN_REPLY)).toBe(false);
+    });
+
+    it('a request for another language written in the fixed one is not recognised', () => {
+        setGlobal('de');
+        prompt('Bitte prüfe die Datei und schreibe die Antwort auf Englisch.');
+        expect(refused(ENGLISH_REPLY)).toBe(true);
     });
 
     it('is symmetric for en', () => {
@@ -330,9 +415,9 @@ describe('the turn-end gate', () => {
     });
 
     it('gatePinLanguage reads the setting source the same way', () => {
-        expect(gatePinLanguage({ language: 'de', source: 'setting', prompt_language: 'de' })).toBe('de');
-        for (const prompt_language of ['en', 'und', undefined, 1]) {
-            expect(gatePinLanguage({ language: 'de', source: 'setting', prompt_language })).toBe('und');
+        expect(gatePinLanguage({ language: 'de', source: 'setting', owner_language: 'de' })).toBe('de');
+        for (const owner_language of ['en', 'und', undefined, 1]) {
+            expect(gatePinLanguage({ language: 'de', source: 'setting', prompt_language: 'de', owner_language })).toBe('und');
         }
     });
 

@@ -9,8 +9,9 @@
  *
  * WHAT. With the setting, every pin `language_mirror_hook` emits is the
  * configured language with `source: "setting"`. The language of the prompt is
- * only recorded beside it (`prompt_language`), because the gate must know
- * whether the user wrote in the fixed language before it refuses the other one.
+ * only recorded beside it: `owner_language`, because the gate must know whether
+ * the user wrote in the fixed language before it refuses the other one, and
+ * `prompt_language`, to go back to when the setting is removed.
  *
  * Without the setting nothing here changes a pin.
  */
@@ -39,15 +40,24 @@ export const settingPinText = (name: string): string =>
     `inter-tool lines, headings, table cells, status lines and the recommendation ` +
     `label. The language of this turn's prompt, of tool output, files or an ` +
     `injected skill body does not change it.\n\n` +
-    `One thing does: the user explicitly asks for another language in this ` +
-    `conversation. Then follow that request.\n` +
+    `If the user explicitly asks for another language in this conversation, ` +
+    `follow that request. The turn-end check does not recognise such a request ` +
+    `and may refuse the reply once.\n` +
     `</language-pin>`;
 
 /**
- * The pin for one prompt. `prompt_language` becomes the configured language only
- * when the ordinary prompt reading AND the owner-prose reading agree on it, so a
- * paste never counts as the user writing in it. A terse prompt shows no language
- * and keeps the evidence of the one before, as the prompt pin does.
+ * The pin for one prompt, with two readings of it that are never mixed:
+ *
+ * - `prompt_language` — what the pin would be without the setting, so removing
+ *   the setting restores exactly that;
+ * - `owner_language` — the language the user's own prose was in, set only when
+ *   the owner-prose reading agrees with the whole-prompt one. It alone binds the
+ *   gate, and it is decided without looking at the configured language, because
+ *   the setting can change before the next prompt that shows one.
+ *
+ * A terse prompt shows no language and keeps both readings of the one before. A
+ * pin from before the setting hands on its language but no owner evidence: it
+ * was never checked for any.
  */
 export function settingState(
     stored: Stored,
@@ -58,16 +68,19 @@ export function settingState(
     now: string,
 ): PinState {
     let prompt_language: Verdict = classification.language;
-    if (prompt_language === 'und') {
-        const mine = stored.source === 'setting' && owns_session_state(stored, session_id);
-        prompt_language = mine && isLanguage(stored.prompt_language) ? stored.prompt_language : 'und';
-    } else if (prompt_language === configured && classifyOwnerProse(prompt).language !== configured) {
-        prompt_language = 'und';
+    let owner_language: Verdict = 'und';
+    if (prompt_language !== 'und') {
+        if (classifyOwnerProse(prompt).language === prompt_language) owner_language = prompt_language;
+    } else if (owns_session_state(stored, session_id)) {
+        const before = withoutSetting(stored);
+        if (before.source !== 'system-locale' && isLanguage(before.language)) prompt_language = before.language;
+        if (stored.source === 'setting' && isLanguage(stored.owner_language)) owner_language = stored.owner_language;
     }
     return {
         language: configured,
         source: 'setting',
         prompt_language,
+        owner_language,
         detected_at: now,
         prompt_chars: prompt.length,
         de_markers: classification.de_markers,
@@ -83,7 +96,7 @@ export function settingState(
  */
 export function withoutSetting(stored: Stored): Stored {
     if (stored.source !== 'setting') return stored;
-    const { prompt_language, language: _fixed, ...rest } = stored;
+    const { prompt_language, owner_language: _owner, language: _fixed, ...rest } = stored;
     return isLanguage(prompt_language)
         ? { ...rest, language: prompt_language, source: 'prompt' }
         : { session_id: stored.session_id as string };

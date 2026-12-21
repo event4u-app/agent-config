@@ -253,7 +253,7 @@ dispatch runs, not WHETHER the layer exists, so they keep their own C rows.
 | C — guarded | 105 |
 | **Total** | **123** |
 
-It rose to 123 on 2026-12-21 when `personal.reply_language` was added — one A, `un-inferrable`: which language a person wants to be answered in. The prompt used to answer it, and stops answering it once programs submit prompts of their own; a CLAUDE.md that states a language in prose is not a value a hook can read. It is A because the worst case is a reply in the wrong one of two languages, undone by one sentence, and because "always answer me in German" is an instruction an agent should be able to store. It ships `""` (mirror each prompt) and is whitelisted in `MERGEABLE_KEYS` (ADR-306), because it is meant to be set once, user-global.
+It rose to 123 on 2026-12-21 when `personal.reply_language` was added — one A, `un-inferrable`: which language a person wants to be answered in. The prompt used to answer it, and stops answering it once programs submit prompts of their own; a CLAUDE.md that states a language in prose is not a value a hook can read. It is A because the worst case is a reply in the wrong one of two languages, undone by changing one value, and because "always answer me in German" is an instruction an agent should be able to store. It ships `""` (mirror each prompt) and is whitelisted in `MERGEABLE_KEYS` (ADR-306), because it is meant to be set once, user-global.
 
 It rose to 122 on 2026-12-03 when `projection.rule_exclude` was added — one C, `un-inferrable`: a name-level blacklist of rules the developer does not want installed. It is not a return of the ADR-293 projection keys, which encoded something the package can derive; which rules a person does not want is not derivable. It is C because it decides what projects into the agent's context (test 5), so no agent write path may reach it, and it is whitelisted in `MERGEABLE_KEYS` because it is meant to be set once, user-global.
 
@@ -535,7 +535,7 @@ Rows follow template order, so a diff against the template reads straight down.
 | `personal.open_edited_files` | B | `false` | starts invoking that binary on every edit | consent |
 | `personal.rtk_installed` | A | `false` | auto-detected machine fact | derivable — the wizard's own two-stage PATH probe (`which rtk` plus an identity check), which already overwrites the key |
 | `personal.canary_name` | B | `""` | arms the session-degradation canary | un-inferrable |
-| `personal.reply_language` | A | `""` | fixes the language every reply is in, instead of mirroring each prompt; an explicit request in the conversation still wins | un-inferrable |
+| `personal.reply_language` | A | `""` | fixes the language every reply is in, instead of mirroring each prompt; the agent is told to follow an explicit request for another language, which the turn-end check does not recognise | un-inferrable |
 | `personal.pr_progress_comments` | C | `false` | authorises unsolicited outbound comments on a PR | consent |
 | `personal.autonomy` | C | `auto` | suppresses confirmation questions | derivable — `no-cheap-questions`' mode-independent Pre-Send Self-Check decides per question |
 | `personal.user_type` | C | `"__USER_TYPE__"` | master axis filtering the projected surface | derivable — `profile.id` already carries the persona axis over a near-identical value set |
