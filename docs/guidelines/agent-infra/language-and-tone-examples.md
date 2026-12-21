@@ -21,6 +21,27 @@
 - Mirroring the **roadmap or ticket** being executed — artefacts are English
   by `.md` rule; chat language is whatever the user wrote.
 
+## A fixed reply language — `personal.reply_language`
+
+Mirroring assumes the user typed the prompt. Sessions that also receive prompts
+from programs — a report, a scheduled task, a brief from another session, mostly
+in English — break that assumption, and the language pin would follow the
+program. A user who wants one language regardless sets it once:
+
+```yaml
+# ~/.event4u/agent-config/settings/.agent-settings.yml
+personal:
+  reply_language: de   # de | en; empty = mirror each prompt
+```
+
+- Every language notice then names that language and says the setting fixed it,
+  including the re-statements after a compaction and after a long tool block.
+- The turn-end gate never refuses a reply in the fixed language. It refuses the
+  other one only when the user's own prose was in the fixed language.
+- An explicit request in the conversation for another language still wins.
+- A project value wins over the user-global one; an empty project value does not.
+- Any other value is reported once per session and ignored.
+
 ## `.md` example labels — wrong vs correct
 
 The agent translates option labels to the user's language **at runtime**.
