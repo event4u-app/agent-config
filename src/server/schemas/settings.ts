@@ -17,6 +17,7 @@ const ruleLoadingTier = z.enum(['minimal', 'balanced', 'full', 'custom']);
 const disciplineProfile = z.enum(['auto', 'off', 'essential', 'full']);
 const enforcementMode = z.enum(['advisory', 'hard-stop']);
 const autonomyMode = z.enum(['on', 'off', 'auto']);
+const replyLanguage = z.enum(['', 'de', 'en']);
 const userType = z.enum(['', 'consultant', 'creator', 'developer', 'finance', 'founder', 'gtm', 'ops']);
 const profileId = z.enum(['developer', 'content_creator', 'founder', 'agency', 'finance', 'ops']);
 const accessStyle = z.enum(['getters_setters', 'get_attribute', 'magic_properties']);
@@ -97,6 +98,9 @@ export const settingsSchema = z.object({
         ),
         canary_name: z.string().default('').describe(
             'Session canary — the name the agent addresses you with at the start of every new task (e.g. "Alex"). When the greeting silently disappears, the context window is degrading: start a fresh conversation. Also keeps the reply-close markers (end-summary, PR URL as literal last line) alive. Empty = fall back to the user-global canary_name, then to identity.name from the setup wizard; no name anywhere = off. See rules/session-canary.md.',
+        ),
+        reply_language: replyLanguage.default('').describe(
+            'Fixed reply language. Empty (default) = the agent mirrors the language of each prompt. de / en = every reply is in that language, whatever language a prompt is in — for sessions that receive prompts you did not type (reports, scheduled tasks, briefs from other tools). The turn-end check never refuses a reply in the fixed language, and asking for another language in the conversation still wins. Set it once in the user-global settings; an empty project value falls back to it.',
         ),
         pr_progress_comments: z.boolean().default(false).describe(
             'Permit the agent to post unsolicited progress / status comments on an open PR (e.g. "CI fix iteration #2", "still blocked on workflow scope"). Default off — most teammates find them noisy. User-invoked flows (/fix:pr-comments, /pr:create, /code-review, explicit "post a comment that …") are NOT gated by this setting. See rules/no-pr-progress-comments.md.',

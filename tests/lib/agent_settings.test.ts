@@ -339,6 +339,8 @@ describe('MERGEABLE_KEYS', () => {
             // A name-level rule blacklist is set once per developer; the wizard
             // resolves through this cascade and must see the user-global list.
             'projection.rule_exclude',
+            // ADR-306: the language one person wants to be answered in, set once.
+            'personal.reply_language',
         ]);
     });
 

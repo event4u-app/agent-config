@@ -317,6 +317,11 @@ export const MERGEABLE_KEYS: readonly string[] = [
     // the global doc directly; the wizard resolves through this cascade, and
     // without this row the two would ship different rule sets.
     'projection.rule_exclude',
+    // `personal.reply_language` is the language one person wants to be answered
+    // in, in every checkout, so the user-global file is where it is set; without
+    // this row it would be dropped at the merge (ADR-306). A project value that
+    // names a language still wins.
+    'personal.reply_language',
 ];
 
 /** The shipped template, relative to the package root. */

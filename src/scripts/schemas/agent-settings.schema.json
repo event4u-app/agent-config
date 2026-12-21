@@ -39,6 +39,11 @@
         "autonomy": {
           "type": "string",
           "enum": ["on", "off", "auto"]
+        },
+        "reply_language": {
+          "type": "string",
+          "enum": ["", "de", "en"],
+          "description": "Fixed reply language. Empty = mirror each prompt."
         }
       }
     },
