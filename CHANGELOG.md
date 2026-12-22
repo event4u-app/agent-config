@@ -629,6 +629,95 @@ An entry belongs under a dated release section, not here — see
 > that forces a new era split (`# Era: 20.13.x`, etc.) — see
 > [`docs/contracts/CHANGELOG-conventions.md § Era splits`](docs/contracts/CHANGELOG-conventions.md).
 
+## [20.14.0](https://github.com/event4u-app/agent-config/compare/20.13.0...20.14.0) (2026-12-22)
+
+### Release highlights
+
+- **Behaviour changes:** say when the gate may refuse a requested language (review) (c075c9f); only the owner's own prose binds the gate under a fixed language (review R1-1, R1-2) (255a367); personal.reply_language fixes the language of every reply (ADR-306) (574c217).
+- **Default changes + migration:** default to band aliases and size-fit on current models (3cebbb7).
+- **Security and correctness:** only the owner's own prose binds the gate under a fixed language (review R1-1, R1-2) (255a367); agent-authored prompts are not user complaints (e5001da); lint_blocker_citations self-test fixture no longer ages out (fdff9eb); platform scope runs on plain node again (ea7c86b); declare model_alias as a fixed-corpus egress sender (efc54bf); never demote on the starting session's own arrival record (7fc763d); +4 more.
+- **Honest nulls:** _none_
+- **Known limitations:** snapshot only the rules this run deployed (src/scripts/install.ts declares a residual) (44aaaf0); rewrite and thin only the rules this run deployed (src/scripts/install.ts declares a residual) (87062b1).
+
+> **Governance mix:** governance-only 14 vs consumer-only 7 (mixed 14, maintenance 8; taxonomy 1.1.0; range 2aa3f82c02dc..64a8729fd369).
+
+### Measured in this release
+
+
+**Overdue** — unmeasured past their review date:
+
+- `ac-worker-tier` — unmeasured, review_by 2026-12-15
+- `ac-researcher-tier` — unmeasured, review_by 2026-12-15
+- `ac-researcher-web-never-lite` — unmeasured, review_by 2026-12-15
+- `ac-worker-instruction-skip` — unmeasured, review_by 2026-12-15
+- `ac-researcher-instruction-skip` — unmeasured, review_by 2026-12-15
+- `max-parallel` — unmeasured, review_by 2026-12-15
+- `council-min-rounds` — unmeasured, review_by 2026-12-15
+- `council-deep-min-rounds` — unmeasured, review_by 2026-12-15
+
+### Features
+
+* **hooks:** the language pin and the turn-end gate honour a fixed reply language ([e28b7f2](https://github.com/event4u-app/agent-config/commit/e28b7f2fac5b6a5ced27bb31166a06abdba9f0c4))
+* **settings:** personal.reply_language fixes the language of every reply (ADR-306) ([574c217](https://github.com/event4u-app/agent-config/commit/574c2174b0ea7586c2116de25279a48d193bfdd6))
+* **council:** default to band aliases and size-fit on current models ([3cebbb7](https://github.com/event4u-app/agent-config/commit/3cebbb72c71009f5b940bf9d1bab4cc39cfaeb9a))
+* **council:** resolve Claude band aliases to the newest model id ([aa6ab66](https://github.com/event4u-app/agent-config/commit/aa6ab6686037f3a111c00e43dccbe28941f667b5))
+* **install:** exclude rules by name, globally and per profile ([770b032](https://github.com/event4u-app/agent-config/commit/770b0325fc0ffa0960c49b2f80d1a21eb28e6821))
+
+### Bug Fixes
+
+* **hooks:** only the owner's own prose binds the gate under a fixed language (review R1-1, R1-2) ([255a367](https://github.com/event4u-app/agent-config/commit/255a367a1d9019a815cc7c3776cd97bb835f0b65))
+* **self-repair:** agent-authored prompts are not user complaints ([e5001da](https://github.com/event4u-app/agent-config/commit/e5001da708576306a282520458c35606ab1d4f2d))
+* **gates:** lint_blocker_citations self-test fixture no longer ages out ([fdff9eb](https://github.com/event4u-app/agent-config/commit/fdff9eb1bd15414032368808edfb55dcfd896072))
+* **ci:** platform scope runs on plain node again ([ea7c86b](https://github.com/event4u-app/agent-config/commit/ea7c86ba5f4d68bdbcd1f28b42ec8b18d2e06621))
+* **council:** declare model_alias as a fixed-corpus egress sender ([efc54bf](https://github.com/event4u-app/agent-config/commit/efc54bfb42c22c71421af775db4457e467a4777b))
+* **packs:** founder-strategy suggests gtm-marketing; pack-boundary baseline 120 -> 106 ([746e725](https://github.com/event4u-app/agent-config/commit/746e72581e2e37263c4b6decb7bc7454f7707ecb))
+* **hooks:** never demote on the starting session's own arrival record ([7fc763d](https://github.com/event4u-app/agent-config/commit/7fc763dd48600893864367da93b81444857cd118))
+* **install:** snapshot only the rules this run deployed ([44aaaf0](https://github.com/event4u-app/agent-config/commit/44aaaf066cf24411cec96cef946c24ec1957c56f))
+* **config:** find presets in the shipped dist tree ([3455ada](https://github.com/event4u-app/agent-config/commit/3455ada5c74a698f4adc038558b19694f2a5f727))
+* **settings:** settings:get names a key the package removed ([325a89a](https://github.com/event4u-app/agent-config/commit/325a89a84f3fe9219808fc531df10944f2b80713))
+* **install:** rewrite and thin only the rules this run deployed ([87062b1](https://github.com/event4u-app/agent-config/commit/87062b199e92f44b291f3aebf922f92d2d1058bc))
+
+### Documentation
+
+* **settings:** say when the gate may refuse a requested language (review) ([c075c9f](https://github.com/event4u-app/agent-config/commit/c075c9f9fa536f1c1216d89bfb631fba1ab4d914))
+* **adr:** ADR-306 records the owner's go-ahead and the refusal count ([f258320](https://github.com/event4u-app/agent-config/commit/f258320b2a57494d69e15ca47de8f9230bf255e9))
+* **roadmap:** re-review the owner-overrides risk register after items 5.9-5.11 ([7567dc7](https://github.com/event4u-app/agent-config/commit/7567dc7ccb5317d1766834d5bcf9e58dfc1fbf4d))
+* **evidence:** close the #3056 bypass review, carry the guard findings ([bfa97c2](https://github.com/event4u-app/agent-config/commit/bfa97c21d1f6b3ca58c4bf6fcc3c9bf33361445f))
+* **evidence:** amend the #3056 bypass record; round 2 still not discharged ([2d28744](https://github.com/event4u-app/agent-config/commit/2d28744735f56cfc710db6fc295de377b17ca767))
+* **evidence:** after-the-fact council review of the #3056 bypass, round 1 split ([ffa103e](https://github.com/event4u-app/agent-config/commit/ffa103e5e13b587d0d8402c496798c95fba3acd6))
+* **contexts:** split orchestration-telemetry's field table, depth baseline 3 -> 2 ([09943f2](https://github.com/event4u-app/agent-config/commit/09943f2c19705927afbaa7933b3b7e5389a38b7c))
+* **evidence:** after-the-fact council review of the #3037 bypass ([e9534e5](https://github.com/event4u-app/agent-config/commit/e9534e59b8f726c0c593d72e7f8ca99ed796a45e))
+* **evidence:** after-the-fact council review of the #3049 bypass ([221adbc](https://github.com/event4u-app/agent-config/commit/221adbc39d27a3753dd851ec08bb1fe635f9e676))
+* **council:** document band aliases and billable-only coupling gate ([92924d6](https://github.com/event4u-app/agent-config/commit/92924d6d21f2b1a1e27bfff2147683a41d566d99))
+* **roadmaps:** a roadmap is not its own estate row ([048c7fd](https://github.com/event4u-app/agent-config/commit/048c7fd9f7ba4f4e21e3ddce21f644e293302f83))
+* **roadmaps:** estate table for tools found and called; regenerate owned digest ([455c343](https://github.com/event4u-app/agent-config/commit/455c343c82d533316cb1e6b3c5386b8e57091631))
+* **roadmaps:** arrivals and steps from platform round inbox-2026-12-h ([23e376f](https://github.com/event4u-app/agent-config/commit/23e376f475681803d9e15bd87758a83984c1f712))
+* **roadmaps:** tools found and called at their price (later) ([8e71a51](https://github.com/event4u-app/agent-config/commit/8e71a51fe8e07e8665db77cd6dbdb3c121037295))
+* **settings:** regenerate the settings reference for projection.rule_exclude ([47f7698](https://github.com/event4u-app/agent-config/commit/47f7698a792b12729bb8499815df79b77cfa56c0))
+
+### Refactoring
+
+* **loops:** retire three lapsed experimental loop instruments ([0feb9bb](https://github.com/event4u-app/agent-config/commit/0feb9bb8b67ff45a407d3655480136ee9cc5a450))
+
+### Tests
+
+* **ai-video:** pin the window in the no-warning recheck test ([f3d81e1](https://github.com/event4u-app/agent-config/commit/f3d81e1fb68c0f0abd2bb9d703f7604d7655128b))
+
+### Chores
+
+* **gates:** the shape-baseline note counts four community lists (review R1-1) ([d186544](https://github.com/event4u-app/agent-config/commit/d1865448b5272a3e60c8d0e18929f82a6261fe8e))
+* **gates:** describe harvested sources in the brand assets, shape baseline 148 -> 143 ([b28dcd8](https://github.com/event4u-app/agent-config/commit/b28dcd8e6568efde1a81a7586277ffad6cb0deb8))
+* **roadmaps:** step 1.1 carries its receipt on the checkbox line ([ab94fcd](https://github.com/event4u-app/agent-config/commit/ab94fcd794636e993876a93c3e5e3f09519c2742))
+* **gates:** satisfy the gates the review and retirement commits touch ([527b0a9](https://github.com/event4u-app/agent-config/commit/527b0a9bc8cb6a65336b8afb57c335335d3d2968))
+* **gates:** reaffirm ci-parity:local-only baseline at 22 ([6a37272](https://github.com/event4u-app/agent-config/commit/6a37272f8ab13d0d5bb1f971e45a79cc3df085b1))
+* **evaluator:** refresh the nightly measurement record ([eefff7c](https://github.com/event4u-app/agent-config/commit/eefff7c191c677576fd36d9f117274fde0922a8f))
+* **deps:** bump actions/setup-node ([15ce2fd](https://github.com/event4u-app/agent-config/commit/15ce2fd9a07f0e35ce27ed04bb5fa3941d588419))
+* **gates:** reaffirm lint_canonical_terms baseline at 1003 ([c315f9b](https://github.com/event4u-app/agent-config/commit/c315f9b2094346067691268d7c6eee43a9d55397))
+* **packs:** regenerate founder-strategy pack.yaml for the new suggests edge ([edb6c1e](https://github.com/event4u-app/agent-config/commit/edb6c1e0f2df3b0197e430c4bf889f22b680cbd1))
+* **deps-dev:** bump @cloudflare/workers-types ([e68239a](https://github.com/event4u-app/agent-config/commit/e68239a79e5b10290af42b0f2387ac657cc23203))
+
+Tests: 41425 (+3 since 20.13.0)
+
 ## [20.13.0](https://github.com/event4u-app/agent-config/compare/20.12.1...20.13.0) (2026-12-03)
 
 ### Release highlights

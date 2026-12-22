@@ -1,5 +1,5 @@
 {
-  "version": "20.13.0",
+  "version": "20.14.0",
   "entries": {
     "advisories.egress": {
       "type": "string",
@@ -466,6 +466,15 @@
       "type": "boolean",
       "default": false
     },
+    "personal.reply_language": {
+      "type": "string",
+      "default": "",
+      "enum": [
+        "",
+        "de",
+        "en"
+      ]
+    },
     "personal.rtk_installed": {
       "type": "boolean",
       "default": false
@@ -525,6 +534,10 @@
     "project.upstream_repo": {
       "type": "string",
       "default": ""
+    },
+    "projection.rule_exclude": {
+      "type": "array",
+      "default": []
     },
     "quality.local_auto_run": {
       "type": "boolean",
