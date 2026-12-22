@@ -368,9 +368,9 @@ describe('runRecordTriggerEval', () => {
 - Tokens Studio (Figma; DTCG vs legacy format) — `https://docs.tokens.studio/manage-settings/token-format`
 - Terrazzo (DTCG toolchain) — `https://terrazzo.app/`
 - `S3` — its `brand` + `design-system` sub-skills (Apache-2.0/MIT) — `S3` (already SHA-pinned in our ATTRIBUTION)
-- `@clawfu/mcp-skills` — 169 marketing/brand skills with brand memory (Ogilvy/Dunford/Cialdini) — via `https://github.com/BehiSecc/awesome-claude-skills`
-- `wondelai/skills` — 25 UX/marketing/strategy skills (Norman, Cialdini, Ries) — via the same awesome list
-- `Owl-Listener/designer-skills` — Designer Skills Collection — via `https://github.com/rohitg00/awesome-claude-design`
+- `@clawfu/mcp-skills` — 169 marketing/brand skills with brand memory (Ogilvy/Dunford/Cialdini) — via an external skill list
+- `wondelai/skills` — 25 UX/marketing/strategy skills (Norman, Cialdini, Ries) — via the same list
+- `Owl-Listener/designer-skills` — Designer Skills Collection — via an external design list
 - Brand-tokens workflow primer (2026 pattern) — `https://www.oneminutebranding.com/blog/design-tokens-2026`
 
 ### Typography & iconography (Track C)
@@ -383,9 +383,9 @@ describe('runRecordTriggerEval', () => {
 
 ### Discovery / ecosystem (all tracks)
 
-- `https://github.com/BehiSecc/awesome-claude-skills` · `https://github.com/rohitg00/awesome-claude-code-toolkit` · `https://github.com/jqueryscript/awesome-claude-code` · `https://github.com/rohitg00/awesome-claude-design`
-- superdesign (open-source design agent) — `https://github.com/superdesigndev/superdesign`
-- diagram-design (editorial diagrams, HTML+SVG) — via `awesome-claude-code`
+- Four external community lists of skills, toolkits and design resources
+- An external open-source design agent
+- diagram-design (editorial diagrams, HTML+SVG) — via one of those lists
 
 > **Adoption discipline reminder:** none of the third-party repos above are
 > adopted wholesale. Each goes through the same gates `design-intelligence`
@@ -393,4 +393,4 @@ describe('runRecordTriggerEval', () => {
 > refresh DoD, schema-conformant frontmatter, and trigger-evals. The awesome
 > lists are leads, not dependencies.
 
-<!-- redacted 2026-08-29: source identifiers replaced by codenames per ADR-250. No decision, measurement or count altered. -->
+<!-- redacted 2026-08-29: source identifiers replaced by codenames per ADR-250. No decision, measurement or count altered. Continued 2026-12-22: the community lists and the design agent of the resource appendix. -->
