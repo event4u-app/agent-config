@@ -102,6 +102,12 @@ export function format_install_hints(skipped: Iterable<SkipEntry>): string {
         const name = _pyStr(entry.member, '?');
         const reason = _pyStr(entry.reason, '');
         const detail = _pyStr(entry.detail, '');
+        // An unqualified seat is recorded absent for attendance but still
+        // dispatched; rendering it as a skip told the reader it would not run.
+        if (entry.dispatched === true) {
+            lines.push(`council:unqualified · ${name} · still dispatched, not yet counted · ${detail}`);
+            continue;
+        }
         if (reason !== 'binary_missing') {
             lines.push(`council:cli-skip · ${name} · ${reason || 'unknown'} · ${detail}`);
             continue;

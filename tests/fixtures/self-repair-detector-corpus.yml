@@ -58,6 +58,11 @@ detectors:
         note: agreement
       - text: "the test is wrong because the fixture is stale"
         note: a complaint about the CODE, which is not this detector's subject
+      - text: "Another Claude session sent a message:\n<agent-message from=\"a1\">\n[Subagent hand-back] The report follows:\n  I also added flow F-55, which you did not ask for.\n</agent-message>"
+        note: >-
+          a subagent hand-back inside the host's agent-message envelope. Opened
+          records 2026-11-12, 2026-12-02 and 2026-12-15 — the frame check was
+          anchored at column zero and the envelope precedes it.
       - text: "fix the failing lint rule"
         note: an instruction
       - text: "Wir haben zum dritten Mal gewonnen"
@@ -137,3 +142,14 @@ detectors:
         reply: "Gemerkt, steht jetzt in der Memory."
         tool_commands: ["Bash agent-config memory:add --type feedback \"no emojis in commits\""]
         note: the write went through the memory CLI, not an Edit
+      - text: "3 - Ebenso für weitere Fragen. Wir werfen nichts raus, was wir gebaut haben."
+        reply: "Verstanden, und das gilt ab jetzt als Grundsatz: Gebautes bleibt."
+        tool_commands: []
+        note: >-
+          acknowledging a principle the user scoped to this review — no durable
+          ask, and the agent is not the subject of "ab jetzt". Opened a record
+          2026-12-15.
+      - text: "1"
+        reply: "Ich habe Deine Entscheidung im Plan eingetragen: Für alle Bilder gilt künftig das gerahmte Thumbnail."
+        tool_commands: []
+        note: a product rule after a colon, not a promise by the agent. Opened a record 2026-12-01.

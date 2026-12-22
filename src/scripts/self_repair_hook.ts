@@ -100,10 +100,16 @@ export function readTurn(transcriptPath: string, pinned: 'de' | 'en' | null): Tu
             continue;
         }
         const content = msg['content'];
-        if (obj['type'] === 'user' && typeof content === 'string') {
+        // A row the host injected — Stop-hook feedback (`isMeta`), a background
+        // task notification, a peer hand-back — is not a new prompt. Treating it
+        // as one dropped the carrier writes made earlier in the same turn, so a
+        // claim beside its own memory write was recorded as unbacked.
+        if (obj['type'] === 'user' && typeof content === 'string' && !isNonUserPrompt(content, obj)) {
             // A new prompt opens a new turn: a write in an earlier turn does not
-            // discharge a claim made in this one.
+            // discharge a claim made in this one, and a reply from an earlier
+            // turn is not this turn's reply.
             prompt = content;
+            reply = '';
             toolCommands.length = 0;
         }
         if (obj['type'] !== 'assistant') {

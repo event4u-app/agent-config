@@ -100,9 +100,9 @@ import {
     _quorum_setting_from,
 } from './ai_council/quorum_wiring.js';
 import { measureDeliberation, runCallsFrom } from './ai_council/deliberation_metrics.js';
-import { formatQualificationLine, type MemberQualification } from './ai_council/qualification.js';
+import { type MemberQualification } from './ai_council/qualification.js';
 import {
-    absenceReasonFor,
+    absenceEntryFor,
     attendanceGate,
     countableSeats,
     qualificationJson,
@@ -110,7 +110,7 @@ import {
     qualifySeat,
     recordRoundObservations,
 } from './ai_council/qualification_wiring.js';
-import { PROBE_STORE_RELPATH, readProbeStore, type ProbeStore } from './ai_council/probe_store.js';
+import { PROBE_STORE_RELPATH, probeStorePath, readProbeStore, type ProbeStore } from './ai_council/probe_store.js';
 import { appendEvent, type QuorumCommand, type QuorumDispatch } from './ai_council/events_log.js';
 import { _mapToObject } from './_lib/map_to_object.js';
 import { synthesizeAiCouncilBlock as _synthesize_ai_council_block } from './_lib/council_settings_block.js';
@@ -808,7 +808,7 @@ function build_members(settings: Dict, opts: BuildMembersOptions = {}): External
     // still dispatched: see `qualification_wiring.ts::attendanceGate`.
     const gate = attendanceGate(qualifications, new Set(absent_entries.map((e) => String(e['member']))));
     for (const q of gate.toRecordAbsent) {
-        record_absent({ member: q.name, reason: absenceReasonFor(q), detail: formatQualificationLine(q) });
+        record_absent(absenceEntryFor(q));
     }
     if (gate.noticeLine !== null) {
         _stderr(`${gate.noticeLine}\n`);
@@ -2156,7 +2156,7 @@ export function cmd_status(args: Args, opts: { env?: Record<string, string | und
         }
         // The four-value verdict per seat, then the advice — TWO warnings, so
         // an `unavailable` seat is not told to re-run (R2 finding 12).
-        for (const line of qualificationStatusLines(qualifications)) {
+        for (const line of qualificationStatusLines(qualifications, probeStorePath(REPO_ROOT))) {
             _stdout(`${line}\n`);
         }
         if (cfg.ignored_transport_keys.length > 0) {

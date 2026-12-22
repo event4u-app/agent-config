@@ -286,6 +286,18 @@ export function _format_quorum_line(q: QuorumResult, phase?: QuorumEventPhase): 
     // `phase` field; stdout had not. Optional, because the estimate path prints
     // exactly one line and a tag there would claim a distinction it does not make.
     const tag = phase === undefined ? '' : `${phase === 'pre_run' ? 'before the run' : 'after the run'} · `;
+    // Before the run nobody has been asked, so "did not answer" and "release
+    // gate holds" state an outcome that does not exist yet. A seat that is not
+    // countable before contact (an `unknown` qualification) is still dispatched,
+    // and attendance is decided by the post-run line. Measured 2026-12-19: an
+    // agent read the pre-run `0/2 … INCONCLUSIVE … did not answer` as the
+    // result and reported the council as unreachable.
+    if (phase === 'pre_run' && q.status !== 'concluded') {
+        return (
+            `council:quorum · ${tag}${q.present}/${q.total} countable before contact, needed ${q.threshold} — ` +
+            'not yet decided: every constructed seat is still dispatched, and the after-the-run line decides attendance.'
+        );
+    }
     const verdict = q.status === 'concluded' ? 'concluded' : 'INCONCLUSIVE — release gate holds';
     // Round 7 § 5.3 — a degraded pass says so. `1/2 present, needed 1 —
     // concluded` is literally true and reads as agreement; with a threshold of 1
