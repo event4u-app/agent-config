@@ -15,11 +15,11 @@
     "cli-reference": "node gen-cli-reference.mjs"
   },
   "dependencies": {
-    "astro": "7.4.13",
-    "@astrojs/starlight": "0.43.2",
+    "astro": "7.5.4",
+    "@astrojs/starlight": "0.43.4",
     "starlight-theme-rapide": "^0.7.0",
-    "astro-mermaid": "^2.2.1",
+    "astro-mermaid": "^2.2.2",
     "mermaid": "^11.17.2",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.6"
   }
 }
